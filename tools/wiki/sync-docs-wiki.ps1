@@ -1,11 +1,15 @@
 <#
 .SYNOPSIS
     Syncs MindAttic.Docs (every repo's README + docs) into the MindAttic Docs wiki, https://mindattic.com/wiki/docs/
-    (MAT-T353). The Scheduler job MindAttic.Docs.Wiki.Sync runs it every 15 minutes.
+    (MAT-T353). The Scheduler job MindAttic.Docs.Wiki.Sync runs it every 5 minutes.
 
 .DESCRIPTION
     1. Picks what to publish without touching MindAttic.Docs's working tree: origin/main after a fetch (what was
        pushed), else the checkout's HEAD, else (a repo with no commits yet) the working tree as it is.
+    1b. Change check (MAT-T352): compares every public repo's README.md + docs/ object ids (one GitHub GraphQL
+       query, MindAttic.Docs tools/docs-signatures.ps1) with origin/main's tools/sources.json and, when one moved,
+       starts an incremental MindAttic.Docs rebuild (`gh workflow run docs.yml`). A later tick publishes the commit
+       it pushes, so a docs edit anywhere is on the wiki in about 10 minutes. -NoRebuildCheck skips this.
     2. Does nothing when that commit is the one last synced, unless the last full run is a day old or -Force.
     3. Exports that tree into the state folder and runs md2wiki.py: secret scan, markdown -> wikitext, push only the
        changed pages, upload images, delete pages gone upstream, put llms.txt live, all checked.
@@ -23,7 +27,9 @@ param(
     [switch]$Force,
     [switch]$NoPush,
     [switch]$WorkTree,
-    [int]$DailyHours = 24
+    [int]$DailyHours = 24,
+    [switch]$NoRebuildCheck,
+    [int]$RebuildRetryMinutes = 60
 )
 $ErrorActionPreference = 'Stop'
 $state = Join-Path $env:LOCALAPPDATA 'MindAttic\Prose\wiki\docs'
@@ -55,6 +61,50 @@ try {
     $commit = if ($ref) { (Invoke-Git rev-parse $ref).Trim() } else { 'worktree' }
 
     $w = if (Test-Path $watchFile) { Get-Content $watchFile -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
+
+    # ---- did any repo's docs change since MindAttic.Docs last built? (MAT-T352) --------------------------------
+    # One GraphQL query (MindAttic.Docs tools/docs-signatures.ps1) gives every wip repo's README.md + docs/ object
+    # ids; tools/sources.json on origin/main records the ones the hub was built from. When a public repo's differs,
+    # start an incremental rebuild there; the commit it pushes is published by a later tick of this same job.
+    # Skipped while a rebuild is queued or running, and the same set of changes is not re-requested within
+    # $RebuildRetryMinutes, so a failing rebuild cannot turn into a dispatch every tick.
+    if ($ref -eq 'origin/main' -and -not $NoRebuildCheck) {
+        # 'Continue' for the whole check: Windows PowerShell turns a native command's stderr chatter into a
+        # terminating error under 'Stop'; failures are caught through exit codes and the catch below.
+        $ErrorActionPreference = 'Continue'
+        try {
+            $recordedJson = Invoke-Git show 'origin/main:tools/sources.json'
+            $sigScript = Join-Path $Source 'tools\docs-signatures.ps1'
+            if ($recordedJson -and (Test-Path $sigScript)) {
+                $recorded = ($recordedJson | Out-String) | ConvertFrom-Json
+                $live = @(& $sigScript | Where-Object { $_.visibility -eq 'PUBLIC' -and $_.name -ne 'MindAttic.Docs' })
+                $changed = @($live | Where-Object {
+                    $p = $recorded.PSObject.Properties[$_.name]
+                    -not $p -or $p.Value -ne $_.signature
+                } | ForEach-Object { $_.name })
+                if ($changed.Count) {
+                    $key = (($changed | ForEach-Object { "$_=" + ($live | Where-Object name -eq $_).signature }) -join ';')
+                    $active = & gh run list -R mindattic/MindAttic.Docs --workflow docs.yml --limit 5 --json status --jq '[.[] | select(.status != "completed")] | length'
+                    $recent = $w.PSObject.Properties['rebuildKey'] -and $w.rebuildKey -eq $key -and
+                        ((Get-Date).ToUniversalTime() - [datetime]::Parse($w.rebuildAt).ToUniversalTime()).TotalMinutes -lt $RebuildRetryMinutes
+                    if ([int]$active -gt 0) {
+                        Write-Step "docs changed in $($changed -join ', '); a MindAttic.Docs rebuild is already queued or running"
+                    } elseif ($recent) {
+                        Write-Step "docs changed in $($changed -join ', '); rebuild already requested at $($w.rebuildAt), not asking again yet"
+                    } else {
+                        & gh workflow run docs.yml -R mindattic/MindAttic.Docs --ref main -f full=false
+                        if ($LASTEXITCODE) { throw "gh workflow run exited $LASTEXITCODE" }
+                        Write-Step "docs changed in $($changed -join ', '); started an incremental MindAttic.Docs rebuild"
+                        $w | Add-Member -Force -NotePropertyName rebuildKey -NotePropertyValue $key
+                        $w | Add-Member -Force -NotePropertyName rebuildAt -NotePropertyValue (Get-Date).ToUniversalTime().ToString('o')
+                        $w | ConvertTo-Json | Set-Content $watchFile -Encoding utf8
+                    }
+                }
+            }
+        } catch {
+            Write-Step "docs change check failed (the wiki sync carries on): $_"
+        } finally { $ErrorActionPreference = 'Stop' }
+    }
     $last = if ($w.PSObject.Properties['lastSync']) { [datetime]::Parse($w.lastSync).ToUniversalTime() } else { $null }
     $daily = -not $last -or ((Get-Date).ToUniversalTime() - $last).TotalHours -ge $DailyHours
     if (-not $Force -and -not $daily -and $commit -ne 'worktree' -and $w.PSObject.Properties['commit'] -and $w.commit -eq $commit) {
@@ -88,7 +138,11 @@ try {
     if ($code -ne 0) { throw "md2wiki exited $code" }
 
     if (-not $NoPush) {
+        $prev = $w
         $w = [pscustomobject]@{ commit = $commit; ref = $ref; lastSync = (Get-Date).ToUniversalTime().ToString('o') }
+        foreach ($k in 'rebuildKey', 'rebuildAt') {
+            if ($prev.PSObject.Properties[$k]) { $w | Add-Member -NotePropertyName $k -NotePropertyValue $prev.$k }
+        }
         $w | ConvertTo-Json | Set-Content $watchFile -Encoding utf8
     }
     Write-Step "done. Secret-scan log: $(Join-Path $out 'secret-scan.txt')"
