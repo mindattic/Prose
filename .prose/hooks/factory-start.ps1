@@ -10,9 +10,14 @@ try { $raw = [Console]::In.ReadToEnd(); if ($raw) { $sessionId = ($raw | Convert
 $head = ''
 try { $head = (& git -C 'D:\Projects\MindAttic\Prose' rev-parse HEAD 2>$null) } catch { }
 
+# This runs in parallel with the SessionStart hook that actually launches the Hub
+# (.prose/hooks/start-prose-hub.ps1), not after it - a 6s wait lost that race on a cold
+# start or a real redeploy, printing FACTORY UNREACHABLE even though the other hook was
+# about to succeed. 90s (well under this hook's 300s SessionStart timeout) gives that
+# hook room to deploy-if-stale, start the exe, and come up healthy before this gives up.
 $ready = $false
-for ($i = 0; $i -lt 8 -and -not $ready; $i++) {
-    try { $h = Invoke-RestMethod -Uri "$hub/api/health" -TimeoutSec 2; $ready = ($h.status -eq 'ok') } catch { Start-Sleep -Milliseconds 750 }
+for ($i = 0; $i -lt 90 -and -not $ready; $i++) {
+    try { $h = Invoke-RestMethod -Uri "$hub/api/health" -TimeoutSec 2; $ready = ($h.status -eq 'ok') } catch { Start-Sleep -Milliseconds 1000 }
 }
 if (-not $ready) {
     Write-Output "FACTORY UNREACHABLE - the Prose Hub is not answering at $hub."
@@ -22,11 +27,23 @@ if (-not $ready) {
     exit 0
 }
 
-try {
-    $body = @{ claudeSessionId = $sessionId; gitHead = "$head".Trim() } | ConvertTo-Json -Compress
-    $block = Invoke-RestMethod -Method Post -Uri "$hub/api/factory/session/start" -Body $body -ContentType 'application/json' -TimeoutSec 20
+$body = @{ claudeSessionId = $sessionId; gitHead = "$head".Trim() } | ConvertTo-Json -Compress
+# Right after a cold Hub boot, /api/health can answer long before this endpoint does -
+# its first call pays for EF Core query compilation and UniverseGraphService warmup that
+# /api/health never touches. One retry at a longer timeout covers that warmup cost
+# instead of surfacing a spurious FACTORY ERROR for a Hub that is actually fine.
+$lastError = $null
+$block = $null
+foreach ($timeoutSec in 20, 60) {
+    try {
+        $block = Invoke-RestMethod -Method Post -Uri "$hub/api/factory/session/start" -Body $body -ContentType 'application/json' -TimeoutSec $timeoutSec
+        $lastError = $null
+        break
+    } catch { $lastError = $_ }
+}
+if ($lastError) {
+    Write-Output "FACTORY ERROR - $($lastError.Exception.Message). Run: prose --factory next"
+} else {
     Write-Output $block
-} catch {
-    Write-Output "FACTORY ERROR - $($_.Exception.Message). Run: prose --factory next"
 }
 exit 0
