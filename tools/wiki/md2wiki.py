@@ -349,7 +349,7 @@ class Converter:
             return self.wikilink(doc, frag, text)
         if full.startswith("..") or repo not in self.repos:
             return text
-        inner_src = "README.md" if inner == "index.md" else inner
+        inner_src = front_src(repo) if inner == "index.md" else inner
         url = f"https://github.com/{OWNER}/{urllib.parse.quote(repo)}/blob/main/{urllib.parse.quote(inner_src)}"
         return f"[{url} {text or esc(inner_src)}]"
 
@@ -608,9 +608,27 @@ def split_parts(blocks: list[str], limit: int = PART_LIMIT) -> list[str]:
 # ---------------------------------------------------------------------------------------------------------------------
 # Pages
 # ---------------------------------------------------------------------------------------------------------------------
+WORKSPACE = Path(__file__).resolve().parents[3]
+README_POINTER_MARKER = "<!-- mindattic:readme-pointer"
+
+
+def front_src(repo: str) -> str:
+    """The file a repo's front page came from: docs/overview.md once its README is a pointer (MAT-T355), else README.md."""
+    readme = WORKSPACE / repo / "README.md"
+    try:
+        if readme.read_text(encoding="utf-8").lstrip().startswith(README_POINTER_MARKER):
+            return "docs/overview.md"
+    except OSError:
+        pass
+    return "README.md"
+
+
+def src_path(doc: Doc) -> str:
+    return front_src(doc.repo) if doc.rel == "index.md" else doc.rel
+
+
 def source_url(doc: Doc) -> str:
-    src = "README.md" if doc.rel == "index.md" else doc.rel
-    return f"https://github.com/{OWNER}/{urllib.parse.quote(doc.repo)}/blob/main/{urllib.parse.quote(src)}"
+    return f"https://github.com/{OWNER}/{urllib.parse.quote(doc.repo)}/blob/main/{urllib.parse.quote(src_path(doc))}"
 
 
 def short(text: str, n: int = 200) -> str:
@@ -646,7 +664,7 @@ def build(source: Path, out: Path):
                     pages[t] = (text + f"\n\n<div class=\"md2wiki-crumb\">Part of [[{d.title}]] in [[{repo}]].</div>"
                                 + f"\n\n[[Category:{repo}]]\n")
             body = parts[0]
-            foot = [f"<div class=\"md2wiki-source\">From [{source_url(d)} {esc(repo)}/{esc('README.md' if d.rel == 'index.md' else d.rel)}]"
+            foot = [f"<div class=\"md2wiki-source\">From [{source_url(d)} {esc(repo)}/{esc(src_path(d))}]"
                     f" via MindAttic.Docs; synced automatically, so edit the repo, not this page.</div>"]
             if d.rel == "index.md":
                 subs = [x for x in items if x is not d]
