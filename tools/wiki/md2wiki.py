@@ -658,6 +658,10 @@ def build(source: Path, out: Path):
                 foot.insert(0, f"<div class=\"md2wiki-crumb\">Part of [[{repo}]].</div>")
             pages[d.title] = body + "\n\n" + "\n\n".join(foot) + f"\n\n[[Category:{repo}]]\n"
 
+    for repo in by_repo:
+        pages[f"Category:{repo}"] = (f"Every page of the [[{repo}]] docs, from the {esc(repo)} repo's README and docs/ "
+                                     f"([https://github.com/{OWNER}/{urllib.parse.quote(repo)} GitHub]).\n")
+
     # Main Page: the hub's index.md, plus any repo it does not link, so every repo is one click from the front.
     conv.links = set()
     main = conv.convert(hub) if hub else ("'''MindAttic Docs''' is the one searchable place for the documentation of "
