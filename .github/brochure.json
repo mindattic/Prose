@@ -1,0 +1,71 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "kind": "app",
+  "tagline": "Write whole novels with Claude, and keep every fact straight.",
+  "summary": "Prose is a local narrative engine: a SQL Server canon for entire fictional universes, a desktop Writer, and a CLI and MCP server that let Claude draft, read and repair books against that canon without losing the plot between sessions.",
+  "pitchTitle": "A book is its beats. A world is its entities.",
+  "pitch": [
+    "Long fiction falls apart in the details: a character's age drifts, a motorcycle destroyed in chapter four turns up in chapter nine, a faction changes its name halfway through a series. Prose stores every character, place, faction, weapon and in-world document once, in a database with a relationship graph and full temporal history, so every book reads the same facts.",
+    "It is built for writing with an AI partner. The work queue, recorded decisions and read receipts live in the database, so each Claude session starts from the book's real state instead of someone's memory of it. Claude reaches the engine through more than 300 MCP tools; you reach the same engine through a desktop Writer and a command line.",
+    "And it refuses to ship a book nobody has read. Every book moves through the **Novel Factory**, a line of computed stations from planned to pressed. The read gate marks a beat unread the moment its text, position or any entity it mentions changes, and export is blocked until every beat has been read as it stands. There is no override.",
+    "Prose runs entirely on your own machine. There is no hosted version, no account and no subscription: one resident Hub owns the database, and everything else is a window or a thin client on top of it."
+  ],
+  "audience": [
+    { "title": "Novelists writing with AI", "text": "Draft and revise with Claude across hundreds of sessions while the canon, decisions and reading history stay in one place." },
+    { "title": "Series and universe builders", "text": "Run several universes side by side (cyberpunk, fantasy, horror, nonfiction) with scoping that fails closed instead of leaking one into another." },
+    { "title": "Writers who want hard checks, not scores", "text": "Get named, fixable findings from deterministic checks instead of a 0 to 100 grade from a panel of model judges." },
+    { "title": "Game writers", "text": "Author a game's conversations, crawls, barks and lore against the same canon and hand the game only what the author approved." }
+  ],
+  "features": [
+    { "title": "Canon as a database", "text": "Every entity lives in SQL Server with embeddings, typed relationship edges that hold only for part of the story, and an append-only state ledger. Beats and nodes are system-versioned, so every edit can be rewound." },
+    { "title": "The Novel Factory", "text": "Books move through computed stations: planned, written, captured, read, clean, verified, pressed. `prose --factory next` names the first thing that still needs doing; done is computed, never claimed." },
+    { "title": "A read gate with no override", "text": "Read receipts are kept per beat. Change the text, move it, or change an entity it mentions, and it is unread again. A book exports only when all of it has been read as it stands." },
+    { "title": "Exact-text surgery", "text": "`--splice-beats` applies exact-text replacements across a whole book, all or nothing, dry run first and verified by read-back. Clone, archive, restore and move beats byte for byte." },
+    { "title": "Checks that earned their place", "text": "Every instrument was measured by how many of its findings were ever applied. The logic sweep, ledger adjudication and a deterministic prose linter stayed on; thirty that never helped were switched off, not left burning tokens." },
+    { "title": "The Writer", "text": "A WPF and WebView2 desktop window with a book editor, a reader view, a canon browser and a game-texts queue, all over the same database the CLI and Claude use." },
+    { "title": "An MCP server for Claude", "text": "More than 300 tools, surfaced as `mcp__prose__<name>`, let Claude read and write beats, entities, rulings and work orders through the same Hub as the CLI." },
+    { "title": "Export and audio", "text": "`--export-node` renders a book to .docx, EPUB, PDF and plain text with metadata. Audiobook export narrates a whole book through ElevenLabs." },
+    { "title": "Any model, with fallback", "text": "A provider chain tries Claude first, then walks OpenAI, Gemini, DeepSeek, Mistral, Kimi and others, or a local OpenAI-compatible endpoint, logging the cost of every hop." }
+  ],
+  "stepsTitle": "From canon to a pressed book",
+  "steps": [
+    { "title": "Build the world", "text": "Seed characters, places, factions and gear into a universe, with relationships and story-time validity windows." },
+    { "title": "Write in session", "text": "Plan chapters as beats and write them with Claude, with the full prior prose and the cast's records in view." },
+    { "title": "Read it whole", "text": "Read every beat in true order with its point-of-view character attached; file defects as read notes and fix them with exact splices." },
+    { "title": "Verify and press", "text": "Verify every tagged entity at its current version, then export the book to every format at the current fingerprint." }
+  ],
+  "quickstart": {
+    "title": "Build it and open the Writer",
+    "text": "Windows and the .NET 10 SDK. A model provider key is needed only for the commands that call a model.",
+    "lang": "powershell",
+    "code": "git clone https://github.com/mindattic/Prose.git\ncd Prose\ngit config core.hooksPath .githooks\ndotnet build src\\Prose.slnx\npowershell -ExecutionPolicy Bypass -File run.ps1 -Apps Hub -Start Hub\n.\\prose.cmd agent bootstrap\npowershell -ExecutionPolicy Bypass -File run.ps1 -Apps Writer -Start Writer"
+  },
+  "screenshots": [
+    { "src": "docs/images/book-covers.jpg", "caption": "Five books written and kept in Prose: Between the Lines, Critical Mass, Tournament, 1381 The Peasants' Revolt and M-101.", "alt": "Covers of five books written in Prose" },
+    { "src": "docs/images/kyle-glmz.jpg", "caption": "Kyle, the protagonist of Bushido Coda, the first book carried through the full Novel Factory line.", "alt": "A man with a katana across his back walking a rain-soaked neon street" },
+    { "src": "docs/images/entos-map.jpg", "caption": "The Entos, the continent of the SCRY fantasy universe.", "alt": "Relief map of the Entos with named regions" }
+  ],
+  "stack": ["C#", ".NET 10", "ASP.NET Core", "SQL Server", "WPF + WebView2", "MCP"],
+  "ecosystem": {
+    "text": [
+      "Prose is the family's story engine. MindAttic.Legion supplies the multi-provider fan-out behind its model router, MindAttic.Vault holds its settings and keys, and KdpPublish drives the Amazon KDP site to publish the books it presses.",
+      "Other MindAttic apps read and write universes through Prose's Universe Interchange format, and games pull their approved player-facing text from it, so the story lives in one place and the game repo keeps only gameplay."
+    ],
+    "related": [
+      { "name": "MindAttic.Legion", "text": "Multi-provider LLM fan-out" },
+      { "name": "MindAttic.Vault", "text": "Settings and secrets for every app" },
+      { "name": "KdpPublish", "text": "Publishes pressed books to Amazon KDP" },
+      { "name": "MindAttic.Authentication", "text": "Shared authentication library" }
+    ]
+  },
+  "status": {
+    "stage": "Active development",
+    "headline": "Working toward Prose 1.0: GLMZ Season 1 pressed on a local engine",
+    "text": "The Novel Factory, the read gate, the Writer and the MCP server are built and working, and every beat of the GLMZ canon books has been read and receipted. The remaining work runs the whole GLMZ catalog through every station, finishes moving the engine fully onto the local machine, and presses Season 1 in every format.",
+    "milestone": "Prose 1.0: the whole GLMZ Season 1 catalog read, verified and pressed on a fully local engine."
+  },
+  "callToAction": "Keep your universe straight",
+  "links": [
+    { "label": "Read the GLMZ books on the wiki", "url": "https://mindattic.com/glmz/" }
+  ]
+}
