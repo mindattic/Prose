@@ -10,6 +10,9 @@ status: living
 > in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
 
 ## 1. Product definition
+**Place in the ecosystem (`docs/ECOSYSTEM.md`):** a product, the writing studio: it presses MindAttic's books and
+supplies every game's words, and takes models, keys, storage, logging, sign-in, UI and deploy from the platform.
+
 Prose is a local, canon-grounded narrative engine for one author: whole fictional universes kept in one SQL Server
 canon, books taken through the Novel Factory's computed stations until they are read, verified and pressed, and the
 player-facing words of games authored against the same canon and pulled into the games through the conduit. The
@@ -242,48 +245,60 @@ One SQL Server canon per universe, shared with other apps.
 - **S7.2.2 Brochure and pointer README** — PRS-T1372 — built. As a visitor, I want a brochure Page and a README that
   points to the wiki. Evidence: PRS-T1295, PRS-T1297.
 
-### E8. Local engine and deploy — PRS-T1272 — MS-22
-#### F8.1 Retire Azure, run on the local database — PRS-T1276 — MS-22
+### E8. Prose runs locally on the shared platform — PRS-T1272 — MS-22
+Prose runs entirely on this machine and takes every shared service from the platform repo that owns it.
+#### F8.1 Runs with no cloud dependency — PRS-T1276 — MS-22
 - **PRS-T1136** Delete `azure-deploy.yml`, point `scripts/gspl_db.ps1` at the local Prose database, drop Azure code.
-- **PRS-T1286** `docs/overview.md`, `src/README.md` and the other docs describe the local database.
+- **PRS-T1408** Audio and files go through MindAttic.Storage's local-disk store; the Azure Blob audio stores and the
+  Azure.Storage.Blobs, Azure.Identity and MindAttic.Storage.Azure references are gone.
+- **PRS-T1286** `docs/overview.md`, `src/README.md` and the other docs describe the local database (requires T1136, T1408).
   Acceptance: given a fresh clone, when the docs are followed, then no step mentions Azure or `az login`.
-#### F8.2 Shared run-menu deploy — PRS-T1277 — MS-22
+#### F8.2 Installs from the shared run menu — PRS-T1277 — MS-22
 - **PRS-T1133** `.agent/publish.json`/`run.json` deploy Hub, Writer, Launcher to `R:\MindAttic\Apps\Prose\{Debug,Release}`
   (absorbs PRS-T1135: a Writer redeploy never stops the Hub; Debug and Release Hubs never run at once).
-- **PRS-T1134** Apps find sibling exes relative to their own folder. **PRS-T1174** Delete the old `C:\Apps` deploys.
-#### F8.3 Engine and KDP bug fixes — PRS-T1278 — MS-22
-- **PRS-T1260** Auto-tagger false positives on common-word aliases. **PRS-T1059** KDP operator misses custom
-  checkboxes. **PRS-T1065** KDP page status misses popover modals.
+- **PRS-T1134** Apps find sibling exes relative to their own folder. **PRS-T1174** Delete the old `C:\Apps` deploys
+  (requires T1133, T1134).
+#### F8.3 Uses the platform's shared services — PRS-T1406 — MS-22
+- **PRS-T1405** Every model call goes through MindAttic.Legion with Vault keys (requires Legion's M.LEGN-T130).
+- **PRS-T1407** Logging goes through MindAttic.Log instead of Serilog file sinks and Prose's own log store.
+  Acceptance: given Prose running, when it logs, then the entries land in MindAttic.Log and no Prose-owned log file
+  or table is written.
 
-### E9. GLMZ catalog contributions — PRS-T1273 — MS-22
-#### F9.1 In-flight book campaigns — PRS-T1279 — MS-22
+### E9. Every Season 1 book fully catalogued — PRS-T1273 — MS-22
+#### F9.1 Every book's contributions recorded — PRS-T1279 — MS-22 (absorbs PRS-T1280)
 - **S9.1.1 Iron & Silk** — PRS-T1210 (units PRS-T1215–T1228). **S9.1.2 Between the Lines** — PRS-T1155 (PRS-T1263,
   T1264). **S9.1.3 It Came From Iowa** — PRS-T1156 (PRS-T1266–T1270). **PRS-T1167** Pieces F1 recheck.
+- One story per remaining book, split into chapter units when the queue reaches it: PRS-T1137 (Babineaux's Guide),
+  T1138 (Pixel), T1139 (Magenta & Gunmetal), T1140 (Crimson & Chrome), T1141 (The Cabal), T1142 (Wells), T1143
+  (Steppin' Razor), T1144 (The Way Down), T1145 (The Way Up), T1146 (Sparrow), T1147 (Neon & Rust), T1148
+  (Testament), T1149 (The Long Cut), T1150 (Attendance), T1151 (Critical Mass), T1152 (Read the Room), T1153
+  (Underclan), T1154 (Fenris). **PRS-T911** Living-world vignettes for books without a campaign.
   Acceptance: given each book, when `prose --factory status` runs, then F1-F6 pass in every chapter.
-#### F9.2 Remaining catalog campaigns — PRS-T1280 — MS-22
-- One task per book, split into chapter units when started: PRS-T1137 (Babineaux's Guide), T1138 (Pixel), T1139
-  (Magenta & Gunmetal), T1140 (Crimson & Chrome), T1141 (The Cabal), T1142 (Wells), T1143 (Steppin' Razor), T1144
-  (The Way Down), T1145 (The Way Up), T1146 (Sparrow), T1147 (Neon & Rust), T1148 (Testament), T1149 (The Long Cut),
-  T1150 (Attendance), T1151 (Critical Mass), T1152 (Read the Room), T1153 (Underclan), T1154 (Fenris).
-#### F9.3 Tagging close-out — PRS-T1281 — MS-22
-- **PRS-T1168** Re-tag the ten books with untagged mentions. **PRS-T1186** Restate Vultures at the Door's stale
-  Descriptions. **PRS-T911** Vignette scenes captured and verified. **PRS-T1261** Ezra Vance's pronouns (owner's call).
+#### F9.2 Entity tags trustworthy — PRS-T1281 — MS-22
+- **PRS-T1260** No false positives on common-word aliases. **PRS-T1168** Re-tag the ten books with untagged
+  mentions. **PRS-T1186** Restate Vultures at the Door's stale Descriptions. **PRS-T1261** Ezra Vance's pronouns
+  (owner's call).
 
-### E10. Approved weaves and canon fixes — PRS-T1274 — MS-22
-#### F10.1 Weave close-out — PRS-T1282 — MS-22
+### E10. Season 1 canon consistent — PRS-T1274 — MS-22
+#### F10.1 Approved weaves applied — PRS-T1282 — MS-22
 - **S10.1.1 The approved weave finished** — PRS-T1188, with PRS-T1189 (contradictions, Boiler, restamps; biomass #3
-  is the owner's call). Staged canon scripts run with read-back: PRS-T1111, PRS-T1113, PRS-T1117. **PRS-T1125** Drop the
-  SpaceGod shared-universe link from `docs/universes/GLMZ.md`.
-#### F10.2 Canon corrections — PRS-T1283 — MS-22
+  is the owner's call). Staged canon scripts run with read-back: PRS-T1111, PRS-T1113, PRS-T1117.
+#### F10.2 Canon errors corrected — PRS-T1283 — MS-22
 - **PRS-T983** "an AI cabal" and the Null Crow in the docs. **PRS-T1185** The stray "Wait, actually -" in LUKE.
+  **PRS-T1125** Drop the SpaceGod shared-universe link from `docs/universes/GLMZ.md`.
 
-### E11. Season 1 press and wiki — PRS-T1275 — MS-22
-#### F11.1 Final re-read and export — PRS-T1284 — MS-22
+### E11. Season 1 pressed and published — PRS-T1275 — MS-22
+#### F11.1 Every book re-read and exported — PRS-T1284 — MS-22
 - **S11.1.1 Final honest re-read** — PRS-T77 (PRS-T1085 books 1-8, T1086 9-16, T1087 17-23): F5 re-read, F1
-  recommit, F7 export at a new version. **PRS-T792** Owner signoff and KDP decision.
+  recommit, F7 export at a new version; requires F9.1, F9.2, F10.1 and F10.2. **PRS-T792** Owner signoff and KDP
+  decision (requires PRS-T1287).
 #### F11.2 Wiki in step with Season 1 — PRS-T1285 — MS-22
-- **PRS-T1287** Final sync against the local Hub; the wiki carries every Season 1 export. The wiki repo's part is
-  epic GW-T6 in `Prose.Wiki.GLMZ`.
+- **PRS-T1287** Final sync against the local Hub (requires PRS-T77); the wiki carries every Season 1 export. The wiki
+  repo's part is epic GW-T6 in `Prose.Wiki.GLMZ`.
+#### F11.3 Kindle operator handles KDP pages — PRS-T1409 — MS-22
+- **PRS-T1059** The KDP operator ticks custom (React) checkboxes. **PRS-T1065** KDP page status reads popover modals.
+  KdpPublish's KP-T52 requires PRS-T1059. Acceptance: given a new KDP listing, when the operator runs, then the
+  Content step passes without hand finishing.
 
 ### E12. GLMZ beyond Season 1 — PRS-T1373 — MS-107
 #### F12.1 New lore pillars — PRS-T1374 — MS-107
@@ -318,30 +333,37 @@ One SQL Server canon per universe, shared with other apps.
   PRS-T1387. As the author, I want each universe's books taken through the factory, so that they can be published.
   Given each book, when `--factory status` runs, then F1-F7 pass.
 
-### E15. Universe wikis and finish — PRS-T1394 — MS-108
+### E15. Every pressed universe published and readable — PRS-T1394 — MS-108
 #### F15.1 Multi-universe wikis — PRS-T1391 — MS-108
 - **S15.1.1 Sync a second universe wiki** — PRS-T1392. As a reader of another universe, I want its wiki synced from
   Prose like GLMZ. Given `new-universe-wiki.ps1 <NAME>`, when the sync runs, then its pages answer live.
 - **S15.1.2 Clear the reconciliation backlog** — PRS-T1393. Given the reconcile report, when it runs, then the 149
   proposals, 354 one-sided relationships and 7,932 lonely entries are worked to zero or ruled acceptable.
-#### F15.2 Desktop and export conveniences — PRS-T1395 — MS-108
-- **S15.2.1 Quiet Hub** — PRS-T1396 (tray icon, no console). **S15.2.2 Export folder layout** — PRS-T1397 (per
-  universe, book and version). **S15.2.3 Exports on the web** — PRS-T1398 (published exports downloadable).
+#### F15.2 Editions easy to find and read — PRS-T1395 — MS-108
+- **S15.2.1 Export folder layout** — PRS-T1397 (per universe, book and version). **S15.2.2 Exports on the web** —
+  PRS-T1398 (published exports downloadable).
 #### F15.3 Prose 3.0 polish and release — PRS-T1402 — MS-108
-- **S15.3.1 Prose 3.0 docs current** — PRS-T1403. **S15.3.2 Owner sign-off 3.0** — PRS-T1404 (owner-only).
+- **S15.3.1 Quiet Hub** — PRS-T1396 (fit and finish: tray icon, no console). **S15.3.2 Prose 3.0 docs current** —
+  PRS-T1403. **S15.3.3 Owner sign-off 3.0** — PRS-T1404 (owner-only). Requires F14.1, F15.1 and F15.2.
 - The wiki repo's part of MS-108 is epic GW-T23 (the GLMZ wiki at glmz.mindattic.com).
 
 ## 5. Non-functional requirements
 - Windows only; .NET 10; WPF + WebView2 desktop apps; PowerShell scripts.
 - One local SQL Server `Prose` database, reached only through the Hub on `127.0.0.1:5900`; temporal tables on canon.
 - Universe scoping fails closed; checks are deterministic unless they judge one contradiction against its prose.
-- Secrets come from the Vault, Prose's app-scoped keys, `PROSE_*` variables or `%APPDATA%\MindAttic\LLM\`; never in
-  the repo.
+- Secrets come only from MindAttic.Vault (Prose's app-scoped key assignments there); never env variables, app config
+  or the repo (Vault epic M.VALT-T200 removes the env-variable fallback).
 - Builds are verified with `dotnet build src\Prose.slnx`; NUnit tests run only on the owner's request.
 
 ## 6. Interfaces and dependencies
-- **Uses:** MindAttic.Legion (fan-out providers), MindAttic.Authentication, MindAttic.Components.Wpf, MindAttic.Vault,
-  Corobs, ElevenLabs and the LLM providers, QuestPDF, MediaWiki at mindattic.com.
+- **Uses, by concern (`docs/ECOSYSTEM.md` §2.1):** credentials and settings — MindAttic.Vault; LLM calls —
+  MindAttic.Legion (PRS-T1405 moves Prose's remaining own clients onto it); logging — MindAttic.Log (PRS-T1407 retires
+  Serilog and Prose's own log store); files and audio — MindAttic.Storage, local disk (PRS-T1408); documents —
+  MindAttic.Export; sign-in — MindAttic.Authentication; UI controls — MindAttic.Components.Wpf; shipping — the shared
+  run menu (F8.2); shared object model — Corobs. Outside services: ElevenLabs (speech) and the LLM providers
+  through Legion, QuestPDF, MediaWiki at mindattic.com.
+- **Not yet owned by a platform repo:** speech and video generation (ElevenLabs, Sora clients) and log search with
+  issue grouping; they stay in Prose until a platform story owns them.
 - **Used by:** Prose.Wiki.GLMZ (the site), KdpPublish (the KDP operator and store), GridGame, Unreal.Eve, SpaceGod and
   ExperimentEve (Universe Interchange and the conduit), MindAttic.Docs (md2wiki publishing).
 - **Contracts:** `docs/schemas/universe.schema.json`, `prose-text/1` (`docs/CONDUIT.md`), the outbox, `/api/*`.
@@ -356,6 +378,7 @@ One SQL Server canon per universe, shared with other apps.
 | Date | Change to scope | Ticket |
 |---|---|---|
 | 2026-11-30 | Specification written from the overview, RELEASE, RFCs, code and the ticket history; built E1-E7 recorded; MS-107 and MS-108 planned from the charter's deferrals | MAT-T362 |
+| 2026-11-30 | MAT-T462 source-to-sea pass: 13 renamed (epics E8-E11, E15 and their features to outcomes and capabilities), 2 buckets dissolved (PRS-T1278 into F8.3/F9.2/F11.3; PRS-T1280 merged into F9.1), 22 requires added (2 cross-repo: PRS-T1405 on Legion; KP-T52, GW-T11, GW-T23 and KdpPublish now wait on Prose), 3 platform re-points (Legion, MindAttic.Log, MindAttic.Storage); Quiet Hub moved into 3.0 polish | MAT-T468 |
 
 Open owner calls (not product decisions the docs settle): PRS-T1261 (Ezra Vance's pronouns), PRS-T1189's biomass #3,
 GW-T10 (Season 1 canon list). RFC 0009 (cost-tiered engine) and RFC 0011 (context-aware verification roadmap) are

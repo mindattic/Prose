@@ -35,10 +35,10 @@ Each line is also a `tickets milestone check`.
 ## 4. Epics, in priority order
 | Priority | Epic (ticket) | What it delivers | Features |
 |---|---|---|---|
-| 900 | PRS-T1272 Local engine and deploy | No Azure left; shared run-menu deploy; known engine and KDP bugs fixed | PRS-T1276 Retire Azure, run on LocalDB (990), PRS-T1277 Shared run-menu deploy (980), PRS-T1278 Engine and KDP bug fixes (970) |
-| 800 | PRS-T1273 GLMZ catalog contributions | Every canon book tagged, contributed, F5-read and F1-verified | PRS-T1279 In-flight book campaigns (890), PRS-T1280 Remaining catalog campaigns (880), PRS-T1281 Tagging close-out (870) |
-| 700 | PRS-T1274 Approved weaves and canon fixes | The approved biomass/traffic weave finished in the DB; known canon breaks fixed | PRS-T1282 Weave close-out (790), PRS-T1283 Canon corrections (780) |
-| 600 | PRS-T1275 Season 1 press and wiki | Final re-read, F1 recommit, F7 export of every pressed book; owner's KDP call; wiki synced | PRS-T1284 Final re-read and export (690), PRS-T1285 Wiki in step with Season 1 (680) |
+| 900 | PRS-T1272 Prose runs locally on the shared platform | No cloud left; installs from the shared run menu; models, logging and storage from their platform owners | PRS-T1276 Runs with no cloud dependency (990), PRS-T1277 Installs from the shared run menu (980), PRS-T1406 Uses the platform's shared services (970) |
+| 800 | PRS-T1273 Every Season 1 book fully catalogued | Every canon book tagged, contributed, F5-read and F1-verified | PRS-T1279 Every book's contributions recorded (890), PRS-T1281 Entity tags trustworthy (870) |
+| 700 | PRS-T1274 Season 1 canon consistent | The approved weave finished in the DB; known canon breaks fixed | PRS-T1282 Approved weaves applied (790), PRS-T1283 Canon errors corrected (780) |
+| 600 | PRS-T1275 Season 1 pressed and published | Final re-read, F1 recommit, F7 export of every pressed book; owner's KDP call; wiki synced; operator ready for KDP | PRS-T1284 Every book re-read and exported (690), PRS-T1285 Wiki in step with Season 1 (680), PRS-T1409 Kindle operator handles KDP pages (670) |
 | 500 | GW-T6 GLMZ wiki carries Season 1 (repo Prose.Wiki.GLMZ) | Site docs current, canon list complete, live check | GW-T7 Site docs current (590), GW-T8 Canon list and live check (580) |
 
 The remaining per-book campaigns (PRS-T1137–T1154) are split into chapter units when each is started, as IxS

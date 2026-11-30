@@ -1768,19 +1768,19 @@ updated: 2026-10-03
 | PRS-T1269 | 2026-11-27 | chore | open | ICFI contributions: chapters 10-11 (beats 166-206) | — |
 | PRS-T1270 | 2026-11-27 | chore | open | ICFI contributions: chapter 12 (beats 207-233) | — |
 | PRS-T1271 | 2026-11-27 | chore | closed | Portfolio reset (MAT-T324): release charter (docs/RELEASE.md, one milestone), bible, and triage of every open ticket into epic>feature>task for: Prose, Prose.Wiki.GLMZ | 41d9175f2 (Prose), 9811980 (Prose.Wiki.GLMZ) |
-| PRS-T1272 | 2026-11-27 | feature | open | Prose runs only on the local Prose database with no Azure left, deploys Hub, Writer and Launcher through the shared run menu, and its known engine and KDP operator bugs are fixed | — |
-| PRS-T1273 | 2026-11-27 | feature | open | Every GLMZ canon book (and the in-flight IxS, BTL, ICFI campaigns) gets entity and pronoun tags, contribution lines, current Descriptions, an F5 read and F1 entity verification | — |
-| PRS-T1274 | 2026-11-27 | feature | open | Finish the owner-approved biomass and traffic weave (run the staged canon scripts against the local DB) and fix the known canon contradictions | — |
-| PRS-T1275 | 2026-11-27 | feature | open | Final honest re-read, F1 recommit and F7 export of every pressed GLMZ book, the owner's KDP decision, and the GLMZ wiki synced from the local DB | — |
-| PRS-T1276 | 2026-11-27 | feature | open | No Azure code, workflow, script or doc text is left; Prose reads and writes only the local Prose database | — |
-| PRS-T1277 | 2026-11-27 | feature | open | Hub, Writer and Launcher deploy to R:\MindAttic\Apps\Prose\{Debug,Release} through the shared run menu, find each other relative to their own folder, and the old C:\Apps deploys are gone | — |
-| PRS-T1278 | 2026-11-27 | feature | open | Known real bugs in the entity auto-tagger and the KDP operator are fixed | — |
-| PRS-T1279 | 2026-11-27 | feature | open | The contributions campaigns already under way (IxS, BTL, ICFI, CYB1 recheck) finish every unit and pass F1-F6 | — |
-| PRS-T1280 | 2026-11-27 | feature | open | Each remaining GLMZ book gets its contributions campaign (tagging, contribution lines, Descriptions, F5, F1), split into chapter units when started | — |
-| PRS-T1281 | 2026-11-27 | feature | open | Untagged mentions, stale Descriptions, vignette books and pronoun conflicts left over after the campaigns are fixed | — |
-| PRS-T1282 | 2026-11-27 | feature | open | The approved biomass and traffic weave is finished: staged canon scripts run with read-back, contradictions fixed, the SpaceGod link dropped | — |
+| PRS-T1272 | 2026-11-27 | feature | open | Prose runs entirely on this machine and gets every shared service (models, keys, storage, logging, deploy) from the platform repo that owns it | — |
+| PRS-T1273 | 2026-11-27 | feature | open | Every Season 1 book is fully catalogued: each book's contributions recorded and every entity tag trustworthy | — |
+| PRS-T1274 | 2026-11-27 | feature | open | Season 1 canon is consistent: every approved weave applied and every known canon error corrected | — |
+| PRS-T1275 | 2026-11-27 | feature | open | Season 1 is pressed and published: every book re-read and exported, the wiki in step, and the Kindle operator able to publish them | — |
+| PRS-T1276 | 2026-11-27 | feature | open | Prose needs no cloud service: local SQL Server for data, local disk for audio and files, nothing in Azure | — |
+| PRS-T1277 | 2026-11-27 | feature | open | Hub, Writer and Launcher install to R:\MindAttic\Apps\Prose and start from the shared run menu; no other install remains | — |
+| PRS-T1278 | 2026-11-27 | feature | wont-do | Known real bugs in the entity auto-tagger and the KDP operator are fixed | MAT-T468: bucket dissolved; children moved to PRS-T1409 and PRS-T1281 |
+| PRS-T1279 | 2026-11-27 | feature | open | Every Season 1 book has its contributions recorded: entity and pronoun tagging, contribution lines, descriptions and living-world vignettes | — |
+| PRS-T1280 | 2026-11-27 | feature | wont-do | Each remaining GLMZ book gets its contributions campaign (tagging, contribution lines, Descriptions, F5, F1), split into chapter units when started | MAT-T468: merged into PRS-T1279 (split by progress, not capability) |
+| PRS-T1281 | 2026-11-27 | feature | open | Entity tags can be trusted: no false positives, no stale descriptions, no pronoun conflicts, every book backfilled | — |
+| PRS-T1282 | 2026-11-27 | feature | open | Every owner-approved weave and staged canon entry is applied to the Prose database | — |
 | PRS-T1283 | 2026-11-27 | feature | open | Known canon-law breaks and drafting artifacts in the prose and docs are fixed | — |
-| PRS-T1284 | 2026-11-27 | feature | open | Every pressed GLMZ book is re-read (F5), its entities recommitted (F1) and exported (F7) at a new version; the owner then decides KDP exports | — |
+| PRS-T1284 | 2026-11-27 | feature | open | Every Season 1 book is re-read, fixed and exported, and the owner picks which exports go to Kindle | — |
 | PRS-T1285 | 2026-11-27 | feature | open | The GLMZ wiki sync runs against the local Prose Hub and the wiki carries every Season 1 book's final export | — |
 | PRS-T1286 | 2026-11-27 | docs | open | docs/overview.md (the former README; README.md is now a wiki pointer), src/README.md and the other docs that still say Azure SQL / az login / gspl_db describe the local Prose database | — |
 | PRS-T1287 | 2026-11-27 | chore | open | After the Season 1 exports (PRS-T77), run tools\wiki\sync-wiki.ps1 for glmz against the local Hub, confirm wiki-watch's Scheduler job syncs on a Hub change stamp again (no Azure backoff), and check every canon book's Book: page and downloads live on mindattic.com/glmz | — |
@@ -1890,8 +1890,8 @@ updated: 2026-10-03
 | PRS-T1391 | 2026-11-30 | feature | open | Later: Prose syncs more than one universe wiki | charter out of scope; Prose.Wiki.GLMZ is the template |
 | PRS-T1392 | 2026-11-30 | feature | open | As a reader of another universe, I want its wiki synced from Prose like GLMZ, so that every pressed universe has a definitive reading place | was PRS-T1077; new-universe-wiki.ps1 |
 | PRS-T1393 | 2026-11-30 | feature | open | As the author, I want the 149 proposals, 354 one-sided relationships and 7,932 lonely entries worked down, so that the wiki graph is whole | Prose.Wiki.GLMZ charter out of scope |
-| PRS-T1394 | 2026-11-30 | feature | open | Prose 3.0: every pressed universe has its wiki, the desktop and export conveniences are in, and the finished product is polished and signed off | — |
-| PRS-T1395 | 2026-11-30 | feature | open | Later: Hub cosmetics, export layout and web publishing | charter out of scope |
+| PRS-T1394 | 2026-11-30 | feature | open | Every universe Prose presses is published and readable: its own wiki, and editions easy to find and download | — |
+| PRS-T1395 | 2026-11-30 | feature | open | Editions are easy to find and read: exports organised per universe, book and version, and downloadable from the web | charter out of scope |
 | PRS-T1396 | 2026-11-30 | feature | open | As the author, I want the Hub to run with a tray icon and no console window, so that it stays out of the way | charter out of scope |
 | PRS-T1397 | 2026-11-30 | feature | open | As the author, I want exports organised per universe, book and version, so that I can find any edition | charter out of scope; docs/EXPORTS.md |
 | PRS-T1398 | 2026-11-30 | feature | open | As a reader, I want published exports downloadable from the web, so that I can read them outside the wiki | charter out of scope |
@@ -1901,3 +1901,8 @@ updated: 2026-10-03
 | PRS-T1402 | 2026-11-30 | feature | open | Fit and finish, docs current and the owner's sign-off for the finished Prose | — |
 | PRS-T1403 | 2026-11-30 | docs | open | As a reader of the docs, I want docs/ to describe the finished Prose (every universe, wiki and export path), so that nothing is undocumented | — |
 | PRS-T1404 | 2026-11-30 | chore | open | Owner-only: read each pressed universe on its wiki and sign off the finished Prose | — |
+| PRS-T1405 | 2026-11-30 | feature | open | Prose's own LLM clients (MultiLlmService, AnthropicToolClient, OpenAiToolCallingLlm, embeddings) move onto MindAttic.Legion so one client calls every provider with Vault credentials; media/speech clients stay but read keys only from Vault | — |
+| PRS-T1406 | 2026-11-30 | feature | open | Every model call goes through Legion with Vault keys, and logging goes through MindAttic.Log; Prose keeps no client or sink of its own for a concern the platform owns | — |
+| PRS-T1407 | 2026-11-30 | feature | open | Replace Prose's Serilog file sinks and its own LoggingService/LogIssue store with MindAttic.Log, keeping log search and issue grouping by consuming whatever MindAttic.Log offers (needs a MindAttic.Log story for searchable logs) | — |
+| PRS-T1408 | 2026-11-30 | feature | open | Drop AzureBlobAudioStore, DualWriteAudioStore and the Azure.Storage.Blobs, Azure.Identity and MindAttic.Storage.Azure references; audio and files go through MindAttic.Storage's local-disk store | — |
+| PRS-T1409 | 2026-11-30 | feature | open | Prose's KDP operator reads and completes every KDP page it meets (React checkboxes, popover modals), so KdpPublish can list books without hand finishing | — |
