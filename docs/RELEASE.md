@@ -44,21 +44,19 @@ Each line is also a `tickets milestone check`.
 The remaining per-book campaigns (PRS-T1137–T1154) are split into chapter units when each is started, as IxS
 (PRS-T1210), BTL (PRS-T1155) and ICFI (PRS-T1156) were.
 
+The whole product, including what is already built and the two planned milestones after this one, is in
+[`SPEC.md`](SPEC.md).
+
 ## 5. Out of scope (not before this milestone)
-New requests that land here are filed `proposed`, never approved automatically.
-- Hosting Prose anywhere (Azure is gone; Hetzner, App Service, a hosted Hub with login) — Prose is local-only by
-  author decision (2026-08-23); the Hetzner DB and scheduler move stays with the workspace plan (MAT-T221) and
-  comes back only after this milestone.
-- The game conduit and game-text kinds for GridGame and SpaceGod (PRS-T917) — a second product; it waits until
-  the book engine is finished.
-- New lore pillars and new books: Schism passages (PRS-T943/T974), the bestiary overhaul (PRS-T987/T993), weaving
-  KTFOW background into every book, the Veiled Ones/Sojourner rename, the imperial-first measurement rule, the
-  AI→SI terminology sweep and a 23-book book-report pass.
-- Other universes' campaigns (Gospel, nonfiction, Scry) and the non-canon GLMZ collections (The Voice You Trust,
-  GLMZ Stories Vol. 1).
-- Hub cosmetics (tray icon, hidden console), the export-folder restructure and web publishing of exports.
-- A multi-universe wiki watcher (PRS-T1077) — there is one wiki.
-- Open-ended bug hunts — real bugs are filed one by one as fix tickets.
+These wait for the planned milestones in `SPEC.md` §7; permanent rejections (hosting Prose anywhere, LLM judges,
+autonomous rewrites, open-ended bug hunts and the rest) are on the spec's **Never in the product** list.
+- **MS-107 Prose 2.0** (epics PRS-T1373, PRS-T1388): new lore pillars (Schism passages, bestiary overhaul, KTFOW
+  background), the terminology sweeps (Veiled Ones/Sojourner, imperial-first measurement, AI→SI), a 23-book
+  book-report pass, the non-canon GLMZ collections, and the game-text kinds GridGame and SpaceGod asked for (was
+  PRS-T917).
+- **MS-108 Prose 3.0** (epics PRS-T1383, PRS-T1394, GW-T23): the SCRY, GOSPEL and NONFICTION campaigns, a second
+  universe's wiki and its sync (was PRS-T1077), the reconciliation backlog, Hub cosmetics, the export-folder layout,
+  web publishing of exports and the glmz.mindattic.com move.
 
 ## 6. Current verified state
 - Local-only engine: no hosted deployment (README, 2026-08-23); the run.ps1 deploy spike is in `docs/DEPLOY_LAYOUT.md`
@@ -82,3 +80,6 @@ New requests that land here are filed `proposed`, never approved automatically.
   T1263, T1264, T1267) were only re-parented. PRS-T1271 was the triage job itself.
 - The Hetzner move tickets (PRS-T1126–T1131) were closed wont-do: Prose is local-only. If the owner still wants the
   Prose DB on the Hetzner server, refile it under MAT-T221 after this milestone.
+- 2026-11-30 — MAT-T360 consolidation (job MAT-T362): 84 open → done 0, superseded 1 (PRS-T1135 by PRS-T1133),
+  wont-do 0, kept 83 (PRS-T1286 and PRS-T792 reworded); spec: built 49, active 69 (unchanged MS-22 tree), next
+  milestones 19 stories (MS-107, MS-108).

@@ -1,0 +1,362 @@
+---
+layer: spec
+status: living
+---
+# Prose — Product specification
+
+> The complete product, written down before it is built (owner, 2026-11-30, MAT-T360). Every epic, feature and
+> story the finished product will have is listed here, built or not. The ticket tree mirrors this file one to one:
+> every ID below is a ticket. Nothing gets built unless it is here, and anything taken out of here is closed wont-do
+> in the tree. `docs/RELEASE.md` says which part of this the current milestone delivers.
+
+## 1. Product definition
+Prose is a local, canon-grounded narrative engine for one author: whole fictional universes kept in one SQL Server
+canon, books taken through the Novel Factory's computed stations until they are read, verified and pressed, and the
+player-facing words of games authored against the same canon and pulled into the games through the conduit. The
+finished product is the engine plus its output: GLMZ complete (every canon book, lore pillar and collection pressed
+and on its wiki), the other universes (SCRY, GOSPEL, NONFICTION) pressed with wikis of their own, and every MindAttic
+game that wants words getting them from Prose. It runs on the author's own Windows machine; there is no hosted
+version.
+
+## 2. Scope boundary
+### 2.1 In the product
+- The canon store: universes, entities, the node tree over beats, temporal history, edges, the state ledger,
+  Universe Interchange and the Corobs store.
+- The Hub and its front doors: the `prose` CLI, the MCP server, the Writer, the Launcher, the observability dashboard,
+  the provider chain and `prose-llm`.
+- The Novel Factory: stations F1-F7 and A, work orders, rulings, sessions, the read gate, splices, capture and
+  verification.
+- The quality instruments that earn their keep, the findings inbox and the instrument audit.
+- Export (docx, EPUB, PDF, text, audiobook), book reports and KDP publishing.
+- Game writing: `prose-text/1` texts, game-mode verifiers, the `/texts` view and the consumer kit.
+- Wiki publishing: each pressed universe's wiki (site repo `Prose.Wiki.<NAME>`, GLMZ first) and the MindAttic docs
+  wiki (`tools/wiki/md2wiki.py`).
+- The books themselves: GLMZ Season 1 and beyond, the non-canon GLMZ collections, and the SCRY, GOSPEL and
+  NONFICTION universes.
+
+### 2.2 Never in the product
+- **Hosting Prose anywhere** (Azure, App Service, a hosted Hub with a login, a Hetzner database or scheduler): Prose
+  is local-only by author decision (2026-08-23); Azure is decommissioned (MAT-T297) and the Hetzner moves were closed
+  wont-do (PRS-T1126–T1131, MAT-T221).
+- **LLM judges, votes, 0-100 score gates and persona review panels**: factory Law 7 and SS-LAW-17. Checks are
+  deterministic or judge one concrete contradiction against its prose.
+- **Autonomous prose rewrites** and the "Surprise Me" pipeline (RFC 0009, deleted 2026-08-13): prose changes only in
+  session, through the workbench and splice doors.
+- **The Blazor Server UIs** (deleted 2026-08-13): the Writer is a WebView2 window over the Hub.
+- **The structural blueprint system** (SS-DISC-002, RFC 0003 draft): retired; the book is its beats.
+- **A read-gate override**: export only what has been read as it stands (Law 9).
+- **Raw SQL against the canon**: every read and write goes through the Hub (data law 6).
+- **Open-ended bug hunts**: real bugs are filed one by one as fix tickets.
+- **A KDP republish as part of canon work**: KDP exports are the author's decision (PRS-T792).
+
+## 3. Users and roles
+- **The author (owner)**: writes and edits by hand in the Writer, approves rulings, weaves and game texts, decides
+  exports and KDP publishing, and signs off each milestone.
+- **A Claude session (agent)**: works the factory through MCP or the CLI under work orders; drafts but never approves.
+- **A consuming app** (GridGame, Unreal.Eve, SpaceGod, ExperimentEve): reads and writes a universe through Universe
+  Interchange, and pulls approved texts through the consumer kit.
+- **A reader**: reads the books on a universe wiki, as exports, or on Amazon.
+- **Scheduled jobs**: the wiki sync (`Prose.GLMZ.Wiki.Sync`) and the docs-wiki sync (`sync-docs-wiki.ps1`).
+
+## 4. Requirements
+Status is **built** (closed ticket, with evidence) or the milestone that delivers it: **MS-22** (active, Prose 1.0),
+**MS-107** (Prose 2.0) or **MS-108** (Prose 3.0, the finished product). Acceptance lines are Given/When/Then.
+
+### E1. Canon store — PRS-T1301 — built
+One SQL Server canon per universe, shared with other apps.
+
+#### F1.1 Universe-scoped canon database — PRS-T1302 — built
+- **S1.1.1 Fail-closed universe scope** — PRS-T1303 — built. As an author, I want every command scoped to one
+  universe and refused without one, so that one universe never leaks into another.
+  Given no `--universe` and no `PROSE_UNIVERSE`, when a content command runs, then it is refused.
+  Evidence: `IUniverseContext` query filter; PRS-T105, PRS-T909, PRS-T914.
+- **S1.1.2 Books as versioned node trees** — PRS-T1304 — built. As an author, I want a book stored as nodes over
+  beats with full temporal history, so that every edit can be rewound.
+  Given an edited beat, when `FOR SYSTEM_TIME ALL` is read, then every prior text is there. Evidence: PRS-T254.
+- **S1.1.3 Entities, edges and state ledger** — PRS-T1305 — built. As an author, I want entities with embeddings,
+  story-time edges and an append-only state ledger, so that I can ask what is true at any beat.
+  Given a beat, when `--world-state --beat` runs, then only edges valid at that story time show.
+  Evidence: `WorldStateAtBeatService`.
+- **S1.1.4 Rename, merge and alias entities** — PRS-T1306 — built. As an author, I want to rename, merge and alias
+  entities and keep glossaries, so that one fact has one name everywhere.
+  Given two records for one character, when `--merge-entity` runs, then mentions and edges point at the survivor.
+  Evidence: PRS-T1029, PRS-T874.
+
+#### F1.2 Universe Interchange — PRS-T1307 — built
+- **S1.2.1 Import, export and sync universes** — PRS-T1308 — built. As a consuming app, I want to import, export
+  and sync a universe file idempotently, so that my world and Prose canon stay one.
+  Given the same file imported twice, when the second import runs, then nothing changes; given `--replace`, dropped
+  entities are retired. Evidence: PRS-T916, PRS-T920, PRS-T301.
+- **S1.2.2 Outbox to consumer sessions** — PRS-T1309 — built. As a consuming app, I want an outbox of one-line
+  messages, so that my session learns what changed.
+  Given a batched push, when it finishes, then one outbox notice is queued for the consumer. Evidence: `/api/outbox`.
+- **S1.2.3 Scenes and barks on demand** — PRS-T1310 — built. As a consuming app, I want a canon-grounded scene or bark
+  export without a book row, so that a game can use Prose words.
+  Given a universe, when `--barks-export` runs, then every single-speaker beat is emitted with speaker and context.
+
+#### F1.3 Corobs store — PRS-T1311 — built
+- **S1.3.1 Corobs proximity store** — PRS-T1312 — built. As an author, I want an opt-in Corobs store with miners and
+  a bench against the edge graph, so that its value is measured before it is relied on.
+  Given `--corobs disable`, when the engine runs, then nothing reads Corobs. Evidence: db315e919, 4a91a1f65.
+
+### E2. Hub and front doors — PRS-T1313 — built
+#### F2.1 The Hub and its thin clients — PRS-T1314 — built
+- **S2.1.1 Hub owns the database** — PRS-T1315 — built. As an author, I want one Hub to own all reads and writes with a
+  fail-closed health check, so that nothing edits canon behind its back.
+  Given SQL is unreachable, when `/api/health` is called, then it returns 503 and the CLI and MCP refuse to start.
+  Evidence: `HubGate.EnsureReachableOrExit`; PRS-T1289.
+- **S2.1.2 The prose command** — PRS-T1316 — built. As an author or agent, I want every engine capability as a CLI
+  command that forwards to the Hub, so that it can be scripted.
+  Given `prose --export-commands`, when it runs, then `docs/CLI_COMMANDS.md` lists every command. Evidence: about 290.
+- **S2.1.3 The MCP server** — PRS-T1317 — built. As a Claude session, I want MCP tools over the same Hub, so that I
+  can read and write canon, beats and orders.
+  Given a tool call, when it runs, then it forwards to `/api/mcp-invoke` with my universe. Evidence: 318 tools.
+
+#### F2.2 Desktop apps — PRS-T1318 — built
+- **S2.2.1 The Writer** — PRS-T1319 — built. As an author, I want a desktop editor with book, reader, canon and texts
+  views, so that I can edit prose by hand.
+  Given the Hub is down, when Writer.exe starts, then it starts the Hub and opens `/writer`. Evidence: PRS-T368.
+- **S2.2.2 The Launcher** — PRS-T1320 — built. As an author, I want one picker that opens the Writer or KdpPublish,
+  so that I never start pieces by hand. Given a choice, when picked, then the Hub is started first if needed.
+  Evidence: PRS-T7, f506f9cb7.
+- **S2.2.3 Observability dashboard** — PRS-T1321 — built. As an author, I want a live dashboard of beats, logs, graphs
+  and context-memory runs, so that I can see what the engine is doing. Given the Hub, when `/app` opens, then updates
+  arrive over SignalR. Evidence: PRS-T370, PRS-T371.
+
+#### F2.3 Model access and generation — PRS-T1322 — built
+- **S2.3.1 Provider fallback chain** — PRS-T1323 — built. As an author, I want model calls to fall back through a
+  provider chain and be logged with cost, so that one dead key never stops work. Given the first provider fails, when
+  a call runs, then the next is tried and both hops are in `LlmCallHistories`.
+- **S2.3.2 Standalone provider CLI** — PRS-T1324 — built. As an agent, I want `prose-llm` to reach a model with no Core
+  or database, so that a model is reachable when Prose is down. Given no Hub, when `prose-llm --provider` runs, then it
+  answers.
+- **S2.3.3 Canon-grounded generation** — PRS-T1325 — built. As an author, I want a beat or scene drafted from canon on
+  request, never rewritten on its own, so that drafts stay grounded and in my control. Given `--expand-beat`, when it
+  runs, then `ProseWriterRouter` assembles the canon context; no service rewrites finished prose unasked.
+
+### E3. The Novel Factory — PRS-T1326 — built
+#### F3.1 Stations, orders and rulings — PRS-T1327 — built
+- **S3.1.1 Computed stations** — PRS-T1328 — built. As an author, I want each chapter and book to show which station
+  passes, so that done is computed, not claimed. Given a book, when `prose --factory status` runs, then F1-F7 and A
+  show pass or the first failing reason. Evidence: Bushido Coda pressed (V73).
+- **S3.1.2 Work orders and rulings** — PRS-T1329 — built. As an author, I want decisions recorded as rulings and work
+  driven by orders, so that the next session starts from real state. Given a decision, when it is made, then it is a
+  ruling with read-back.
+- **S3.1.3 Factory sessions** — PRS-T1330 — built. As an author, I want each session recorded with an end summary
+  citing its rulings and orders, so that nothing is decided off the record. Given `--session end`, when it runs, then
+  the summary is stored.
+
+#### F3.2 Reading and editing — PRS-T1331 — built
+- **S3.2.1 The read gate** — PRS-T1332 — built. As an author, I want export refused while any beat is unread as it
+  stands, so that no unread book ships. Given an edited beat, when export runs, then it is refused until the beat is
+  re-read. Evidence: PRS-T1075, 6fb70e021.
+- **S3.2.2 Exact-text splices** — PRS-T1333 — built. As an author, I want all-or-nothing exact-text replacements, dry
+  run first, so that repairs never corrupt prose. Given a docket with one miss, when `--apply` runs, then nothing
+  changes. Evidence: `BeatSpliceTests`.
+- **S3.2.3 Read notes** — PRS-T1334 — built. As an author, I want defects filed during a read and resolved later, so
+  that a read leaves a worklist. Given an open defect note, when F6 is checked, then it fails.
+- **S3.2.4 Clone, archive and restore** — PRS-T1335 — built. As an author, I want to clone, archive and restore books,
+  so that a rebuild never risks the original. Given `--clone-book --draft`, when it runs, then the original is frozen.
+
+#### F3.3 Capture and verification — PRS-T1336 — built
+- **S3.3.1 Entity capture** — PRS-T1337 — built. As an author, I want names tagged to entities with contribution lines
+  and descriptions, so that the world records what each beat says. Given an untagged known name, when F4 is checked,
+  then it fails. Evidence: PRS-T1158, PRS-T1162, PRS-T1239.
+- **S3.3.2 Entity verification** — PRS-T1338 — built. As an author, I want every tagged entity verified at its current
+  version, so that records match the prose. Given a changed entity, when F1 is checked, then it is red until
+  `--verify-entity commit`. Evidence: PRS-T1214.
+
+### E4. Quality instruments — PRS-T1339 — built
+#### F4.1 Checks that stay on — PRS-T1340 — built
+- **S4.1.1 Logic sweep** — PRS-T1341 — built. As an author, I want a six-dimension logic sweep with convergence and a
+  blast-radius sweep on save, so that causality and timeline breaks surface. Given an unchanged book, when
+  `--until-dry` runs, then the round is skipped at no cost.
+- **S4.1.2 Ledger adjudication** — PRS-T1342 — built. As an author, I want fact-ledger contradictions judged against
+  their prose, so that continuity errors are caught. Given "fifty" and "50", when adjudicated, then they are one claim.
+- **S4.1.3 Prose linter** — PRS-T1343 — built. As an author, I want echo words and crutch phrases flagged
+  deterministically, so that style checks cost nothing. Given a book, when `--lint-prose` runs, then no model is called.
+- **S4.1.4 Text integrity** — PRS-T1344 — built. As an author, I want corrupted characters found and the unambiguous
+  ones fixed, so that exports never carry mojibake. Given U+FFFD before a digit, when `--fix` runs, then it becomes Φ.
+  Evidence: PRS-T1006, PRS-T1007.
+- **S4.1.5 Graph health and world state** — PRS-T1345 — built. As an author, I want orphaned and weakly linked
+  entities reported, so that the canon graph stays connected. Given `--used-in-prose-only`, when it runs, then only
+  entities in prose are reported. Evidence: PRS-T264, PRS-T305.
+- **S4.1.6 Narrative obligations** — PRS-T1346 — built. As an author, I want plants, payoffs and open obligations
+  tracked, so that the story's promises are kept. Given a plant with no payoff, when the registry is read, then it is
+  listed open (RFC 0013).
+
+#### F4.2 Findings and instrument audit — PRS-T1347 — built
+- **S4.2.1 Findings inbox** — PRS-T1348 — built. As an author, I want every finding in one inbox with per-instrument
+  applied counts, so that I see which checks help. Given `--findings stats --by-instrument`, then counts show.
+- **S4.2.2 Instruments earn their way back** — PRS-T1349 — built. As an author, I want instruments that never helped
+  switched off but intact, so that they return only on evidence. Given a deactivated command, when it is called, then
+  the CLI explains why (RFC 0014).
+
+### E5. Export and publishing — PRS-T1350 — built
+#### F5.1 Book export — PRS-T1351 — built
+- **S5.1.1 Export a book** — PRS-T1352 — built. As an author, I want a read book exported to docx, EPUB, PDF and text
+  at its fingerprint, so that pressed means a real file. Given a fully read book, when `--export-node` runs, then all
+  four files and the metadata are written and F7 passes.
+- **S5.1.2 Book report** — PRS-T1353 — built. As an author, I want a deterministic findings and decision-log report per
+  book, so that its quality history travels with it. Given `--export-book-report`, then the report lands in the book's
+  export folder.
+- **S5.1.3 Audiobook** — PRS-T1354 — built. As an author, I want a whole book rendered to one audiobook, so that
+  station A can pass. Given `--publish-audiobook`, when it runs, then one mp3 at the current fingerprint exists.
+
+#### F5.2 KDP publishing — PRS-T1355 — built
+- **S5.2.1 KDP store** — PRS-T1356 — built. As an author, I want each book's KDP manifest, status and store URL kept,
+  so that the wiki and I know what is live. Evidence: PRS-T291, PRS-T1060, PRS-T1063.
+- **S5.2.2 KDP operator** — PRS-T1357 — built. As an author, I want the KDP site driven to publish and republish, so
+  that I do not click through it by hand. Given a manifest, when KdpPublish runs, then the operator fills KDP's pages.
+  Known bugs: PRS-T1059, PRS-T1065 (MS-22).
+
+### E6. Game writing — PRS-T1358 — built
+#### F6.1 Game texts and the conduit — PRS-T1359 — built
+- **S6.1.1 Versioned game texts** — PRS-T1360 — built. As a game author, I want conversations, crawls, barks, quests,
+  books and glossary terms as versioned texts placed by context, so that a game's words live beside its canon. Given a
+  changed context, when saved, then it is a new version. Evidence: PRS-T919, PRS-T923.
+- **S6.1.2 Author-only approval** — PRS-T1361 — built. As the author, I want only me to approve and publish texts, one
+  or a whole kind with a dry run, so that agents only draft. Given an MCP session, when it tries to approve, then there
+  is no tool for it. Evidence: PRS-T918.
+- **S6.1.3 Game-mode verifiers** — PRS-T1362 — built. As a game author, I want canon, continuity, obligation, voice,
+  branch and bark checks on every draft and approval, so that problems show before approval. Evidence: a62f902fd.
+- **S6.1.4 Texts view in the Writer** — PRS-T1363 — built. As the author, I want a `/texts` view with the approval
+  queue and findings, so that I work the queue in one place. Evidence: e9a7ccbb4.
+- **S6.1.5 Consumer kit** — PRS-T1364 — built. As a game repo, I want one kit to validate, push, pull, apply and check
+  status, so that every game joins the conduit the same way. Evidence: `consumer-kit/kit.py`; PRS-T923–T925.
+
+### E7. Wiki and docs publishing — PRS-T1365 — built
+#### F7.1 Universe wiki sync — PRS-T1366 — built
+- **S7.1.1 Sync on change** — PRS-T1367 — built. As a reader, I want the wiki to carry every entity, relationship and
+  canon book, synced when canon changes, so that the wiki is the definitive place to read GLMZ. Given a canon change,
+  when the Scheduler job runs, then the wiki pages update. Evidence: PRS-T1022, PRS-T1076.
+- **S7.1.2 Book pages with store links** — PRS-T1368 — built. As a reader, I want each book page with chapters, cover,
+  downloads and its Amazon link. Evidence: PRS-T1057, PRS-T1058, PRS-T1072.
+- **S7.1.3 Reconciliation report** — PRS-T1369 — built. As the author, I want proposals, one-sided relations and lonely
+  entries reported, so that canon gaps are visible. Evidence: 2491f7612.
+
+#### F7.2 MindAttic docs wiki — PRS-T1370 — built
+- **S7.2.1 Publish repo docs to the wiki** — PRS-T1371 — built. As anyone reading MindAttic docs, I want every repo's
+  `docs/` published as a page tree with categories, so that one wiki is searchable. Evidence: PRS-T1294, PRS-T1296,
+  PRS-T1299, PRS-T1300.
+- **S7.2.2 Brochure and pointer README** — PRS-T1372 — built. As a visitor, I want a brochure Page and a README that
+  points to the wiki. Evidence: PRS-T1295, PRS-T1297.
+
+### E8. Local engine and deploy — PRS-T1272 — MS-22
+#### F8.1 Retire Azure, run on the local database — PRS-T1276 — MS-22
+- **PRS-T1136** Delete `azure-deploy.yml`, point `scripts/gspl_db.ps1` at the local Prose database, drop Azure code.
+- **PRS-T1286** `docs/overview.md`, `src/README.md` and the other docs describe the local database.
+  Acceptance: given a fresh clone, when the docs are followed, then no step mentions Azure or `az login`.
+#### F8.2 Shared run-menu deploy — PRS-T1277 — MS-22
+- **PRS-T1133** `.agent/publish.json`/`run.json` deploy Hub, Writer, Launcher to `R:\MindAttic\Apps\Prose\{Debug,Release}`
+  (absorbs PRS-T1135: a Writer redeploy never stops the Hub; Debug and Release Hubs never run at once).
+- **PRS-T1134** Apps find sibling exes relative to their own folder. **PRS-T1174** Delete the old `C:\Apps` deploys.
+#### F8.3 Engine and KDP bug fixes — PRS-T1278 — MS-22
+- **PRS-T1260** Auto-tagger false positives on common-word aliases. **PRS-T1059** KDP operator misses custom
+  checkboxes. **PRS-T1065** KDP page status misses popover modals.
+
+### E9. GLMZ catalog contributions — PRS-T1273 — MS-22
+#### F9.1 In-flight book campaigns — PRS-T1279 — MS-22
+- **S9.1.1 Iron & Silk** — PRS-T1210 (units PRS-T1215–T1228). **S9.1.2 Between the Lines** — PRS-T1155 (PRS-T1263,
+  T1264). **S9.1.3 It Came From Iowa** — PRS-T1156 (PRS-T1266–T1270). **PRS-T1167** Pieces F1 recheck.
+  Acceptance: given each book, when `prose --factory status` runs, then F1-F6 pass in every chapter.
+#### F9.2 Remaining catalog campaigns — PRS-T1280 — MS-22
+- One task per book, split into chapter units when started: PRS-T1137 (Babineaux's Guide), T1138 (Pixel), T1139
+  (Magenta & Gunmetal), T1140 (Crimson & Chrome), T1141 (The Cabal), T1142 (Wells), T1143 (Steppin' Razor), T1144
+  (The Way Down), T1145 (The Way Up), T1146 (Sparrow), T1147 (Neon & Rust), T1148 (Testament), T1149 (The Long Cut),
+  T1150 (Attendance), T1151 (Critical Mass), T1152 (Read the Room), T1153 (Underclan), T1154 (Fenris).
+#### F9.3 Tagging close-out — PRS-T1281 — MS-22
+- **PRS-T1168** Re-tag the ten books with untagged mentions. **PRS-T1186** Restate Vultures at the Door's stale
+  Descriptions. **PRS-T911** Vignette scenes captured and verified. **PRS-T1261** Ezra Vance's pronouns (owner's call).
+
+### E10. Approved weaves and canon fixes — PRS-T1274 — MS-22
+#### F10.1 Weave close-out — PRS-T1282 — MS-22
+- **S10.1.1 The approved weave finished** — PRS-T1188, with PRS-T1189 (contradictions, Boiler, restamps; biomass #3
+  is the owner's call). Staged canon scripts run with read-back: PRS-T1111, PRS-T1113, PRS-T1117. **PRS-T1125** Drop the
+  SpaceGod shared-universe link from `docs/universes/GLMZ.md`.
+#### F10.2 Canon corrections — PRS-T1283 — MS-22
+- **PRS-T983** "an AI cabal" and the Null Crow in the docs. **PRS-T1185** The stray "Wait, actually -" in LUKE.
+
+### E11. Season 1 press and wiki — PRS-T1275 — MS-22
+#### F11.1 Final re-read and export — PRS-T1284 — MS-22
+- **S11.1.1 Final honest re-read** — PRS-T77 (PRS-T1085 books 1-8, T1086 9-16, T1087 17-23): F5 re-read, F1
+  recommit, F7 export at a new version. **PRS-T792** Owner signoff and KDP decision.
+#### F11.2 Wiki in step with Season 1 — PRS-T1285 — MS-22
+- **PRS-T1287** Final sync against the local Hub; the wiki carries every Season 1 export. The wiki repo's part is
+  epic GW-T6 in `Prose.Wiki.GLMZ`.
+
+### E12. GLMZ beyond Season 1 — PRS-T1373 — MS-107
+#### F12.1 New lore pillars — PRS-T1374 — MS-107
+- **S12.1.1 Schism passages** — PRS-T1375. As a GLMZ reader, I want the Schism told in the books that need it.
+  Given each affected book, when re-pressed, then its Schism passages pass F5/F1.
+- **S12.1.2 Bestiary overhaul** — PRS-T1376. As a GLMZ reader, I want creatures consistent across books. Given the
+  bestiary entities, when verified, then every book's mentions match them.
+- **S12.1.3 KTFOW background woven in** — PRS-T1377. As a GLMZ reader, I want the KTFOW background present where it
+  belongs. Given an affected book, when re-pressed, then the woven beats are read and verified.
+#### F12.2 Canon-wide sweeps — PRS-T1378 — MS-107
+- **S12.2.1 Terminology sweeps** — PRS-T1379. As the author, I want the Veiled Ones/Sojourner rename, imperial-first
+  measurement and AI-to-SI terms applied in every book. Given the deprecated-noun registry, when scanned, then no hits.
+- **S12.2.2 Book-report pass** — PRS-T1380. As the author, I want a book report for every canon book. Given each book,
+  when exported, then its report exists.
+#### F12.3 Non-canon GLMZ collections — PRS-T1381 — MS-107
+- **S12.3.1 Collections through the factory** — PRS-T1382. As the author, I want The Voice You Trust and GLMZ Stories
+  Vol. 1 pressed. Given each, when `--factory status` runs, then F1-F7 pass.
+
+### E13. Games served by the conduit — PRS-T1388 — MS-107
+#### F13.1 Game-text kinds for consumers — PRS-T1389 — MS-107
+- **S13.1.1 Requested game-text kinds** — PRS-T1390. As a game repo, I want the game-text kinds GridGame and SpaceGod
+  asked for (was PRS-T917), so that their remaining player-facing words come from Prose. Given a new kind, when the kit
+  validates a draft of it, then it passes and the verifiers run on it.
+#### F13.2 Prose 2.0 polish and release — PRS-T1399 — MS-107
+- **S13.2.1 Prose 2.0 docs current** — PRS-T1400. Given 2.0 built, when docs are read, then they describe it, with the
+  CLI and MCP references regenerated.
+- **S13.2.2 Owner sign-off 2.0** — PRS-T1401 (owner-only).
+
+### E14. Other universes pressed — PRS-T1383 — MS-108
+#### F14.1 Universe campaigns — PRS-T1384 — MS-108
+- **S14.1.1 SCRY campaign** — PRS-T1385. **S14.1.2 GOSPEL campaign** — PRS-T1386. **S14.1.3 NONFICTION campaign** —
+  PRS-T1387. As the author, I want each universe's books taken through the factory, so that they can be published.
+  Given each book, when `--factory status` runs, then F1-F7 pass.
+
+### E15. Universe wikis and finish — PRS-T1394 — MS-108
+#### F15.1 Multi-universe wikis — PRS-T1391 — MS-108
+- **S15.1.1 Sync a second universe wiki** — PRS-T1392. As a reader of another universe, I want its wiki synced from
+  Prose like GLMZ. Given `new-universe-wiki.ps1 <NAME>`, when the sync runs, then its pages answer live.
+- **S15.1.2 Clear the reconciliation backlog** — PRS-T1393. Given the reconcile report, when it runs, then the 149
+  proposals, 354 one-sided relationships and 7,932 lonely entries are worked to zero or ruled acceptable.
+#### F15.2 Desktop and export conveniences — PRS-T1395 — MS-108
+- **S15.2.1 Quiet Hub** — PRS-T1396 (tray icon, no console). **S15.2.2 Export folder layout** — PRS-T1397 (per
+  universe, book and version). **S15.2.3 Exports on the web** — PRS-T1398 (published exports downloadable).
+#### F15.3 Prose 3.0 polish and release — PRS-T1402 — MS-108
+- **S15.3.1 Prose 3.0 docs current** — PRS-T1403. **S15.3.2 Owner sign-off 3.0** — PRS-T1404 (owner-only).
+- The wiki repo's part of MS-108 is epic GW-T23 (the GLMZ wiki at glmz.mindattic.com).
+
+## 5. Non-functional requirements
+- Windows only; .NET 10; WPF + WebView2 desktop apps; PowerShell scripts.
+- One local SQL Server `Prose` database, reached only through the Hub on `127.0.0.1:5900`; temporal tables on canon.
+- Universe scoping fails closed; checks are deterministic unless they judge one contradiction against its prose.
+- Secrets come from the Vault, Prose's app-scoped keys, `PROSE_*` variables or `%APPDATA%\MindAttic\LLM\`; never in
+  the repo.
+- Builds are verified with `dotnet build src\Prose.slnx`; NUnit tests run only on the owner's request.
+
+## 6. Interfaces and dependencies
+- **Uses:** MindAttic.Legion (fan-out providers), MindAttic.Authentication, MindAttic.Components.Wpf, MindAttic.Vault,
+  Corobs, ElevenLabs and the LLM providers, QuestPDF, MediaWiki at mindattic.com.
+- **Used by:** Prose.Wiki.GLMZ (the site), KdpPublish (the KDP operator and store), GridGame, Unreal.Eve, SpaceGod and
+  ExperimentEve (Universe Interchange and the conduit), MindAttic.Docs (md2wiki publishing).
+- **Contracts:** `docs/schemas/universe.schema.json`, `prose-text/1` (`docs/CONDUIT.md`), the outbox, `/api/*`.
+
+## 7. Release sequence
+1. **MS-22 Prose 1.0: GLMZ Season 1 pressed on a local engine** (active): E8, E9, E10, E11, and Prose.Wiki.GLMZ GW-T6.
+2. **MS-107 Prose 2.0: GLMZ complete, games served** (planned): E12, E13; ends with F13.2 polish and release.
+3. **MS-108 Prose 3.0: every universe pressed with its wiki** (planned, the finished product): E14, E15 and
+   Prose.Wiki.GLMZ GW-T23; ends with F15.3 polish and release.
+
+## 8. Change log
+| Date | Change to scope | Ticket |
+|---|---|---|
+| 2026-11-30 | Specification written from the overview, RELEASE, RFCs, code and the ticket history; built E1-E7 recorded; MS-107 and MS-108 planned from the charter's deferrals | MAT-T362 |
+
+Open owner calls (not product decisions the docs settle): PRS-T1261 (Ezra Vance's pronouns), PRS-T1189's biomass #3,
+GW-T10 (Season 1 canon list). RFC 0009 (cost-tiered engine) and RFC 0011 (context-aware verification roadmap) are
+drafts that predate the factory; nothing here builds them, and the owner may retire them.

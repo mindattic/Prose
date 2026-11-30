@@ -8,6 +8,10 @@ A local narrative engine for books and games: SQL Server canon for whole fiction
 
 Prose runs on your own machine. There is no hosted version: the hosted deployment was retired on 2026-08-23 and the project is local-only by design.
 
+## Scope
+
+The complete product, every epic, feature and story whether built or planned, is in [SPEC.md](SPEC.md), mirrored one to one in the ticket tree. The current finish line, Prose 1.0 with GLMZ Season 1 pressed on a local engine (MS-22), is in [RELEASE.md](RELEASE.md); after it come Prose 2.0 (GLMZ complete, games served, MS-107) and Prose 3.0 (every universe pressed with its wiki, MS-108).
+
 Prose writes in two modes over one engine. **Book mode** is the classical one: a book is a tree of chapters over beats, read and written whole. **Game mode** (RFC 0018) serves video games: a game's player-facing words are `prose-text/1` texts (branching conversations, opening crawls, descriptions, quest text, in-game books, bark pools, glossary terms) authored against the same canon, checked by the same kinds of instruments, approved by the author and pulled into the game through [the conduit](CONDUIT.md). Today that is GridGame, SpaceGod and Unreal Eve.
 
 ## Why
