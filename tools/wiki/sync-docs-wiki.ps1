@@ -128,6 +128,21 @@ try {
         Write-Step 'publishing MindAttic.Docs working tree (the repo has no commits yet)'
     }
 
+    # ---- stamp the landing page (PRS-T1300) ----------------------------------------------------------------------
+    # Only on a real push: -NoPush builds into the state folder but never syncs, so there is nothing to time.
+    # index.md is regenerated from scratch by MindAttic.Docs's own tools/build-hub.ps1 every run, so the stamp goes
+    # on this exported tree copy, not the source repo.
+    if (-not $NoPush) {
+        $indexPath = Join-Path $tree 'index.md'
+        if (Test-Path $indexPath) {
+            $content = Get-Content $indexPath -Raw
+            $content = $content -replace '(?m)^_Last reviewed:.*_\r?\n(\r?\n)?', ''
+            $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+            $content = $content -replace '(?m)^(Rebuilt automatically)', "_Last reviewed: $stamp`_`n`n`$1"
+            Set-Content $indexPath -Value $content -Encoding utf8 -NoNewline
+        }
+    }
+
     # ---- build, scan, push --------------------------------------------------------------------------------------
     $py = @('-I', '-u', (Join-Path $PSScriptRoot 'md2wiki.py'), '--source', $tree, '--out', $out)
     if (-not $NoPush) { $py += @('--push', '--llms') }
