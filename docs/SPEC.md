@@ -347,6 +347,10 @@ Prose runs entirely on this machine and takes every shared service from the plat
   PRS-T1403. **S15.3.3 Owner sign-off 3.0** — PRS-T1404 (owner-only). Requires F14.1, F15.1 and F15.2.
 - The wiki repo's part of MS-108 is epic GW-T23 (the GLMZ wiki at glmz.mindattic.com).
 
+### Added by MAT-T477 (owner stories and cross-repo links)
+- **T PRS-T1410 Speech and video through Legion** (feature PRS-T1406): requires Legion's M.LEGN-T138.
+- **S PRS-T1411 GLMZ wiki uses the shared wiki engine** (feature PRS-T1406): requires MindAttic.Docs.Wiki DW-T12; tools/wiki becomes a thin caller.
+
 ## 5. Non-functional requirements
 - Windows only; .NET 10; WPF + WebView2 desktop apps; PowerShell scripts.
 - One local SQL Server `Prose` database, reached only through the Hub on `127.0.0.1:5900`; temporal tables on canon.
@@ -379,6 +383,7 @@ Prose runs entirely on this machine and takes every shared service from the plat
 |---|---|---|
 | 2026-11-30 | Specification written from the overview, RELEASE, RFCs, code and the ticket history; built E1-E7 recorded; MS-107 and MS-108 planned from the charter's deferrals | MAT-T362 |
 | 2026-11-30 | MAT-T462 source-to-sea pass: 13 renamed (epics E8-E11, E15 and their features to outcomes and capabilities), 2 buckets dissolved (PRS-T1278 into F8.3/F9.2/F11.3; PRS-T1280 merged into F9.1), 22 requires added (2 cross-repo: PRS-T1405 on Legion; KP-T52, GW-T11, GW-T23 and KdpPublish now wait on Prose), 3 platform re-points (Legion, MindAttic.Log, MindAttic.Storage); Quiet Hub moved into 3.0 polish | MAT-T468 |
+| 2026-11-30 | MAT-T477 owner story for Legion media and the shared wiki engine | MAT-T477 |
 
 Open owner calls (not product decisions the docs settle): PRS-T1261 (Ezra Vance's pronouns), PRS-T1189's biomass #3,
 GW-T10 (Season 1 canon list). RFC 0009 (cost-tiered engine) and RFC 0011 (context-aware verification roadmap) are
