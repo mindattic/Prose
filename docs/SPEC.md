@@ -351,6 +351,54 @@ Prose runs entirely on this machine and takes every shared service from the plat
 - **T PRS-T1410 Speech and video through Legion** (feature PRS-T1406): requires Legion's M.LEGN-T138.
 - **S PRS-T1411 GLMZ wiki uses the shared wiki engine** (feature PRS-T1406): requires MindAttic.Docs.Wiki DW-T12; tools/wiki becomes a thin caller.
 
+### Filed after this spec was written (MAT-T478)
+Open tickets filed after the last spec pass, listed under their parent until the spec tree is rendered from the plan (M.TIX-T535).
+- Under **PRS-T77** 
+  - PRS-T1086 (task) Read and fix books 9-16
+  - PRS-T1087 (task) Read and fix books 17-23
+- Under **PRS-T1279** Every book's contributions recorded
+  - PRS-T1138 (story) PXL
+  - PRS-T1139 (story) MxG
+  - PRS-T1140 (story) CxC
+  - PRS-T1141 (story) CYB3
+  - PRS-T1142 (story) CYB2
+  - PRS-T1143 (story) SRZR
+  - PRS-T1144 (story) TWD
+  - PRS-T1145 (story) TWU
+  - PRS-T1146 (story) SPRW
+  - PRS-T1147 (story) NxR
+- Under **PRS-T1279** Every book's contributions recorded
+  - PRS-T1148 (story) TEST
+  - PRS-T1149 (story) TLC
+  - PRS-T1150 (story) ATTE
+  - PRS-T1151 (story) CRIT
+  - PRS-T1152 (story) RTR
+  - PRS-T1153 (story) UNDR
+  - PRS-T1154 (story) FNRS
+- Under **PRS-T1210** 
+  - PRS-T1216 (task) IxS contributions IxS unit 2
+  - PRS-T1217 (task) IxS contributions IxS unit 3
+  - PRS-T1218 (task) IxS contributions IxS unit 4
+  - PRS-T1219 (task) IxS contributions IxS unit 5
+  - PRS-T1220 (task) IxS contributions IxS unit 6
+- Under **PRS-T1210** 
+  - PRS-T1221 (task) IxS contributions IxS unit 7
+  - PRS-T1222 (task) IxS contributions IxS unit 8
+  - PRS-T1223 (task) IxS contributions IxS unit 9
+  - PRS-T1224 (task) IxS contributions IxS unit 10
+  - PRS-T1225 (task) IxS contributions IxS unit 11
+  - PRS-T1226 (task) IxS contributions IxS unit 12
+  - PRS-T1227 (task) IxS contributions IxS unit 13
+  - PRS-T1228 (task) IxS contributions IxS unit 14
+- Under **PRS-T1155** BTL
+  - PRS-T1264 (task) BTL contributions campaign, beats 17-24 of Between the Lines (slug between-the-l
+- Under **PRS-T1156** ICFI
+  - PRS-T1267 (task) ICFI chapters 6-7
+  - PRS-T1268 (task) ICFI chapters 8-9
+  - PRS-T1269 (task) ICFI chapters 10-11
+- Under **PRS-T1156** ICFI
+  - PRS-T1270 (task) ICFI chapter 12
+
 ## 5. Non-functional requirements
 - Windows only; .NET 10; WPF + WebView2 desktop apps; PowerShell scripts.
 - One local SQL Server `Prose` database, reached only through the Hub on `127.0.0.1:5900`; temporal tables on canon.
@@ -388,3 +436,4 @@ Prose runs entirely on this machine and takes every shared service from the plat
 Open owner calls (not product decisions the docs settle): PRS-T1261 (Ezra Vance's pronouns), PRS-T1189's biomass #3,
 GW-T10 (Season 1 canon list). RFC 0009 (cost-tiered engine) and RFC 0011 (context-aware verification roadmap) are
 drafts that predate the factory; nothing here builds them, and the owner may retire them.
+| 2026-11-30 | MAT-T478 spec drift repaired: 12 open tickets filed after the spec listed in section 4 | MAT-T478 |
