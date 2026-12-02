@@ -1122,11 +1122,6 @@ Appalachians and the Tombigbee/Mississippi, the Ohio <entity repo="character" gu
   monitoring stations that logged the growth surges after CAUTERIZE sit downslope of the busiest
   dumping sites more often than chance explains: the dumping may be feeding the growth.
 
-**Shared universe with SpaceGod** (author 2026-11-22, PRS-T1111) — <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity> and the game SpaceGod
-are one universe. SpaceGod's Earth is <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity>'s Earth (including <entity repo="document" guid="c6220f91-1e8e-4ca8-9409-20087a4064a4">the Ascension Tether</entity> / <entity repo="place" guid="ea28fdd3-7bdc-439b-962c-42cfe5d996ac">the Thread</entity>
-on Isla Isabela), and SpaceGod's space-dwelling Bio Mass is the same organism as the Biomass.
-Keep the two consistent: a change to either side's Biomass lore is made in both.
-
 **The Manalith** (author 2026-11-22, PRS-T1115, author-only, never discussed in any text) — the
 tumbling satellite of GridGame and SpaceGod's observation-only Manalith system may be a chunk of
 Biomass that Halcyon somehow captured, its true self hidden under accreted rock and dust. No story
