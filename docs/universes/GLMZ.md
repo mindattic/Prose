@@ -602,7 +602,7 @@ Fatal in Gray Zones where Substrate provides basic life support.
 
 ## Schisms
 
-**The Schism** (historical event) — an AI cabal attempted to bore a higher-dimensional
+**The Schism** (historical event) — an SI cabal attempted to bore a higher-dimensional
 corridor; the physics rupture reshaped global infrastructure. The resulting hyperdimensional anomalies
 persist as localized phenomena throughout <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity>.
 
