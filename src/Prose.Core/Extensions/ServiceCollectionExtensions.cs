@@ -1180,8 +1180,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<EntityRenameService>();
         // Reads the FOR SYSTEM_TIME history the entity tables have always written.
         services.AddSingleton<EntityHistoryService>();
-        // Groups Serilog errors into distinct faults and tracks which have been fixed.
-        services.AddSingleton<LogIssueService>();
+        // Groups logged errors into distinct faults (prose --logs).
+        services.AddSingleton<LogFaultService>();
         services.AddSingleton<DocContextStack>();
         services.AddSingleton<UserContextService>();
         services.AddSingleton<EntityDocService>();

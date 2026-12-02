@@ -296,8 +296,8 @@ if (UniverseBootstrap.RequestedSlug == null
         // tables' own _History shadows via IgnoreQueryFilters() — same shape as
         // --restore-entity above, and a historical row's universe comes from the row itself.
         "--entity-history",
-        // LogsCli (2026-09-12): engine errors and their triage state. A stack trace belongs to the
-        // engine, not to any story, and LogIssues carries no UniverseId — nothing to scope.
+        // LogsCli (2026-09-12): engine errors grouped into faults. A stack trace belongs to the
+        // engine, not to any story, and the log carries no UniverseId — nothing to scope.
         "--logs",
         // CreateUniverseCli (2026-08-30): inserts a brand-new Universe row keyed by its own
         // --slug; there is no existing universe to scope to yet.
@@ -929,10 +929,8 @@ if (args.Contains("--entity-history"))
     return;
 }
 
-// CLI mode: engine-error triage — group Serilog errors into distinct faults, queue them, and
-// re-check "fixed" against the logs rather than trusting the flag.
+// CLI mode: engine-error triage — group logged errors into distinct faults.
 //   prose --logs [--since 2h] [--level Error] [--search <text>] [--detail <sig>] [--raw]
-//   prose --logs --track <sig> [--note "..."] | --issues [--all] | --resolve|--ignore|--reopen <id>
 if (args.Contains("--logs"))
 {
     Environment.ExitCode = await HubCliClient.ForwardAsync("LogsCli", args);
