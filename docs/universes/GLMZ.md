@@ -44,9 +44,13 @@ out how to live, and some of them are even happy. The tragedy is structural, not
 | 2090s | First Schism zones documented; government classifies the data; corporate contractors begin managing them. The first documented incursion (something that came *through* and died on the pavement) is classified with them |
 | 2100s–2140s | Schism zones multiply; federal jurisdiction becomes theoretical in affected regions; corporations fill the void |
 | 2130s | Missouri flood years accumulate; federal disaster response never arrives at scale |
+| 2147 | Official story: a containment failure at a Pinnacle BioSynthetics lab near <entity repo="place" guid="3fbbb2e5-eb1b-8382-80fa-039302a8297f">Huntsville</entity> releases growth factor ZD-7741, the start of what becomes the Biomass |
 | 2150s | <entity repo="place" guid="a820b7da-b623-896f-3578-756f5d566663">Kentucky</entity> lost to Schism zone expansion; called a "disaster zone" — still is. What makes it unlivable is less the geometry than what keeps coming through: sower engines, stiltgrazer herds in the river bottoms, and the nights nobody talks about |
 | 2153 | Korea unifies under an isolationist compact |
 | 2158 | Last meaningful federal enforcement action in the <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity> region |
+| 2158 | CAUTERIZE — federal containment operation against the Biomass; fails to stop its growth |
+| 2160 | <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">The Biomass</entity> reaches southern <entity repo="place" guid="a820b7da-b623-896f-3578-756f5d566663">Kentucky</entity> |
+| 2163 | The nuclear option against the Biomass is rejected |
 | 2160s | <entity repo="technology" guid="019f0464-2fee-725a-a5e0-00628447b431">Neuretics</entity> emerge — neuro-lace polymer mesh grown into living brain tissue |
 | 2170s | QUANTA (Φ) emerges as dominant currency, replacing the fractured dollar |
 | ~2187 | Cognitive Rights Expansion Act; establishes SI personhood framework |
