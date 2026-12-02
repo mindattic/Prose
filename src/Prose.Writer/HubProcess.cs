@@ -17,12 +17,14 @@ public static class HubProcess
     public const string BaseUrl = "http://127.0.0.1:5900";
     private const string HealthUrl = BaseUrl + "/api/health";
 
-    /// <summary>Install locations tried in order. The first is where run.ps1 puts the Hub
-    /// today; the second is the pre-2026-09 layout, still present on machines that have not been
-    /// redeployed since.</summary>
+    /// <summary>Install locations tried in order. The first is a sibling of THIS process's own
+    /// exe: Writer, Launcher and Hub are published side by side (run.ps1's flat layout today;
+    /// any future deploy folder, since this is relative, not a hard-coded drive path). The
+    /// second is the pre-2026-09 layout, still present on machines that have not been redeployed
+    /// since.</summary>
     private static readonly string[] CandidateHubPaths =
     [
-        @"C:\Apps\MindAttic\Prose\Hub.exe",
+        Path.Combine(AppContext.BaseDirectory, "Hub.exe"),
         @"C:\Apps\Prose\Prose.Hub\Prose.Hub.exe"
     ];
 
@@ -139,7 +141,7 @@ public static class HubProcess
             ?? throw new InvalidOperationException(
                 "Prose Hub is not running and Hub.exe could not be found. Looked in:\n  " +
                 string.Join("\n  ", CandidateHubPaths) +
-                "\n\nDeploy it with C:\\Apps\\MindAttic\\Prose\\run.bat Hub (or run.ps1 in the Prose repository).");
+                "\n\nDeploy it with run.bat Hub from the deploy folder (or run.ps1 in the Prose repository).");
 
         progress?.Report("Starting Prose Hub…");
         // The Hub binds 127.0.0.1 only and is never the Azure deployment. With no environment set
