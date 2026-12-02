@@ -14,7 +14,7 @@ contradiction is already fixed in the current text of The Way Up.
 
 - **Ryan reviews every passage first.** These drafts are suggestions in the house voice, not
   approved text.
-- **Applying them needs the Prose DB.** The Azure SQL free tier may be paused until 2026-12-01.
+- **Applying them needs the Prose DB.** It's the local `Prose` database (`ConnectionStrings__Prose`); no Azure dependency, so there's no pause to wait out.
 - **Edited beats become unread again.** Re-read each one afterwards so the book clears the
   read gate. Never use `--confirm-unread`.
 - **Published books need a re-publish.** Bushido Coda (and any other book already on KDP) has

@@ -47,8 +47,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\wiki\sync-wiki.ps1 -Un
 - Every wiki change goes live when made (API for pages/CSS/JS, FTPS for LocalSettings/assets), then is verified.
 - The admin account shows as `MindAttic` (renamed from the original login; the Vault file has the current name).
 - `--retag` -> `-Retag`: re-run `--tag-entity-text` (dry run) so entity text links to what it names. It reads every
-  entity, which is slow on Azure SQL and spends the serverless free-offer allowance; run it after large entity edits,
-  not every sync.
+  entity, which takes a while even against the local `Prose` database; run it after large entity edits, not every
+  sync.
 - `--no-push` -> `-NoPush`: build and write the validation report only.
 - Long run (minutes; the first full push of a new universe takes hours): start it detached, e.g.
   `Invoke-CimMethod Win32_Process -MethodName Create` on a `.cmd` that runs the line above with output to a log, so a
