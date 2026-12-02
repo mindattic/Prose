@@ -25,20 +25,20 @@ the <entity repo="character" guid="019f00a4-8148-7f4d-a52f-f9f3aa33e1c2">Boiler<
 
 ## Canon used
 
-- **True origin, kept secret in-world (PRS-T1111).** The Biomass fell from space near
+- **True origin, kept secret in-world (PRS-T1111).** <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">The Biomass</entity> fell from space near
   <entity repo="place" guid="3fbbb2e5-eb1b-8382-80fa-039302a8297f">Huntsville</entity> around 2147. Pinnacle BioSynthetics recovered it, and it got loose in Pinnacle's
   secret underground lab. The official story is the ZD-7741 lab leak, and every in-world voice
   believes it. **No insertion below reveals the true origin.** The books keep the secret.
 - **Extent.** About 28,000 sq mi across Alabama, Mississippi, Tennessee and southern Kentucky.
   The leading edge is about 150 km south of the Ohio River, roughly the Bowling Green line.
 - **Waste dumping (PRS-T1113 "The Dump", and PRS-T1117 "The gut run", both in
-  `docs/universes/GLMZ.md`).** The corponations use the Biomass as an all-purpose industrial
+  `docs/universes/GLMZ.md`).** The corponations use <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity> as an all-purpose industrial
   waste dump, because it takes anything. The run south is **the gut run**: **Ferrogate Aero
-  FA-40 "Sows"** lift at night from the industrial pads with **waste cans** slung under them.
-  They fly transponders-off over Kentucky to the dumping sites on the Biomass border, hold a few
+  <entity repo="transportation" guid="01a2364a-5a85-77b5-ba5a-aca0d68bf177">FA-40</entity> "Sows"** lift at night from the industrial pads with **waste cans** slung under them.
+  They fly transponders-off over Kentucky to the dumping sites on <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity> border, hold a few
   hundred meters up, open the belly, and come back lighter. Contractors include Ferrogate Aero
   crews and subcontractors under **<entity repo="faction" guid="0260c60e-7a18-b1e4-d5f6-a708b9c0d1e2">Carrion Logistics</entity>'** reclamation licences. Locals within an
-  hour of the Biomass throw things in to watch the flesh take them.
+  hour of <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity> throw things in to watch the flesh take them.
 
 ## Proposed supporting details (confirm or rename)
 
@@ -47,9 +47,9 @@ add three small details:
 
 | Detail | Why |
 |---|---|
-| **"The meat"**: street slang for the Biomass | Short and ugly, and it rhymes with Carrion's "meat run". The echo is deliberate: Carrion's leftovers go to the meat. |
+| **"The meat"**: street slang for <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity> | Short and ugly, and it rhymes with Carrion's "meat run". The echo is deliberate: Carrion's leftovers go to the meat. |
 | **Can crews**: day labor sealing and slinging waste cans at the pads | Gives poor characters a job they talk about. |
-| **E-town (Elizabethtown, KY)**: Moss's hometown | About an hour's drive north of the Biomass's leading edge. |
+| **E-town (Elizabethtown, KY)**: Moss's hometown | About an hour's drive north of <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity>'s leading edge. |
 
 ## Insertions, ranked by how natural they are
 
@@ -59,7 +59,7 @@ add three small details:
 just carried <entity repo="character" guid="019d6143-a648-7876-9688-0f6d38d70075">Kyle</entity> and Nadia out of Northpoint as two bags of medical waste and joked that he'd
 "throw you in the trash". His canon page gives no hometown, so a southern-Kentucky childhood
 contradicts nothing. Canon already has <entity repo="faction" guid="0260c60e-7a18-b1e4-d5f6-a708b9c0d1e2">Carrion Logistics</entity> subcontractors flying the gut run, so
-Carrion's spare remains going to the Biomass is exactly the waste economy the new canon
+Carrion's spare remains going to <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity> is exactly the waste economy the new canon
 describes. Moss already speaks in manifests, so the beat costs four short
 paragraphs and changes nothing in the plot. <entity repo="character" guid="019d6143-a648-7876-9688-0f6d38d70075">Kyle</entity>, the POV character, believes the lab story
 like everyone else, and nothing here touches it.
@@ -108,7 +108,7 @@ Anchor: `…A body went down, and the city's count of its own dead stayed exactl
 **After** it, add:
 
 > The big outfits didn't bother with water. Theirs went canned on the gut run, slung under a
-> Sow with its belly opening over the Biomass, and the meat kept no count of anything. A crew
+> Sow with its belly opening over <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity>, and the meat kept no count of anything. A crew
 > that sank its own was a crew that couldn't get on the manifest.
 
 ### 4. High Five, Beat 11: can crews pay more
@@ -175,7 +175,7 @@ Anchor: `Pallets moved on manual jacks. Two men argued without heat over whether
 ### 8. Death Whispers in a Cat's Ear, Beat 67: Arcturus rides escort on the lifts
 
 **Why it fits.** This beat defines Arcturus as "the CorpoNation that ran security that far
-south". Arcturus Defense also issues the Biomass briefings, which carry the cover story.
+south". <entity repo="corponation" guid="019d6143-a7a4-71f6-b46a-94ef8cb2348f">Arcturus Defense</entity> also issues <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity> briefings, which carry the cover story.
 Showing Arcturus guarding the gut run ties the two together without revealing anything. This
 adds a detail canon doesn't have yet (Arcturus escorting the Sows), so PRS-T1117 should accept
 it first. It ranks lower because the clause stretches "that far south" from the south side of
@@ -200,7 +200,7 @@ export, for pilots, VTOL flying and hauling.
    <entity repo="faction" guid="0260c60e-7a18-b1e4-d5f6-a708b9c0d1e2">Carrion Logistics</entity> subcontractor) before Arcturus hired him. That's before the structural
    incident and his discharge. It adds to his backstory and contradicts nothing. Proposed for
    his entity page (Description) once Ryan approves: "Before Arcturus he flew two years of gut
-   runs, an FA-40 Sow dumping slung waste cans into the Biomass, and doesn't talk about it."
+   runs, an <entity repo="transportation" guid="01a2364a-5a85-77b5-ba5a-aca0d68bf177">FA-40</entity> Sow dumping slung waste cans into <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity>, and doesn't talk about it."
 2. **<entity repo="character" guid="019d6143-a690-7ce0-b15d-881f2e18aa83">Cetin Hiller</entity>: a lore hook, not a book insertion.** He's 17, born on an airship cargo
    hauler, and secretly able to fly simple cargo rigs. His core desire is "to pilot something,
    anything", and his core fear is being grounded. The gut run is exactly "an awesome job for
@@ -216,7 +216,7 @@ export, for pilots, VTOL flying and hauling.
 Also checked, with no fit: the PEREGRINE VTOL pilot in Magenta & Gunmetal (unnamed), the
 Iron Silk crew VTOL (maintenance-registered and unnamed, most likely <entity repo="character" guid="019f00a4-8148-7f4d-a52f-f9f3aa33e1c2">Boiler</entity> again), and the
 other heavy-lift vehicle entities (SN Kite VTOL Freighter, Crucible Levitas Heavy Cargo
-Platform, Hearthstone DL-5 'Lugger'). PRS-T1117 has already made the FA-40 Sow the hauler.
+Platform, Hearthstone DL-5 'Lugger'). PRS-T1117 has already made the <entity repo="transportation" guid="01a2364a-5a85-77b5-ba5a-aca0d68bf177">FA-40</entity> Sow the hauler.
 
 ## Existing text that now contradicts canon
 
@@ -226,19 +226,19 @@ is missed:
 1. **"<entity repo="document" guid="3dc96af1-dda7-4c24-93aa-c3cf726d21d5">The Biomass: What Grew When Everything Else Died</entity>"** (document). It gives the extent as
    28,000 sq mi but also "forty thousand square miles", twice. It says growth began "since
    approximately 2149", but the leak is dated 2147. It puts CAUTERIZE "near the Indiana
-   border", but the Biomass is south of the Ohio and nowhere near Indiana (Kentucky's northern
+   border", but <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity> is south of the Ohio and nowhere near Indiana (Kentucky's northern
    border would fit). The imperial-units copy has conversion garble ("2-ten feet per year",
    "Within a 330 feet", "10-fifty feet"). Its Origin section is told as the official story,
    which is correct; keep it, and add only the marked true-origin passage.
-2. **The <entity repo="place" guid="3fbbb2e5-eb1b-8382-80fa-039302a8297f">Huntsville</entity> and <entity repo="place" guid="26d109c1-e1bf-9706-7702-663c61b6b271">Ridgepost</entity> place entries**, and the Biomass place entry, call it
+2. **The <entity repo="place" guid="3fbbb2e5-eb1b-8382-80fa-039302a8297f">Huntsville</entity> and <entity repo="place" guid="26d109c1-e1bf-9706-7702-663c61b6b271">Ridgepost</entity> place entries**, and <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity> place entry, call it
    "engineered vegetation" or a "vegetation front". It is flesh. Suggested wording: "the
-   Biomass, a continent-scale growth of human-derived tissue".
+   <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">Biomass</entity>, a continent-scale growth of human-derived tissue".
 3. **GLMZ Master Timeline**: "2150s Kentucky lost to Schism expansion." That can stand for
-   northern Kentucky. Add the official Biomass dates: 2147 Pinnacle containment failure at
-   <entity repo="place" guid="3fbbb2e5-eb1b-8382-80fa-039302a8297f">Huntsville</entity>, 2158 CAUTERIZE, 2160 the Biomass reaches southern Kentucky, 2163 the nuclear
+   northern Kentucky. Add the official <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">Biomass</entity> dates: 2147 Pinnacle containment failure at
+   <entity repo="place" guid="3fbbb2e5-eb1b-8382-80fa-039302a8297f">Huntsville</entity>, 2158 CAUTERIZE, 2160 <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity> reaches southern Kentucky, 2163 the nuclear
    option rejected. The true origin stays off the public timeline.
-4. **The Gap: A Visitor's Guide** (document), "The Kentucky Quiet". It says Kentucky is "not a
-   hazard zone" and recommends Mammoth Cave tours, which are about 30 km north of the Biomass's
+4. **<entity repo="document" guid="029c9b2d-4ec5-4d4f-bdb4-1c48c741618a">The Gap: A Visitor's Guide</entity>** (document), "The Kentucky Quiet". It says Kentucky is "not a
+   hazard zone" and recommends Mammoth Cave tours, which are about 30 km north of <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity>'s
    edge. As corporate tourism spin it can stay. Suggested added line, in the same voice:
    "Visitors are reminded that the Quiet ends at the Green River. South of Bowling Green the
    ground belongs to the disposal concessions, and no guide will take you; the aircraft
@@ -247,7 +247,7 @@ is missed:
    this contradiction.)
 5. **Generic "biomass" elsewhere** (Bamboo, The Granary, the energy grid's "biomass
    generators", The Settling). This is the ordinary lowercase word, not a contradiction. Keep
-   "The Biomass" capitalized for the place so readers can tell them apart.
+   "<entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">The Biomass</entity>" capitalized for the place so readers can tell them apart.
 6. **Outside this ticket, noted only:** High Five's opening says the Thread is "anchored somewhere
    near <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity>". Canon anchors it at Isla Isabela in the Galápagos, and <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity> is the
    GLMZ lift-yard where freight is loaded south. Suggested wording: "its freight yard somewhere
