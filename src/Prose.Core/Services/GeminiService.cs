@@ -24,7 +24,7 @@ public class GeminiService : ILlmService
     }
 
     public Task<bool> IsConfiguredAsync()
-        => Task.FromResult(!string.IsNullOrWhiteSpace(settings.GeminiApiKey));
+        => Task.FromResult(legion.IsProviderConfigured("gemini"));
 
     public async Task<string> GenerateAsync(
         string system,
@@ -36,7 +36,7 @@ public class GeminiService : ILlmService
     {
         var activeModel = model ?? settings.GeminiModel;
 
-        if (string.IsNullOrWhiteSpace(settings.GeminiApiKey))
+        if (!legion.IsProviderConfigured("gemini"))
         {
             log.LogError("Gemini API key not configured — cannot generate");
             throw new InvalidOperationException("Gemini API key not configured.");
@@ -49,12 +49,11 @@ public class GeminiService : ILlmService
         {
             var text = (await legion.CallAsync(
                 providerId: "gemini",
-                apiKey: settings.GeminiApiKey,
-                model: activeModel,
                 systemPrompt: system,
                 userMessage: user,
                 maxTokens: maxTokens,
                 temperature: temperature,
+                modelOverride: activeModel,
                 ct: ct)).Trim();
 
             log.LogInformation("Gemini response: model={Model}, responseLen={ResponseLen}",

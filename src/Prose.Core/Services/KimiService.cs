@@ -25,7 +25,7 @@ public class KimiService : ILlmService
     }
 
     public Task<bool> IsConfiguredAsync()
-        => Task.FromResult(!string.IsNullOrWhiteSpace(settings.KimiApiKey));
+        => Task.FromResult(legion.IsProviderConfigured("kimi"));
 
     public async Task<string> GenerateAsync(
         string system,
@@ -37,7 +37,7 @@ public class KimiService : ILlmService
     {
         var activeModel = model ?? settings.KimiModel;
 
-        if (string.IsNullOrWhiteSpace(settings.KimiApiKey))
+        if (!legion.IsProviderConfigured("kimi"))
         {
             log.LogError("Kimi API key not configured — cannot generate");
             throw new InvalidOperationException("Kimi API key not configured.");
@@ -50,12 +50,11 @@ public class KimiService : ILlmService
         {
             var text = (await legion.CallAsync(
                 providerId: "kimi",
-                apiKey: settings.KimiApiKey,
-                model: activeModel,
                 systemPrompt: system,
                 userMessage: user,
                 maxTokens: maxTokens,
                 temperature: temperature,
+                modelOverride: activeModel,
                 ct: ct)).Trim();
 
             log.LogInformation("Kimi response: model={Model}, responseLen={ResponseLen}",

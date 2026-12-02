@@ -44,9 +44,9 @@ public class MultiLlmService
         ];
     }
 
-    /// <summary>Get all configured (have API key) providers.</summary>
+    /// <summary>Get all configured providers (Legion has a Vault key for them).</summary>
     public List<LlmProvider> GetConfiguredProviders()
-        => providers.Where(p => !string.IsNullOrWhiteSpace(GetApiKey(p.Id))).ToList();
+        => providers.Where(p => legion.IsProviderConfigured(p.Id)).ToList();
 
     /// <summary>Call a single provider via Legion.</summary>
     public async Task<string> CallProviderAsync(string providerId, string system, string user, CancellationToken ct = default)
@@ -54,19 +54,17 @@ public class MultiLlmService
         var provider = providers.FirstOrDefault(p => p.Id == providerId)
                        ?? throw new ArgumentException($"Unknown provider: {providerId}");
 
-        var key = GetApiKey(providerId);
-        if (string.IsNullOrWhiteSpace(key)) throw new InvalidOperationException($"No API key for {providerId}");
+        if (!legion.IsProviderConfigured(providerId)) throw new InvalidOperationException($"No API key for {providerId}");
 
         try
         {
             return await legion.CallAsync(
                 providerId: providerId,
-                apiKey: key,
-                model: provider.Model,
                 systemPrompt: system,
                 userMessage: user,
                 maxTokens: 2048,
                 temperature: 0.3,
+                modelOverride: provider.Model,
                 ct: ct);
         }
         catch (CircuitBreakerOpenException ex)
@@ -158,22 +156,4 @@ public class MultiLlmService
         }
     }
 
-    // ── API Key resolution ─────────────────────────────────────────────────────
-    // Per-provider settings.* properties already cascade through env-var → shared
-    // %APPDATA%/MindAttic/LLM store → legacy app settings, so this stays simple.
-    private string? GetApiKey(string providerId) => providerId switch
-    {
-        "claude" => settings.ApiKey,
-        "openai"     => settings.OpenAiApiKey,
-        "gemini"     => settings.GeminiApiKey,
-        "deepseek"   => settings.DeepSeekApiKey,
-        "mistral"    => settings.MistralApiKey,
-        "xai"        => settings.GrokApiKey,
-        "groq"       => settings.GroqApiKey,
-        "together"   => settings.TogetherApiKey,
-        "openrouter" => settings.OpenRouterApiKey,
-        "fireworks"  => settings.FireworksApiKey,
-        "cohere"     => settings.CohereApiKey,
-        _            => null,
-    };
 }

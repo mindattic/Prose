@@ -24,7 +24,7 @@ public class DeepSeekService : ILlmService
     }
 
     public Task<bool> IsConfiguredAsync()
-        => Task.FromResult(!string.IsNullOrWhiteSpace(settings.DeepSeekApiKey));
+        => Task.FromResult(legion.IsProviderConfigured("deepseek"));
 
     public async Task<string> GenerateAsync(
         string system,
@@ -36,7 +36,7 @@ public class DeepSeekService : ILlmService
     {
         var activeModel = model ?? settings.DeepSeekModel;
 
-        if (string.IsNullOrWhiteSpace(settings.DeepSeekApiKey))
+        if (!legion.IsProviderConfigured("deepseek"))
         {
             log.LogError("DeepSeek API key not configured — cannot generate");
             throw new InvalidOperationException("DeepSeek API key not configured.");
@@ -49,12 +49,11 @@ public class DeepSeekService : ILlmService
         {
             var text = (await legion.CallAsync(
                 providerId: "deepseek",
-                apiKey: settings.DeepSeekApiKey,
-                model: activeModel,
                 systemPrompt: system,
                 userMessage: user,
                 maxTokens: maxTokens,
                 temperature: temperature,
+                modelOverride: activeModel,
                 ct: ct)).Trim();
 
             log.LogInformation("DeepSeek response: model={Model}, responseLen={ResponseLen}",

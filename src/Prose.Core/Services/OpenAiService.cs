@@ -24,7 +24,7 @@ public class OpenAiService : ILlmService
     }
 
     public Task<bool> IsConfiguredAsync()
-        => Task.FromResult(!string.IsNullOrWhiteSpace(settings.OpenAiApiKey));
+        => Task.FromResult(legion.IsProviderConfigured("openai"));
 
     public async Task<string> GenerateAsync(
         string system,
@@ -36,7 +36,7 @@ public class OpenAiService : ILlmService
     {
         var activeModel = model ?? settings.OpenAiModel;
 
-        if (string.IsNullOrWhiteSpace(settings.OpenAiApiKey))
+        if (!legion.IsProviderConfigured("openai"))
         {
             log.LogError("OpenAI API key not configured — cannot generate");
             throw new InvalidOperationException("OpenAI API key not configured.");
@@ -49,12 +49,11 @@ public class OpenAiService : ILlmService
         {
             var text = (await legion.CallAsync(
                 providerId: "openai",
-                apiKey: settings.OpenAiApiKey,
-                model: activeModel,
                 systemPrompt: system,
                 userMessage: user,
                 maxTokens: maxTokens,
                 temperature: temperature,
+                modelOverride: activeModel,
                 ct: ct)).Trim();
 
             log.LogInformation("OpenAI response: model={Model}, responseLen={ResponseLen}",

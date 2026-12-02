@@ -25,7 +25,7 @@ public class PerplexityService : ILlmService
     }
 
     public Task<bool> IsConfiguredAsync()
-        => Task.FromResult(!string.IsNullOrWhiteSpace(settings.PerplexityApiKey));
+        => Task.FromResult(legion.IsProviderConfigured("perplexity"));
 
     public async Task<string> GenerateAsync(
         string system,
@@ -37,7 +37,7 @@ public class PerplexityService : ILlmService
     {
         var activeModel = model ?? settings.PerplexityModel;
 
-        if (string.IsNullOrWhiteSpace(settings.PerplexityApiKey))
+        if (!legion.IsProviderConfigured("perplexity"))
         {
             log.LogError("Perplexity API key not configured — cannot generate");
             throw new InvalidOperationException("Perplexity API key not configured.");
@@ -50,12 +50,11 @@ public class PerplexityService : ILlmService
         {
             var text = (await legion.CallAsync(
                 providerId: "perplexity",
-                apiKey: settings.PerplexityApiKey,
-                model: activeModel,
                 systemPrompt: system,
                 userMessage: user,
                 maxTokens: maxTokens,
                 temperature: temperature,
+                modelOverride: activeModel,
                 ct: ct)).Trim();
 
             log.LogInformation("Perplexity response: model={Model}, responseLen={ResponseLen}",

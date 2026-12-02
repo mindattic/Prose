@@ -24,7 +24,7 @@ public class MistralService : ILlmService
     }
 
     public Task<bool> IsConfiguredAsync()
-        => Task.FromResult(!string.IsNullOrWhiteSpace(settings.MistralApiKey));
+        => Task.FromResult(legion.IsProviderConfigured("mistral"));
 
     public async Task<string> GenerateAsync(
         string system,
@@ -36,7 +36,7 @@ public class MistralService : ILlmService
     {
         var activeModel = model ?? settings.MistralModel;
 
-        if (string.IsNullOrWhiteSpace(settings.MistralApiKey))
+        if (!legion.IsProviderConfigured("mistral"))
         {
             log.LogError("Mistral API key not configured — cannot generate");
             throw new InvalidOperationException("Mistral API key not configured.");
@@ -49,12 +49,11 @@ public class MistralService : ILlmService
         {
             var text = (await legion.CallAsync(
                 providerId: "mistral",
-                apiKey: settings.MistralApiKey,
-                model: activeModel,
                 systemPrompt: system,
                 userMessage: user,
                 maxTokens: maxTokens,
                 temperature: temperature,
+                modelOverride: activeModel,
                 ct: ct)).Trim();
 
             log.LogInformation("Mistral response: model={Model}, responseLen={ResponseLen}",
