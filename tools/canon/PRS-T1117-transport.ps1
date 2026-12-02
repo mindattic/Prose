@@ -22,7 +22,9 @@ $fa9Id = '019f5284-b79f-7f4c-b756-bce71986a848'
 $fa40Name = 'Ferrogate Aero FA-40 heavy lift'
 $fa40Marker = Join-Path $outDir 'fa40.created-id.txt'
 
+$fa40Summary = 'Ferrogate Aero FA-40 heavy lift (the Sow): the heavy VTOL waste hauler that flies the gut run south at night and dumps industrial waste into the Biomass.'
 $fa40 = [ordered]@{
+    summary           = $fa40Summary  # matches the $fa9 patch's own 'summary' key convention below
     aliases           = @('the Sow', 'FA-40', 'gut-runner')
     category          = 'commercial_air'
     manufacturer      = 'Ferrogate Aero'
@@ -43,7 +45,6 @@ $fa40 = [ordered]@{
     )
     tags              = @('transportation', 'aircraft', 'commercialair', 'cargo', 'biomass', 'waste', 'gut-run', 'night', 'corporate', 'gray-zone', 'ferrogate')
 }
-$fa40Summary = 'Ferrogate Aero FA-40 heavy lift (the Sow): the heavy VTOL waste hauler that flies the gut run south at night and dumps industrial waste into the Biomass.'
 
 $fa9 = [ordered]@{
     summary           = 'Ferrogate Aero FA-9: the transit bus of the sky; at shift change the shift-lift, chartered by corponations to move wage workers.'
@@ -84,15 +85,34 @@ function Invoke-World([string[]]$Arguments) {
     Invoke-RestMethod -Method Post -Uri "$hub/api/cli-invoke" -Headers $headers -Body $body -ContentType 'application/json; charset=utf-8' -TimeoutSec 600
 }
 
-if (Test-Path $fa40Marker) {
-    Write-Host "FA-40 already created ($(Get-Content $fa40Marker)); skipping create."
-} else {
-    $r = Invoke-World @('--create-entity', '--type', 'transportation', '--name', $fa40Name, '--summary', $fa40Summary, '--file', $fa40File)
-    if ($r.exitCode -ne 0) { throw "create-entity FA-40 failed: $($r.error)$($r.output)" }
-    $id = [regex]::Match([string]$r.output, '[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}').Value
-    [IO.File]::WriteAllText($fa40Marker, $id, $utf8)
-    Write-Host "created FA-40: $id ($($r.output))"
+# PRS-T1418: --create-entity --type transportation is refused by the Hub ("a transportation has a
+# typed record; make it with create_transportation, not create_entity") and there is no CLI flag
+# for create_transportation (confirmed by grep across src/ for create-transportation,
+# create_transportation, CreateTransportation). So FA-40 is created in two steps: a bare row via
+# the same /api/mcp-invoke path the real MCP tool forwards through (WorldEntityCrudTools /
+# CreateTransportationImpl, name only), then the full typed field set below through the existing
+# --set-entity-fields path - the same mechanism that already works for the FA-9 write.
+function Invoke-McpTool([string]$ToolClass, [string]$Method, [hashtable]$Args) {
+    $req = @{ toolClass = $ToolClass; method = $Method; args = $Args; universe = $universe; scopeExplicit = $true }
+    $headers = @{}; if ($key) { $headers['X-Prose-Key'] = $key }
+    $body = [Text.Encoding]::UTF8.GetBytes(($req | ConvertTo-Json -Depth 4))
+    Invoke-RestMethod -Method Post -Uri "$hub/api/mcp-invoke" -Headers $headers -Body $body -ContentType 'application/json; charset=utf-8' -TimeoutSec 600
 }
+
+if (Test-Path $fa40Marker) {
+    $fa40Id = (Get-Content $fa40Marker -Raw).Trim()
+    Write-Host "FA-40 already created ($fa40Id); skipping create."
+} else {
+    $created = Invoke-McpTool 'WorldEntityCrudTools' 'CreateTransportationImpl' @{ name = $fa40Name }
+    if (-not $created.ok) { throw "CreateTransportationImpl FA-40 failed: $($created | ConvertTo-Json -Depth 4)" }
+    $fa40Id = $created.id
+    [IO.File]::WriteAllText($fa40Marker, $fa40Id, $utf8)
+    Write-Host "created FA-40: $fa40Id ($($created.name))"
+}
+
+$r = Invoke-World @('--set-entity-fields', '--id', $fa40Id, '--file', $fa40File)
+if ($r.exitCode -ne 0) { throw "set-entity-fields FA-40 failed: $($r.error)$($r.output)" }
+Write-Host "wrote FA-40: $($r.output)"
 
 $r = Invoke-World @('--set-entity-fields', '--id', $fa9Id, '--file', $fa9File)
 if ($r.exitCode -ne 0) {
