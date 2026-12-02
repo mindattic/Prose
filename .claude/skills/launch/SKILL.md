@@ -1,6 +1,6 @@
 ---
 name: launch
-description: Start one deployed Prose app from C:\Apps\MindAttic\Prose\, or open the entity wiki. Usage /launch writer | hub | kdp | launcher | wiki. Does NOT publish — use /redeploy for that.
+description: Start one deployed Prose app from the deploy folder, or open the entity wiki. Usage /launch writer | hub | kdp | launcher | wiki. Does NOT publish — use /redeploy for that.
 ---
 
 Canonical definition: **`.agent/commands/launch.md`**. Read it and follow it — this file is a thin
