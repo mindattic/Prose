@@ -1,29 +1,16 @@
-# /deploy — deploy Prose via MindAttic.Deploy
+# /deploy — Prose has no hosted deploy; use /redeploy
 
-Deploy Prose via **MindAttic.Deploy** (sibling repo at `D:\Projects\MindAttic\MindAttic.Deploy`). MindAttic.Deploy is the source of truth for every MindAttic deploy; this command shims into it.
+Azure is fully decommissioned (MAT-T297): there is no `prose` App Service, no Azure SQL, and no
+CI/CD pipeline left to fire. Prose's own `.github/workflows/azure-deploy.yml` (the three-stage
+build → migrate → deploy pipeline this command used to shim into via MindAttic.Deploy) was removed
+(PRS-T1136). Prose's data is local LocalDB only, and its audio lives on local disk via
+MindAttic.Storage, not Azure Blob Storage (PRS-T1408). There is nothing left to push to and nothing
+left to run `npm run deploy -- --app prose` against.
 
-The deploy fires the project's existing GitHub Actions workflow (`azure-deploy.yml`) by committing the synced wwwroot and pushing main. The workflow is a **three-stage pipeline — build → migrate → deploy**: `migrate` runs `src/ApplyMigrations` against Azure SQL (idempotent `Data/Sql/*.sql` column migrations + nested-strand fold + `EnableSystemVersioningAsync()`, which turns on SYSTEM_VERSIONING for Beats/Strands/StrandBeats and the canon temporal set), authenticated via the GitHub OIDC service principal (`db_ddladmin`); `deploy` then ships the artifact to the `prose` Azure App Service (Production slot). The App Service managed identity stays read/write only — schema changes ride the OIDC principal.
+`MindAttic.Deploy/projects.json` (sibling repo at `D:\Projects\MindAttic\MindAttic.Deploy`) still
+carries a `prose` app profile naming that now-deleted workflow (`disabled: false` as of
+2026-12-02) — that file lives in a different repo and is stale; fixing it is out of scope for this
+command and is tracked separately.
 
-Run this command and report the result:
-
-```
-powershell -NoProfile -ExecutionPolicy Bypass -Command "cd D:\Projects\MindAttic\MindAttic.Deploy; npm run deploy -- --app prose"
-```
-
-It will:
-
-1. Pull this repo (hard-fail if dirty). There is no component splice any more: the shared web package (once `MindAttic.Web/MindAttic.Web.Shared/`) moved to MindAttic.Components, and the web host it fed, Prose.Codex, no longer exists.
-2. Upload the audio to blob storage (`scripts/sync-audio-to-blob.ps1`).
-3. `dotnet build` of the web host project(s) to catch compile errors locally before pushing.
-4. `git add` the updated wwwroot.
-5. If anything staged: `git commit -m "Sync MindAttic.Components for deploy (UTC)"`.
-6. `git push origin main` — Azure CI/CD fires automatically: **build → migrate → deploy**. The `migrate` stage applies schema + enables temporal versioning against Azure SQL via the OIDC service principal before `deploy` ships the app.
-7. Print the Actions URL for monitoring: <https://github.com/mindattic/Prose/actions/workflows/azure-deploy.yml>.
-
-After running, summarize: which steps ran, what was committed/pushed (or that there were no changes), and the Actions URL.
-
-Notes:
-- For a no-push rehearsal (sync + build only), append `--dry-run`: `npm run deploy -- --app prose --dry-run`. That stages the sync changes but skips the commit + push.
-- The legacy `scripts/cli/deploy.ps1` in this repo is dead code -- do not invoke it directly.
-- App profile lives in `MindAttic.Deploy/projects.json` under `apps[]` slug `prose`. It is currently `disabled` (Prose is local-only, with no hosted deployment target), so the command prints the profile's note and fires nothing until it is re-enabled.
-- The `prose` app is not part of the linked web deploy. That one (`npm run deploy -- --uiux`) tags MindAttic.Components `V<n>`, whose `web/` folder is served from `https://cdn.jsdelivr.net/gh/mindattic/MindAttic.Components@V<n>/web/<path>`, and deploys mindattic.com, ryandebraal.com, mindatticcares.com and Hyperspace.
+What "deploy Prose" means today is republishing the three local desktop apps (Hub, Writer,
+Launcher). That is **`/redeploy`** — see `.agent/commands/redeploy.md` and run that instead.

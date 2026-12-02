@@ -1,6 +1,6 @@
 ---
-description: Deploy Prose via MindAttic.Deploy (build, sync UiUx, push main, Azure CI/CD build/migrate/deploy).
+description: Prose has no hosted deploy (Azure decommissioned); redirects to /redeploy for the local Hub/Writer/Launcher build.
 ---
 
-Canonical definition: **`.prose/commands/deploy.md`**. Read it and follow it — this file is a
-thin pointer only; the real, maintained runbook lives in `.prose/` so every client shares one copy.
+Canonical definition: **`.agent/commands/deploy.md`**. Read it and follow it — this file is a
+thin pointer only; the real, maintained runbook lives in `.agent/` so every client shares one copy.

@@ -24,18 +24,28 @@ Prose should join the shared run menu, but via the override mechanism, not by ad
 - Make the apps locate each other relative to their own folder (`AppContext.BaseDirectory`) first, with the R:\ default path second, so Debug and Release copies each use their own Hub.
 - Both configs run the Hub on 127.0.0.1 and the same LocalDB, so Debug and Release must not both run a Hub at once: pick a different port or refuse to start a second.
 
-## Azure leftovers found in Prose (for removal)
+## Azure leftovers found in Prose — status as of PRS-T1465 (2026-12-02)
 
-- `.github/workflows/azure-deploy.yml` (whole file, App Service, OIDC, repo secrets AZURE_*).
-- `scripts/gspl_db.ps1`: opens Azure SQL `sql-mindattic-f65744.database.windows.net` via Entra tokens / `providers.json` AzureSql; must point at LocalDB.
-- `.prose/hooks/start-prose-hub.ps1` (comment naming prose.azurewebsites.net), `run.ps1` comments ("never the Azure deployment").
-- `src/Prose.Core/Data/Sql/delete_captured_gear_cluster_jsons.ps1` and `engine/data/graph/*_graph.json` mention azure (check whether they are real references).
-- Hub "Hosting:Mode=Public" code paths and App Service settings docs (`src/Prose.Hub/Hosting/HubHosting.cs`) exist for the Azure host; keep only if Hetzner (MAT-T221) still wants a public mode.
+Resolved by PRS-T1136 (whole-file removal + comment cleanup) and PRS-T1408 (audio off blob
+storage):
+
+- `.github/workflows/azure-deploy.yml` — removed.
+- `scripts/gspl_db.ps1` — repointed at LocalDB; Azure SQL / Entra-token path dropped.
+- `.prose/hooks/start-prose-hub.ps1`, `run.ps1` — Azure comments dropped.
+- `src/Prose.Hub/Hosting/HubHosting.cs` — no Azure references left (Hosting:Mode=Public itself
+  stays for a possible future Hetzner public mode, MAT-T221; nothing Azure-specific there now).
+- `engine/data/graph/*_graph.json` — the earlier "mentions azure" hits are all the surname
+  "Mazurek" substring-matching "azure"; not real references, nothing to do.
+
+Still open: `src/Prose.Core/Data/Sql/delete_captured_gear_cluster_jsons.ps1` line ~23 still
+describes "Azure SQL, access-token sign-in" in a comment; needs the same LocalDB rewrite
+`gspl_db.ps1` got. Tracked as a PRS-T1465 follow-up task.
 
 ## Follow-up tickets
 
 1. Prose: `.agent/publish.json` + `.agent/run.json` so the shared menu deploys Hub/Writer/Launcher to R:\MindAttic\Apps\Prose\{Debug,Release}.
 2. Prose: apps find sibling exes relative to their own folder; retire the C:\Apps\MindAttic\Prose paths (HubProcess.cs, launch-app.ps1, install-shortcuts.ps1, hooks, skills, docs).
 3. Prose: decide run.ps1 fate (thin wrapper around deploy-lib with Hub health check in PostBuild) and stop a Writer redeploy from killing the Hub.
-4. Prose: remove Azure leftovers (list above); repoint scripts/gspl_db.ps1 at LocalDB.
+4. Prose: remove Azure leftovers (list above); repoint scripts/gspl_db.ps1 at LocalDB. Done
+   (PRS-T1136) except `delete_captured_gear_cluster_jsons.ps1`'s stale comment, above.
 5. Prose: Debug/Release Hub coexistence (port or single-instance rule).
