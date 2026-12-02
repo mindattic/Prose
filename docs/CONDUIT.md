@@ -260,8 +260,9 @@ The kit finds `Data/Prose/prose.config.json` by walking up from the current dire
 | `status` | the universe on the Hub, entity and text counts by kind and status, pending, last applied |
 | `outbox [--peek]` | drains `/api/outbox/<consumer>` into `outbox.jsonl` and prints it |
 
-If the Hub is down, `push`, `pull`, `status` and `outbox` start the deployed `C:\Apps\MindAttic\Prose\Hub.exe`
-(as Prose's own SessionStart hook does) and wait for it.
+If the Hub is down, `push`, `pull`, `status` and `outbox` start the deployed Hub.exe from the deploy root
+(`C:\Apps\MindAttic\Prose\` by default; `$env:PROSE_DEPLOY_ROOT` overrides it, as Prose's own SessionStart
+hook does) and wait for it.
 
 **Config** (`Data/Prose/prose.config.json`); every path is relative to the config's folder:
 

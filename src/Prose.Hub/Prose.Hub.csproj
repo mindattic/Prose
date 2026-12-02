@@ -6,9 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>Prose.Hub</RootNamespace>
-    <!-- Hub.exe, not Prose.Hub.exe: it deploys to C:\Apps\MindAttic\Prose\ alongside Writer.exe
-         and Launcher.exe, and the folder already says Prose. Renaming the assembly also renames
-         the CSS-isolation bundle the Razor SDK emits, so App.razor links Hub.styles.css. -->
+    <!-- Hub.exe, not Prose.Hub.exe: it deploys to the deploy root (C:\Apps\MindAttic\Prose\ by
+         default; $env:PROSE_DEPLOY_ROOT overrides it) alongside Writer.exe and Launcher.exe, and
+         the folder already says Prose. Renaming the assembly also renames the CSS-isolation
+         bundle the Razor SDK emits, so App.razor links Hub.styles.css. -->
     <AssemblyName>Hub</AssemblyName>
     <!-- Every app's icon lives in the repo-root assets\ folder, one copy each, and is embedded
          into the .exe as its Win32 resource icon by ApplicationIcon. -->

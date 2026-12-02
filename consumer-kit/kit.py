@@ -52,7 +52,11 @@ KIT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROSE_ROOT = os.path.dirname(KIT_DIR)
 SCHEMA_DIR = os.path.join(PROSE_ROOT, "docs", "schemas")
 DEFAULT_HUB = "http://127.0.0.1:5900"
-DEFAULT_HUB_EXE = r"C:\Apps\MindAttic\Prose\Hub.exe"
+# Deploy root. Override with the PROSE_DEPLOY_ROOT env var if Prose is ever published somewhere
+# else; C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# in FileSystemPathProvider.cs (and src\tools\launch-app.ps1 / src\tools\install-shortcuts.ps1).
+DEFAULT_DEPLOY_ROOT = r"C:\Apps\MindAttic\Prose"
+DEFAULT_HUB_EXE = os.path.join(os.environ.get("PROSE_DEPLOY_ROOT", DEFAULT_DEPLOY_ROOT), "Hub.exe")
 CONFIG_RELATIVE = os.path.join("Data", "Prose", "prose.config.json")
 
 STABLE_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")

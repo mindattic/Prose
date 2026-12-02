@@ -3,7 +3,8 @@
     Syncs a Prose universe into its MediaWiki: every entity, relationship and canon-book appearance, one command.
 
 .DESCRIPTION
-    1. Makes sure the Prose Hub is up (starts C:\Apps\MindAttic\Prose\Hub.exe if not).
+    1. Makes sure the Prose Hub is up (starts Hub.exe from the deploy root if not; C:\Apps\MindAttic\Prose
+       by default, $env:PROSE_DEPLOY_ROOT overrides it).
     2. Through the Hub: --export global (every live entity), --universe-export (edges), and --read-beats for each
        canon book in Prose.Wiki.<UNIVERSE>\<universe>.books.json, the site repo (which entities each book names).
     2b. Each canon book whose text changed: --export-node --preview into the state folder (.md .pdf .epub .docx .txt
@@ -36,6 +37,10 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path (Split-Path $PSScriptRoot)
+# Deploy root. Override with $env:PROSE_DEPLOY_ROOT if Prose is ever published somewhere else;
+# C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# in FileSystemPathProvider.cs (and src\tools\launch-app.ps1 / src\tools\install-shortcuts.ps1).
+$deployRoot = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { 'C:\Apps\MindAttic\Prose' }
 if (-not $Site) {
     $Site = Join-Path (Split-Path $repo) "Prose.Wiki.$($Universe.ToUpperInvariant())"
     $legacy = Join-Path (Split-Path $repo) "$($Universe.ToUpperInvariant()).Wiki"
@@ -65,7 +70,7 @@ $hub = 'http://127.0.0.1:5900'
 function Test-Hub { try { (Invoke-WebRequest "$hub/api/health" -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200 } catch { $false } }
 if (-not (Test-Hub)) {
     Write-Step 'starting the Prose Hub'
-    Start-Process -FilePath 'C:\Apps\MindAttic\Prose\Hub.exe' -WorkingDirectory 'C:\Apps\MindAttic\Prose' -WindowStyle Minimized
+    Start-Process -FilePath (Join-Path $deployRoot 'Hub.exe') -WorkingDirectory $deployRoot -WindowStyle Minimized
     # A cold start takes 1-2 minutes, longer while Azure resumes a paused serverless database.
     $deadline = (Get-Date).AddMinutes(5)
     while (-not (Test-Hub)) { if ((Get-Date) -gt $deadline) { throw 'the Prose Hub did not come up' }; Start-Sleep 3 }

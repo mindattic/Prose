@@ -63,7 +63,7 @@ dotnet build src\Prose.slnx
 dotnet test src\Prose.UnitTests\Prose.UnitTests.csproj
 dotnet test src\Prose.UnitTests\Prose.UnitTests.csproj --filter "Category=LiveKeysTrusted"   # live provider keys (costs money)
 
-# Publish desktop apps to C:\Apps\MindAttic\Prose\ (Hub.exe, Writer.exe, Launcher.exe)
+# Publish desktop apps to the deploy root (C:\Apps\MindAttic\Prose\ by default; $env:PROSE_DEPLOY_ROOT overrides it; Hub.exe, Writer.exe, Launcher.exe)
 powershell -ExecutionPolicy Bypass -File run.ps1                          # all three, only what changed
 powershell -ExecutionPolicy Bypass -File run.ps1 -Force                   # all three, clean rebuild
 powershell -ExecutionPolicy Bypass -File run.ps1 -Apps Hub -Start Hub     # Hub only; waits for /api/health
@@ -77,7 +77,8 @@ powershell -ExecutionPolicy Bypass -File src\tools\launch-app.ps1 -App writer   
   source (project plus referenced projects) is newer than the deployed exe (`-Force`: clean rebuild
   regardless). It stops only the apps it replaces, publishes framework-dependent single-file
   through `%LOCALAPPDATA%\Prose\build-artifacts` (so it never fights a running `Prose.Mcp` for
-  `bin\`), and on every run (or alone, with `-LauncherOnly`) writes `C:\Apps\MindAttic\Prose\run.bat`
+  `bin\`), and on every run (or alone, with `-LauncherOnly`) writes `run.bat` into the deploy root
+  (`C:\Apps\MindAttic\Prose\` by default; `$env:PROSE_DEPLOY_ROOT` overrides it)
   (`run.bat Hub` / `Writer` / `Launcher`; no argument = all, then open the Launcher), which
   opens a menu: 1) Deploy & Run (`run.ps1 -Force`, then start) or 2) Run (start the deployed exe).
 - `src/tools/install-shortcuts.ps1` points the desktop icons at that `run.bat` (and at

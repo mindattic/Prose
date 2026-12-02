@@ -8,6 +8,11 @@ Prose's Azure SQL free tier paused for November 2026; run this on or after 2026-
 param([switch]$Apply)
 $ErrorActionPreference = 'Stop'
 
+# Deploy root. Override with $env:PROSE_DEPLOY_ROOT if Prose is ever published somewhere else;
+# C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# in FileSystemPathProvider.cs (and src\tools\launch-app.ps1 / src\tools\install-shortcuts.ps1).
+$deployRoot = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { 'C:\Apps\MindAttic\Prose' }
+
 $universe = 'glmz'
 $repo = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $outDir = Join-Path $PSScriptRoot 'out'
@@ -19,7 +24,7 @@ $docId = '3dc96af1-dda7-4c24-93aa-c3cf726d21d5'
 $hub = 'http://127.0.0.1:5900'
 function Test-Hub { try { (Invoke-WebRequest "$hub/api/health" -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200 } catch { $false } }
 if (-not (Test-Hub)) {
-    Start-Process -FilePath 'C:\Apps\MindAttic\Prose\Hub.exe' -WorkingDirectory 'C:\Apps\MindAttic\Prose' -WindowStyle Minimized
+    Start-Process -FilePath (Join-Path $deployRoot 'Hub.exe') -WorkingDirectory $deployRoot -WindowStyle Minimized
     $deadline = (Get-Date).AddMinutes(5)
     while (-not (Test-Hub)) { if ((Get-Date) -gt $deadline) { throw 'the Prose Hub did not come up (is the Azure SQL database paused? check the Application event log)' }; Start-Sleep 3 }
 }
