@@ -10,8 +10,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Azure.Identity" Version="1.21.0" />
-    <PackageReference Include="Azure.Storage.Blobs" Version="12.30.2" />
     <PackageReference Include="DocumentFormat.OpenXml" Version="3.3.0" />
     <PackageReference Include="Markdig" Version="1.1.2" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.9" />
@@ -33,7 +31,6 @@
     <!-- COROBS library (RFC 0016 §3.1, mindattic/Corobs): geometry, seeding, converters, bench. Packed to lib/local-packages. -->
     <PackageReference Include="Corobs" Version="0.1.0" />
     <PackageReference Include="MindAttic.Storage" Version="1.0.0" />
-    <PackageReference Include="MindAttic.Storage.Azure" Version="1.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" />

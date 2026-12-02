@@ -51,8 +51,6 @@ public static class ServiceCollectionExtensions
     {
         // Home-page tile-board stats refresh (reads entity counts on a timer).
         services.AddHostedService<HomeStatsRefreshService>();
-        // Bidirectional newest-wins audio sync (no-op unless AudioStore:Provider=dual).
-        services.AddHostedService<AudioReconciliationBackgroundService>();
         // Global search index warmup.
         services.AddHostedService<GlobalSearchWarmupService>();
         // DEACTIVATED 2026-09-22 (RFC 0014, author ruling). Once-a-day continuity
@@ -145,42 +143,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<SettingsService>();
         services.AddSingleton<ISecurePreferences, FileSecurePreferences>();
         services.AddSingleton<IPathProvider, FileSystemPathProvider>();
-        // Audio bytes backend. Three modes via AudioStore:Provider:
-        //
-        //   "local"     (default)  — LocalDiskAudioStore. Files under
-        //                            MutableDataDir/nodes/{slug}/audio/…
-        //   "azureblob"             — AzureBlobAudioStore. Bytes in an Azure
-        //                            Blob container; needs AudioStore:
-        //                            ConnectionString + AudioStore:Container.
-        //   "dual"                  — DualWriteAudioStore. Writes to BOTH
-        //                            local + blob; reads local first, falls
-        //                            back to blob. Designed for "Azure is a
-        //                            replica, local is the cache" deployments
-        //                            so recording works offline and bytes
-        //                            survive when either side has trouble.
-        //
-        // Env-var fallbacks: AudioStore__Provider (and the per-backend keys
-        // the individual stores read). The interface keeps NodeWorkbenchService
-        // backend-agnostic — see IAudioStore docs.
-        services.AddSingleton<IAudioStore>(sp =>
-        {
-            var config = sp.GetService<Microsoft.Extensions.Configuration.IConfiguration>();
-            var provider = config?["MindAttic:Vault:AudioStore:provider"]
-                ?? config?["AudioStore:Provider"]
-                ?? Environment.GetEnvironmentVariable("AudioStore__Provider")
-                ?? "local";
-            return provider.ToLowerInvariant() switch
-            {
-                "azureblob" => ActivatorUtilities.CreateInstance<AzureBlobAudioStore>(sp),
-                "dual"      => BuildDualStore(sp, config),
-                _           => ActivatorUtilities.CreateInstance<LocalDiskAudioStore>(sp),
-            };
-        });
-        // Bidirectional newest-wins sync. The service short-circuits at run
-        // time when the audio store isn't DualWriteAudioStore — registering
-        // it unconditionally keeps the DI graph simple and lets a config
-        // change (single → dual) take effect on next restart without rewiring.
-        services.AddSingleton<AudioReconciliationService>();
+        // Audio bytes backend (PRS-T1408: local disk only — Prose runs
+        // locally, so the Azure Blob backend and its dual-write companion
+        // were dropped). Files land under MutableDataDir/nodes/{slug}/audio/…
+        services.AddSingleton<IAudioStore>(sp => ActivatorUtilities.CreateInstance<LocalDiskAudioStore>(sp));
         // Typed repositories — every directory repo now lives on the unified
         // SQL Server Prose database via EfRepository<T>. The explicit
         // factory functions disambiguate between the production
@@ -1348,32 +1314,5 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<EntityTagService>();
 
         return services;
-    }
-
-    /// <summary>Compose a DualWriteAudioStore from two sub-providers. Defaults
-    /// are local primary + Azure blob secondary — the typical "Azure as
-    /// replica" deployment. Override via AudioStore:Primary / AudioStore:Secondary
-    /// to flip the roles (e.g. blob primary, local cache).</summary>
-    private static IAudioStore BuildDualStore(IServiceProvider sp, Microsoft.Extensions.Configuration.IConfiguration? config)
-    {
-        var primaryName = config?["AudioStore:Primary"]
-            ?? Environment.GetEnvironmentVariable("AudioStore__Primary")
-            ?? "local";
-        var secondaryName = config?["AudioStore:Secondary"]
-            ?? Environment.GetEnvironmentVariable("AudioStore__Secondary")
-            ?? "azureblob";
-        var primary   = CreateBackend(sp, primaryName);
-        var secondary = CreateBackend(sp, secondaryName);
-        var log = sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DualWriteAudioStore>>();
-        var cacheReads = !string.Equals(
-            config?["AudioStore:CacheReadsToPrimary"] ?? Environment.GetEnvironmentVariable("AudioStore__CacheReadsToPrimary") ?? "true",
-            "false", StringComparison.OrdinalIgnoreCase);
-        return new DualWriteAudioStore(primary, secondary, log, cacheReads);
-
-        static IAudioStore CreateBackend(IServiceProvider sp, string name) => name.ToLowerInvariant() switch
-        {
-            "azureblob" => ActivatorUtilities.CreateInstance<AzureBlobAudioStore>(sp),
-            _           => ActivatorUtilities.CreateInstance<LocalDiskAudioStore>(sp),
-        };
     }
 }

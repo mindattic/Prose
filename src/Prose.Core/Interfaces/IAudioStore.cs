@@ -1,23 +1,11 @@
 namespace Prose.Core.Interfaces;
 
 /// <summary>
-/// Abstraction over the bytes-on-disk vs bytes-in-blob choice for narrated
-/// audio. Beat.AudioPath stores a backend-agnostic relative path that this
-/// store knows how to map onto a real location:
-/// <list type="bullet">
-/// <item><see cref="LocalDiskAudioStore"/> — files under <c>{MutableDataDir}/nodes/{slug}/audio/…</c>.
-///   Right for dev, single-instance Azure App Service with <c>PROSE_MUTABLE_DATA_ROOT</c>,
-///   and any deployment where one process owns the bytes.</item>
-/// <item><c>AzureBlobAudioStore</c> — bytes in an Azure Blob container.
-///   Right for horizontal scale-out where multiple app instances must read
-///   and write the same audio without a shared filesystem. Read-back uses
-///   short-lived SAS URLs so browser audio elements stream directly from
-///   blob storage (range requests, CDN-able) instead of proxying through
-///   the app.</item>
-/// </list>
-/// Selection is via configuration: set <c>AudioStore:Provider</c> to
-/// <c>"local"</c> (default) or <c>"azureblob"</c>. The blob provider also
-/// needs <c>AudioStore:ConnectionString</c> and <c>AudioStore:Container</c>.
+/// Abstraction over narrated-audio storage. Beat.AudioPath stores a
+/// backend-agnostic relative path that <see cref="LocalDiskAudioStore"/> —
+/// the only implementation — maps onto <c>{MutableDataDir}/nodes/{slug}/audio/…</c>
+/// on local disk (PRS-T1408: Prose runs locally, so the Azure Blob backend
+/// and its dual-write companion were dropped).
 ///
 /// One contract for the workbench: it calls <see cref="WriteBeatAsync"/> /
 /// <see cref="DeleteAsync"/> / <see cref="ExistsAsync"/> / <see cref="OpenReadAsync"/>
@@ -26,11 +14,8 @@ namespace Prose.Core.Interfaces;
 /// </summary>
 public interface IAudioStore
 {
-    /// <summary>True when the configured backend is local-disk and callers
-    /// can use absolute file paths (needed by ffmpeg's concat demuxer).
-    /// Blob-backed stores set this to false; the combined-audio export must
-    /// then either stream-and-stage to a temp dir first, or use the naive
-    /// byte-concat fallback that doesn't need ffmpeg.</summary>
+    /// <summary>True when callers can use absolute file paths (needed by
+    /// ffmpeg's concat demuxer). Always true for the local-disk store.</summary>
     bool SupportsLocalPaths { get; }
 
     /// <summary>Persist one beat's audio bytes and return the relative path

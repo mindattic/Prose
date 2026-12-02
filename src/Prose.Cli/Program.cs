@@ -1515,16 +1515,6 @@ if (args.Contains("--migrate-nodes"))
     return;
 }
 
-// CLI mode: reconcile audio bytes between local disk and Azure Blob storage.
-// Companion to DualWriteAudioStore — repairs drift from offline recordings
-// and failed background uploads: one full bidirectional newest-wins pass. See SyncAudioCli class doc.
-//   prose --sync-audio   (no flags: one bidirectional newest-wins pass; --dry-run/--push/--pull/--node are refused)
-if (args.Contains("--sync-audio"))
-{
-    Environment.ExitCode = await HubCliClient.ForwardAsync("SyncAudioCli", args);
-    return;
-}
-
 // CLI mode: (re)narrate an EXISTING node by id (full or prefix) or slug.
 // Runs the same NarrateAsync path the Record button uses. Use to re-record a
 // node whose beats failed (e.g. a TTS 400) without regenerating prose.
