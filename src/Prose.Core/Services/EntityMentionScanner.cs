@@ -114,8 +114,16 @@ public static class EntityMentionScanner
     // character "Ghost Protocol" derived bare "Ghost", so every Ghost in the GLMZ catalog (Pixel's
     // trade, "Ghost decks", "Ghost-run frame") retagged to it on each save and undid hand fixes; and
     // "Big Rig" derived bare "Big" the same way.
+    //
+    // "block" joined 2026-12-02 (PRS-T1260, SCON beats 23/51/59/60): the character "The Bread
+    // Baker of Block 9" derives the trailing token "Block" (the numeral "9" itself is already
+    // dropped by the length-3 floor), so every ordinary "Block 9" address reference in the prose
+    // re-tagged to him on each `--beat update`, undoing the author's hand-removal every time —
+    // the author's untag never survived because the derived candidate kept winning on re-scan,
+    // not because an explicit per-occurrence suppression was lost. The full name "The Bread Baker
+    // of Block 9" still tags normally; only the bare derived token is suppressed.
     private static readonly HashSet<string> DerivedOnlyStopwords =
-        new(StringComparer.OrdinalIgnoreCase) { "iron", "wall", "sergeant", "ghost", "big" };
+        new(StringComparer.OrdinalIgnoreCase) { "iron", "wall", "sergeant", "ghost", "big", "block" };
 
     // Numerals are a closed class, never a name on their own, so they are excluded as a class
     // rather than one incident at a time (2026-09-23, BCODA read): "Praxis Operator Five" derived
