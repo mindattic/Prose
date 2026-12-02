@@ -1,0 +1,8 @@
+{
+  "kind": "dotnet",
+  "projects": [
+    "src/Prose.Hub/Prose.Hub.csproj",
+    "src/Prose.Writer/Prose.Writer.csproj",
+    "src/Prose.Launcher/Prose.Launcher.csproj"
+  ]
+}
