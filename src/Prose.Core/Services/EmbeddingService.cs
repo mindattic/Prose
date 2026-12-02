@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using MindAttic.Legion;
 using Prose.Core.Data;
 using Prose.Core.Data.Entities;
 
@@ -47,6 +48,7 @@ public class EmbeddingService
     private readonly IHttpClientFactory httpFactory;
     private readonly ILogger<EmbeddingService> log;
     private readonly TokenLedger? ledger;
+    private readonly LegionClient? legion;
 
     /// <summary>ProviderId stamped on <see cref="LlmCallHistory"/> rows for OpenAI embedding calls.</summary>
     public const string OpenAiProviderId = "openai-embed";
@@ -70,13 +72,15 @@ public class EmbeddingService
         SettingsService settings,
         IHttpClientFactory httpFactory,
         ILogger<EmbeddingService> log,
-        TokenLedger? ledger = null)
+        TokenLedger? ledger = null,
+        LegionClient? legion = null)
     {
         this.dbFactory   = dbFactory;
         this.settings    = settings;
         this.httpFactory = httpFactory;
         this.log         = log;
         this.ledger      = ledger;
+        this.legion      = legion;
     }
 
     /// <summary>
@@ -1081,88 +1085,58 @@ public class EmbeddingService
         if (texts.Count == 0) return Array.Empty<float[]>();
         if (!string.IsNullOrWhiteSpace(settings.LocalEmbeddingBaseUrl))
             return await EmbedBatchLocalAsync(texts, ct);
-        var key = settings.OpenAiApiKey;
-        if (string.IsNullOrWhiteSpace(key))
-        {
-            log.LogWarning("OpenAI API key missing — embedding batch skipped.");
-            return Array.Empty<float[]>();
-        }
-
-        var http = httpFactory.CreateClient(nameof(EmbeddingService));
-        http.BaseAddress ??= new Uri("https://api.openai.com/");
-        http.Timeout = TimeSpan.FromSeconds(120);
-        using var req = new HttpRequestMessage(HttpMethod.Post, "v1/embeddings")
-        {
-            Content = JsonContent.Create(new BatchEmbeddingRequest(texts.ToArray(), Model)),
-        };
-        req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
-
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        var inputChars = texts.Sum(t => t.Length);
-        using var resp = await http.SendAsync(req, ct);
-        if (!resp.IsSuccessStatusCode)
-        {
-            var body = await resp.Content.ReadAsStringAsync(ct);
-            log.LogWarning("OpenAI batch embedding {Code}: {Body}", (int)resp.StatusCode, Truncate(body, 400));
-            await RecordCallAsync(OpenAiProviderId, Model, inputChars, null, (int)sw.ElapsedMilliseconds, success: false, $"HTTP {(int)resp.StatusCode}", ct);
-            return Array.Empty<float[]>();
-        }
-        var payload = await resp.Content.ReadFromJsonAsync<EmbeddingResponse>(cancellationToken: ct);
-        await RecordCallAsync(OpenAiProviderId, Model, inputChars, payload?.Usage?.PromptTokens, (int)sw.ElapsedMilliseconds, success: true, null, ct);
-        if (payload?.Data == null) return Array.Empty<float[]>();
-        // Sort by index to guarantee input-order alignment (OpenAI returns
-        // already-ordered, but the docs are explicit that callers shouldn't rely
-        // on order — sorting is defensive).
-        return payload.Data
-            .OrderBy(d => d.Index)
-            .Select(d => NormalizeVector(d.Embedding))
-            .ToArray();
+        var vectors = await EmbedOpenAiViaLegionAsync(texts, ct);
+        // LegionClient returns vectors in the response's data order (input order).
+        return vectors.Select(NormalizeVector).ToArray();
     }
 
-    // ── HTTP plumbing ─────────────────────────────────────────────────────
+    // ── OpenAI plumbing (via MindAttic.Legion) ────────────────────────────
 
     private async Task<float[]> EmbedAsync(string text, CancellationToken ct)
     {
         if (!string.IsNullOrWhiteSpace(settings.LocalEmbeddingBaseUrl))
             return await EmbedLocalAsync(text, ct);
+        var vectors = await EmbedOpenAiViaLegionAsync(new[] { text }, ct);
+        return NormalizeVector(vectors.FirstOrDefault() ?? Array.Empty<float>());
+    }
+
+    /// <summary>
+    /// Embed texts with OpenAI through <see cref="LegionClient.EmbedAsync"/> (PRS-T1414): Legion
+    /// owns the wire call, retries and circuit breaker, so Prose no longer keeps its own
+    /// HttpClient to api.openai.com. The key is the Vault-held OpenAI key
+    /// (<see cref="SettingsService.OpenAiApiKey"/>). Empty result on any failure (logged and
+    /// recorded, like the local path); a caller's cancellation propagates.
+    /// </summary>
+    private async Task<IReadOnlyList<float[]>> EmbedOpenAiViaLegionAsync(IReadOnlyList<string> texts, CancellationToken ct)
+    {
         var key = settings.OpenAiApiKey;
         if (string.IsNullOrWhiteSpace(key))
         {
-            log.LogWarning("OpenAI API key missing — embedding skipped.");
-            return Array.Empty<float>();
+            log.LogWarning("OpenAI API key missing from Vault — embedding skipped.");
+            return Array.Empty<float[]>();
         }
-
-        var http = httpFactory.CreateClient(nameof(EmbeddingService));
-        http.BaseAddress ??= new Uri("https://api.openai.com/");
-        http.Timeout = TimeSpan.FromSeconds(60);
-        using var req = new HttpRequestMessage(HttpMethod.Post, "v1/embeddings")
+        if (legion is null)
         {
-            Content = JsonContent.Create(new EmbeddingRequest(text, Model)),
-        };
-        req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", key);
+            log.LogWarning("LegionClient not available — OpenAI embedding skipped.");
+            return Array.Empty<float[]>();
+        }
 
         var sw = System.Diagnostics.Stopwatch.StartNew();
+        var inputChars = texts.Sum(t => t.Length);
         try
         {
-            using var resp = await http.SendAsync(req, ct);
-            if (!resp.IsSuccessStatusCode)
-            {
-                var body = await resp.Content.ReadAsStringAsync(ct);
-                log.LogWarning("OpenAI embedding {Code}: {Body}", (int)resp.StatusCode, Truncate(body, 400));
-                await RecordCallAsync(OpenAiProviderId, Model, text.Length, null, (int)sw.ElapsedMilliseconds, success: false, $"HTTP {(int)resp.StatusCode}", ct);
-                return Array.Empty<float>();
-            }
-            var payload = await resp.Content.ReadFromJsonAsync<EmbeddingResponse>(cancellationToken: ct);
-            await RecordCallAsync(OpenAiProviderId, Model, text.Length, payload?.Usage?.PromptTokens, (int)sw.ElapsedMilliseconds, success: true, null, ct);
-            return NormalizeVector(payload?.Data?.FirstOrDefault()?.Embedding ?? Array.Empty<float>());
+            var vectors = await legion.EmbedAsync("openai", key, Model, texts, Dimensions, ct);
+            // Legion doesn't surface the usage block, so the ledger falls back to the chars/4 estimate.
+            await RecordCallAsync(OpenAiProviderId, Model, inputChars, null, (int)sw.ElapsedMilliseconds, success: true, null, ct);
+            return vectors;
         }
-        // A caller's cancellation propagates; an HttpClient timeout (also an OCE) still degrades
+        // A caller's cancellation propagates; a timeout (also an OCE) still degrades
         // to "no vector" like any other transport failure.
         catch (Exception ex) when (!(ex is OperationCanceledException && ct.IsCancellationRequested))
         {
-            log.LogWarning(ex, "Embedding API call failed");
-            await RecordCallAsync(OpenAiProviderId, Model, text.Length, null, (int)sw.ElapsedMilliseconds, success: false, ex.Message, CancellationToken.None);
-            return Array.Empty<float>();
+            log.LogWarning(ex, "OpenAI embedding call via Legion failed");
+            await RecordCallAsync(OpenAiProviderId, Model, inputChars, null, (int)sw.ElapsedMilliseconds, success: false, ex.Message, CancellationToken.None);
+            return Array.Empty<float[]>();
         }
     }
 
