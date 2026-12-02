@@ -92,8 +92,11 @@ function Invoke-World([string[]]$Arguments) {
 # the same /api/mcp-invoke path the real MCP tool forwards through (WorldEntityCrudTools /
 # CreateTransportationImpl, name only), then the full typed field set below through the existing
 # --set-entity-fields path - the same mechanism that already works for the FA-9 write.
-function Invoke-McpTool([string]$ToolClass, [string]$Method, [hashtable]$Args) {
-    $req = @{ toolClass = $ToolClass; method = $Method; args = $Args; universe = $universe; scopeExplicit = $true }
+function Invoke-McpTool([string]$ToolClass, [string]$Method, [hashtable]$ToolArgs) {
+    # $ToolArgs, not $Args: a parameter literally named Args collides with PowerShell's automatic
+    # $args variable, which wraps any positional call into an Object[] before binding, so a
+    # [hashtable]$Args parameter can never bind (PSInvalidCastException on every call).
+    $req = @{ toolClass = $ToolClass; method = $Method; args = $ToolArgs; universe = $universe; scopeExplicit = $true }
     $headers = @{}; if ($key) { $headers['X-Prose-Key'] = $key }
     $body = [Text.Encoding]::UTF8.GetBytes(($req | ConvertTo-Json -Depth 4))
     Invoke-RestMethod -Method Post -Uri "$hub/api/mcp-invoke" -Headers $headers -Body $body -ContentType 'application/json; charset=utf-8' -TimeoutSec 600
