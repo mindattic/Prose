@@ -39,7 +39,11 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $mindAttic = 'D:\Projects\MindAttic'
-$prose     = 'C:\Apps\MindAttic\Prose\run.bat'
+# Deploy root. Override with $env:PROSE_DEPLOY_ROOT if Prose is ever published somewhere else;
+# C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# in FileSystemPathProvider.cs (and src\tools\launch-app.ps1).
+$proseRoot = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { 'C:\Apps\MindAttic\Prose' }
+$prose     = Join-Path $proseRoot 'run.bat'
 $proseDeploy = Join-Path $mindAttic 'Prose\run.ps1'
 
 # Name is the .lnk's filename AND its label, so changing one renames the icon on the desktop.

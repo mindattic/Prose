@@ -37,7 +37,10 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-$root = 'C:\Apps\MindAttic\Prose'
+# Deploy root. Override with $env:PROSE_DEPLOY_ROOT if Prose is ever published somewhere else;
+# C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# in FileSystemPathProvider.cs.
+$root = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { 'C:\Apps\MindAttic\Prose' }
 $v3   = Split-Path $PSScriptRoot
 
 # Aliases exist because the author types what the app is called, not what the file is called.
