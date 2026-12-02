@@ -9,7 +9,7 @@ paragraph, which now runs past the anchor), #8 (Death Whispers, merged into the 
 security that far south" sentence). Not landed: #3, because Death Whispers no longer has the
 husk-sinking passage it hangs on. The supporting details are in `docs/universes/GLMZ.md`
 ("Gut-run details"). Contradiction #6 is already fixed in the current text. Contradictions 1-4 and
-the Boiler and Cetin entity notes are split to a child ticket of PRS-T1188.
+the <entity repo="character" guid="019f00a4-8148-7f4d-a52f-f9f3aa33e1c2">Boiler</entity> and <entity repo="character" guid="019d6143-a690-7ce0-b15d-881f2e18aa83">Cetin</entity> entity notes are split to a child ticket of PRS-T1188.
 
 ## Before applying
 
@@ -26,7 +26,7 @@ the Boiler and Cetin entity notes are split to a child ticket of PRS-T1188.
 ## Canon used
 
 - **True origin, kept secret in-world (PRS-T1111).** The Biomass fell from space near
-  Huntsville around 2147. Pinnacle BioSynthetics recovered it, and it got loose in Pinnacle's
+  <entity repo="place" guid="3fbbb2e5-eb1b-8382-80fa-039302a8297f">Huntsville</entity> around 2147. Pinnacle BioSynthetics recovered it, and it got loose in Pinnacle's
   secret underground lab. The official story is the ZD-7741 lab leak, and every in-world voice
   believes it. **No insertion below reveals the true origin.** The books keep the secret.
 - **Extent.** About 28,000 sq mi across Alabama, Mississippi, Tennessee and southern Kentucky.
@@ -37,12 +37,12 @@ the Boiler and Cetin entity notes are split to a child ticket of PRS-T1188.
   FA-40 "Sows"** lift at night from the industrial pads with **waste cans** slung under them.
   They fly transponders-off over Kentucky to the dumping sites on the Biomass border, hold a few
   hundred meters up, open the belly, and come back lighter. Contractors include Ferrogate Aero
-  crews and subcontractors under **Carrion Logistics'** reclamation licences. Locals within an
+  crews and subcontractors under **<entity repo="faction" guid="0260c60e-7a18-b1e4-d5f6-a708b9c0d1e2">Carrion Logistics</entity>'** reclamation licences. Locals within an
   hour of the Biomass throw things in to watch the flesh take them.
 
 ## Proposed supporting details (confirm or rename)
 
-The drafts use the canon terms above: gut run, Sow, cans, the pads, Carrion Logistics. They
+The drafts use the canon terms above: gut run, Sow, cans, the pads, <entity repo="faction" guid="0260c60e-7a18-b1e4-d5f6-a708b9c0d1e2">Carrion Logistics</entity>. They
 add three small details:
 
 | Detail | Why |
@@ -53,18 +53,18 @@ add three small details:
 
 ## Insertions, ranked by how natural they are
 
-### 1. Bushido Coda, Beat 299: Renko Moss grew up near the edge (the "grew up close to it" character)
+### 1. Bushido Coda, Beat 299: <entity repo="character" guid="019ee6ce-729d-7630-8f47-5247ff773db9">Renko Moss</entity> grew up near the edge (the "grew up close to it" character)
 
 **Why it fits.** Moss is the Carrion crew chief with "eleven years on the meat run". He has
-just carried Kyle and Nadia out of Northpoint as two bags of medical waste and joked that he'd
+just carried <entity repo="character" guid="019d6143-a648-7876-9688-0f6d38d70075">Kyle</entity> and Nadia out of Northpoint as two bags of medical waste and joked that he'd
 "throw you in the trash". His canon page gives no hometown, so a southern-Kentucky childhood
-contradicts nothing. Canon already has Carrion Logistics subcontractors flying the gut run, so
+contradicts nothing. Canon already has <entity repo="faction" guid="0260c60e-7a18-b1e4-d5f6-a708b9c0d1e2">Carrion Logistics</entity> subcontractors flying the gut run, so
 Carrion's spare remains going to the Biomass is exactly the waste economy the new canon
 describes. Moss already speaks in manifests, so the beat costs four short
-paragraphs and changes nothing in the plot. Kyle, the POV character, believes the lab story
+paragraphs and changes nothing in the plot. <entity repo="character" guid="019d6143-a648-7876-9688-0f6d38d70075">Kyle</entity>, the POV character, believes the lab story
 like everyone else, and nothing here touches it.
 
-Anchor: `"Told you," he said, "I'd throw you in the trash."` / `"You did," Kyle said. "Best ride I've had all year."`
+Anchor: `"Told you," he said, "I'd throw you in the trash."` / `"You did," <entity repo="character" guid="019d6143-a648-7876-9688-0f6d38d70075">Kyle</entity> said. "Best ride I've had all year."`
 
 **After** "Best ride I've had all year.", add:
 
@@ -78,17 +78,17 @@ Anchor: `"Told you," he said, "I'd throw you in the trash."` / `"You did," Kyle 
 > there and watch it go under. It breathes, the meat. You don't forget that." He looked south,
 > at nothing anyone could see from here. "Then one day you stop throwing things."
 
-### 2. Magenta & Gunmetal, Beat 232: Boiler flew the gut run before Arcturus (pilot, PRS-T1118)
+### 2. Magenta & Gunmetal, Beat 232: <entity repo="character" guid="019f00a4-8148-7f4d-a52f-f9f3aa33e1c2">Boiler</entity> flew the gut run before Arcturus (pilot, PRS-T1118)
 
-**Why it fits.** Boiler (Mikkeli Väinämöinen) flies the crew's Kaneko LightWork to the Lake
-Platform. He is ex-Arcturus Civil Security, very large and steady, and obsessed with loads
+**Why it fits.** <entity repo="character" guid="019f00a4-8148-7f4d-a52f-f9f3aa33e1c2">Boiler</entity> (<entity repo="character" guid="019f00a4-8148-7f4d-a52f-f9f3aa33e1c2">Mikkeli Väinämöinen</entity>) flies the crew's Kaneko LightWork to the Lake
+Platform. He is ex-<entity repo="subsidiary" guid="01a0db53-16cb-7c12-908a-a92adb41d4fb">Arcturus Civil Security</entity>, very large and steady, and obsessed with loads
 and landing struts: exactly the man to hold a Sow a few hundred meters over the haze with a
 full can rig slung under it. Canon says gut-run pilots "are well paid, never talk about it",
 which fits a man who "never once needed to announce himself". It also explains his calm in a
 November crosswind with a whole crew on board. The beat is told from Rook's POV, and she knows
 her crew's histories. One sentence is enough.
 
-Anchor: `Boiler was up front, both hands on the stick, correcting in the crosswind with the quiet competence of a man who had never once needed to announce himself.`
+Anchor: `<entity repo="character" guid="019f00a4-8148-7f4d-a52f-f9f3aa33e1c2">Boiler</entity> was up front, both hands on the stick, correcting in the crosswind with the quiet competence of a man who had never once needed to announce himself.`
 
 **After** that sentence, add:
 
@@ -113,21 +113,21 @@ Anchor: `…A body went down, and the city's count of its own dead stayed exactl
 
 ### 4. High Five, Beat 11: can crews pay more
 
-**Why it fits.** Reza and Tavi, unaugmented and broke, are pricing day labor ("Courier work
+**Why it fits.** <entity repo="character" guid="019f7875-be44-77fd-8fa5-b03669d44e87">Reza</entity> and <entity repo="character" guid="019f7875-cf7f-7206-b245-027d057679b0">Tavi</entity>, unaugmented and broke, are pricing day labor ("Courier work
 pays eleven quanta a day"). Can-crew work, slinging waste cans under the Sows, is the job
 everyone knows and nobody wants. It puts the dumping in the boys' world in three lines
 without slowing the scene.
 
-Anchor: `"We could do a lot of courier work."` / `Tavi looked at him. Reza kept eating.`
+Anchor: `"We could do a lot of courier work."` / `<entity repo="character" guid="019f7875-cf7f-7206-b245-027d057679b0">Tavi</entity> looked at him. <entity repo="character" guid="019f7875-be44-77fd-8fa5-b03669d44e87">Reza</entity> kept eating.`
 
 **Between** them, add:
 
-> "Can crews pay thirty," Tavi said. "Slinging for the Sows out at the pads."
+> "Can crews pay thirty," <entity repo="character" guid="019f7875-cf7f-7206-b245-027d057679b0">Tavi</entity> said. "Slinging for the Sows out at the pads."
 >
-> "And you cough for a year." Reza didn't look up. "My cousin did can crew. Said some of the
+> "And you cough for a year." <entity repo="character" guid="019f7875-be44-77fd-8fa5-b03669d44e87">Reza</entity> didn't look up. "My cousin did can crew. Said some of the
 > cans were warm when they came in."
 
-(Pick up again with "Tavi looked at him. Reza kept eating.")
+(Pick up again with "<entity repo="character" guid="019f7875-cf7f-7206-b245-027d057679b0">Tavi</entity> looked at him. <entity repo="character" guid="019f7875-be44-77fd-8fa5-b03669d44e87">Reza</entity> kept eating.")
 
 ### 5. Vultures at the Door, Beat 5: where Carrion's leftovers go
 
@@ -161,7 +161,7 @@ Anchor: `To the south, above the rooflines, the Thread ran its pods down through
 
 ### 7. Attendance, Beat 270: waste cans in the freight yard
 
-**Why it fits.** Yemina's first look at Halsted Freight is a working yard at half past five.
+**Why it fits.** <entity repo="character" guid="019fed72-943a-70ac-919c-bda72eb9bc23">Yemina</entity>'s first look at Halsted Freight is a working yard at half past five.
 A row of waste cans bound for the gut run is the kind of thing her surface-reading eye catches and files.
 Texture only. It points the reader nowhere the plot doesn't go.
 
@@ -193,15 +193,15 @@ Anchor: `Arcturus was the CorpoNation that ran security that far south — the c
 Candidates searched: the wiki People category and the vehicle entities, plus every GLMZ book
 export, for pilots, VTOL flying and hauling.
 
-1. **Boiler (Mikkeli Väinämöinen): strong fit, used above as #2.** He is the crew's VTOL pilot
+1. **<entity repo="character" guid="019f00a4-8148-7f4d-a52f-f9f3aa33e1c2">Boiler</entity> (<entity repo="character" guid="019f00a4-8148-7f4d-a52f-f9f3aa33e1c2">Mikkeli Väinämöinen</entity>): strong fit, used above as #2.** He is the crew's VTOL pilot
    in Magenta & Gunmetal (and in Crimson & Chrome he "flies the crew to the Lake Platform").
-   He is ex-Arcturus Civil Security, 41, very large, steady, and obsessed with loads and
+   He is ex-<entity repo="subsidiary" guid="01a0db53-16cb-7c12-908a-a92adb41d4fb">Arcturus Civil Security</entity>, 41, very large, steady, and obsessed with loads and
    landing struts. The past job: two years flying Sows on the gut run (for Ferrogate Aero or a
-   Carrion Logistics subcontractor) before Arcturus hired him. That's before the structural
+   <entity repo="faction" guid="0260c60e-7a18-b1e4-d5f6-a708b9c0d1e2">Carrion Logistics</entity> subcontractor) before Arcturus hired him. That's before the structural
    incident and his discharge. It adds to his backstory and contradicts nothing. Proposed for
    his entity page (Description) once Ryan approves: "Before Arcturus he flew two years of gut
    runs, an FA-40 Sow dumping slung waste cans into the Biomass, and doesn't talk about it."
-2. **Cetin Hiller: a lore hook, not a book insertion.** He's 17, born on an airship cargo
+2. **<entity repo="character" guid="019d6143-a690-7ce0-b15d-881f2e18aa83">Cetin Hiller</entity>: a lore hook, not a book insertion.** He's 17, born on an airship cargo
    hauler, and secretly able to fly simple cargo rigs. His core desire is "to pilot something,
    anything", and his core fear is being grounded. The gut run is exactly "an awesome job for
    someone to have": the job he'd sell his cat ears for. The gray-zone end of the trade
@@ -214,7 +214,7 @@ export, for pilots, VTOL flying and hauling.
    she drives and doesn't fly, so it misses the Sow canon. Leave her alone.
 
 Also checked, with no fit: the PEREGRINE VTOL pilot in Magenta & Gunmetal (unnamed), the
-Iron Silk crew VTOL (maintenance-registered and unnamed, most likely Boiler again), and the
+Iron Silk crew VTOL (maintenance-registered and unnamed, most likely <entity repo="character" guid="019f00a4-8148-7f4d-a52f-f9f3aa33e1c2">Boiler</entity> again), and the
 other heavy-lift vehicle entities (SN Kite VTOL Freighter, Crucible Levitas Heavy Cargo
 Platform, Hearthstone DL-5 'Lugger'). PRS-T1117 has already made the FA-40 Sow the hauler.
 
@@ -223,19 +223,19 @@ Platform, Hearthstone DL-5 'Lugger'). PRS-T1117 has already made the FA-40 Sow t
 These are entity and document fixes, mostly for PRS-T1113/PRS-T1111, listed here so nothing
 is missed:
 
-1. **"The Biomass: What Grew When Everything Else Died"** (document). It gives the extent as
+1. **"<entity repo="document" guid="3dc96af1-dda7-4c24-93aa-c3cf726d21d5">The Biomass: What Grew When Everything Else Died</entity>"** (document). It gives the extent as
    28,000 sq mi but also "forty thousand square miles", twice. It says growth began "since
    approximately 2149", but the leak is dated 2147. It puts CAUTERIZE "near the Indiana
    border", but the Biomass is south of the Ohio and nowhere near Indiana (Kentucky's northern
    border would fit). The imperial-units copy has conversion garble ("2-ten feet per year",
    "Within a 330 feet", "10-fifty feet"). Its Origin section is told as the official story,
    which is correct; keep it, and add only the marked true-origin passage.
-2. **The Huntsville and Ridgepost place entries**, and the Biomass place entry, call it
+2. **The <entity repo="place" guid="3fbbb2e5-eb1b-8382-80fa-039302a8297f">Huntsville</entity> and <entity repo="place" guid="26d109c1-e1bf-9706-7702-663c61b6b271">Ridgepost</entity> place entries**, and the Biomass place entry, call it
    "engineered vegetation" or a "vegetation front". It is flesh. Suggested wording: "the
    Biomass, a continent-scale growth of human-derived tissue".
 3. **GLMZ Master Timeline**: "2150s Kentucky lost to Schism expansion." That can stand for
    northern Kentucky. Add the official Biomass dates: 2147 Pinnacle containment failure at
-   Huntsville, 2158 CAUTERIZE, 2160 the Biomass reaches southern Kentucky, 2163 the nuclear
+   <entity repo="place" guid="3fbbb2e5-eb1b-8382-80fa-039302a8297f">Huntsville</entity>, 2158 CAUTERIZE, 2160 the Biomass reaches southern Kentucky, 2163 the nuclear
    option rejected. The true origin stays off the public timeline.
 4. **The Gap: A Visitor's Guide** (document), "The Kentucky Quiet". It says Kentucky is "not a
    hazard zone" and recommends Mammoth Cave tours, which are about 30 km north of the Biomass's
@@ -249,6 +249,6 @@ is missed:
    generators", The Settling). This is the ordinary lowercase word, not a contradiction. Keep
    "The Biomass" capitalized for the place so readers can tell them apart.
 6. **Outside this ticket, noted only:** High Five's opening says the Thread is "anchored somewhere
-   near Crestwood". Canon anchors it at Isla Isabela in the Galápagos, and Crestwood is the
+   near <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity>". Canon anchors it at Isla Isabela in the Galápagos, and <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity> is the
    GLMZ lift-yard where freight is loaded south. Suggested wording: "its freight yard somewhere
-   near Crestwood". Read from the street, the line may also just be the boys' mistake.
+   near <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity>". Read from the street, the line may also just be the boys' mistake.
