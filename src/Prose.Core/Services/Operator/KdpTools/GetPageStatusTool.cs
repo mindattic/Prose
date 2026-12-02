@@ -23,7 +23,11 @@ public class GetPageStatusTool : IKdpTool
         "moving to the next step. If isProcessing is true, do NOT proceed to check_checkbox — " +
         "the confirmation checkboxes are unreliable (or absent) until processing finishes; wait " +
         "and call get_page_status again instead. Call it again after a short pause if nothing " +
-        "conclusive shows up yet, rather than assuming success. Also returns titleId, parsed " +
+        "conclusive shows up yet, rather than assuming success. Also returns limitReached — " +
+        "true if KDP's own popover modal says you've hit its weekly title creation/submission " +
+        "limit (e.g. 'Title creation limit reached'); this is a distinct, terminal KDP state, " +
+        "not a stuck page — stop retrying this title and report limitMessage back instead of " +
+        "waiting or clicking further. Also returns titleId, parsed " +
         "from the current URL — populated once KDP has minted one for this listing (after the " +
         "first successful Details save on a brand-new book, or immediately for one you opened " +
         "via find_and_open_book); null before that. Remember it and pass it to mark_published.";
@@ -51,12 +55,23 @@ public class GetPageStatusTool : IKdpTool
             return r.width > 0 && r.height > 0;
         }
 
+        // KDP's "popover" component (e.g. its creation_limit_breached modal, "Title creation
+        // limit reached") isn't an alert/banner/dialog by class or role — it's its own
+        // element-popover widget — so without [class*="popover"] here it was invisible to
+        // get_page_status entirely and the operator just saw an unchanged page ("stuck").
         var banners = Array.from(document.querySelectorAll(
-            '[class*="alert"], [class*="success"], [class*="error"], [class*="banner"], [role="alert"], [role="dialog"]'
+            '[class*="alert"], [class*="success"], [class*="error"], [class*="banner"], [class*="popover"], [role="alert"], [role="dialog"], [role="alertdialog"]'
         )).filter(isVisible)
           .map(function (el) { return (el.textContent || '').trim().replace(/\s+/g, ' '); })
           .filter(function (t) { return t.length > 0 && t.length < 400; });
         var uniqueBanners = Array.from(new Set(banners));
+
+        // Surface the limit popover as its own distinct, terminal status rather than letting the
+        // LLM lump it in with the generic banners list and keep retrying as if the page merely
+        // hasn't advanced yet (the failure mode this ticket is about).
+        var limitWords = /(title creation|submission) limit (reached|breached|exceeded)|limit reached/i;
+        var limitMatches = uniqueBanners.filter(function (t) { return limitWords.test(t); });
+        var limitReached = limitMatches.length > 0;
 
         // KDP shows a distinct "still working on it" status while the uploaded file is being
         // converted/scanned/quality-checked server-side, separate from the eventual success/error
@@ -82,6 +97,8 @@ public class GetPageStatusTool : IKdpTool
             banners: uniqueBanners.slice(0, 8),
             isProcessing: isProcessing,
             processingIndicators: processingMatches.slice(0, 5),
+            limitReached: limitReached,
+            limitMessage: limitMatches[0] || null,
         });
     })()
     """;
