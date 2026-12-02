@@ -9,7 +9,7 @@ $PollSeconds = 60
 $VllmKey     = $env:VLLM_KEY   # set in environment; never hardcode here
 $WorkDir     = "D:\Projects\MindAttic\Prose"
 $LogFile     = "$WorkDir\gpu-health-monitor.log"
-# The Prose database is Azure SQL; Open-SS (scripts\gspl_db.ps1) is the one way a script reaches it.
+# The Prose database is local LocalDB; Open-SS (scripts\gspl_db.ps1) is the one way a script reaches it.
 $eapBefore = $ErrorActionPreference
 . "$WorkDir\scripts\gspl_db.ps1"
 $ErrorActionPreference = $eapBefore   # gspl_db.ps1 sets 'Stop'; this script keeps its own setting

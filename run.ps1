@@ -314,7 +314,7 @@ $runBat = @(
     '    pause',
     '    exit /b 1',
     ')',
-    'rem The Hub binds 127.0.0.1 only and is never the Azure deployment. Without an explicit',
+    'rem The Hub binds 127.0.0.1 only. Without an explicit',
     'rem environment it defaults to Production, which makes AddMindAtticAuthentication fail closed.',
     'set "ASPNETCORE_ENVIRONMENT=Development"',
     'start "" "%~dp0%EXE%"',
@@ -518,7 +518,7 @@ if ($Start) {
     $startApp = $catalog[$Start]
     $startExe = Join-Path $startApp.Out $startApp.Exe
 
-    # The Hub binds 127.0.0.1 only and is never the Azure deployment. Without an explicit
+    # The Hub binds 127.0.0.1 only. Without an explicit
     # environment it defaults to Production, which makes AddMindAtticAuthentication fail closed.
     # Set for every app here, not just the Hub: Writer and Launcher both start the Hub themselves
     # if it is not already up, and a child process inherits this.

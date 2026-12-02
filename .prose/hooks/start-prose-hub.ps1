@@ -64,8 +64,7 @@ function Get-NewestSourceMtime {
 $startedSomething = $false
 
 try {
-    # This Hub is local-only (binds 127.0.0.1; never the thing deployed to
-    # prose.azurewebsites.net via azure-deploy.yml, a completely separate pipeline). With
+    # This Hub is local-only (binds 127.0.0.1). With
     # neither DOTNET_ENVIRONMENT nor ASPNETCORE_ENVIRONMENT set, ASP.NET Core defaults
     # EnvironmentName to "Production", which makes AddMindAtticAuthentication fail-close (no
     # ConfigureDataProtection configured for local dev) and silently drops --reset-password
