@@ -310,21 +310,11 @@ public class RealDataTests
     [Test]
     public void LoggingService_SearchReturnsResults_WhenLogsExist()
     {
-        var logDir = paths.LogDir;
+        // Reads the real MindAttic.Log databases (PRS-T1455); with none yet it must still not crash.
         var svc = new LoggingService(paths);
-
-        if (Directory.Exists(logDir) && Directory.GetFiles(logDir, "log-*.txt").Length > 0)
-        {
-            var results = svc.Search(new LogSearchRequest { Since = DateTime.Now.AddDays(-30), MaxResults = 10 });
-            Assert.That(results, Is.Not.Null);
-        }
-        else
-        {
-            // No logs yet — just verify it doesn't crash
-            var results = svc.Search(new LogSearchRequest { Since = DateTime.Now.AddDays(-1) });
-            Assert.That(results, Is.Not.Null);
-            Assert.That(results, Is.Empty);
-        }
+        var results = svc.Search(new LogSearchRequest { Since = DateTime.Now.AddDays(-30), MaxResults = 10 });
+        Assert.That(results, Is.Not.Null);
+        Assert.That(results, Has.Count.LessThanOrEqualTo(10));
     }
 
     // ── QUANTA SYMBOL CONSISTENCY ────────────────────────────

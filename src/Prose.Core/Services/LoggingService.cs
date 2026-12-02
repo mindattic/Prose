@@ -1,185 +1,209 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
+using Microsoft.Data.Sqlite;
 using Prose.Core.Interfaces;
 
 namespace Prose.Core.Services;
 
 /// <summary>
-/// Reads and searches Serilog daily log files. Supports filtering by time range,
-/// severity level, and free-text search. Logs are stored one file per day in
-/// a "logs" folder under the data root.
+/// Reads and searches Prose's durable log: the <c>MindAttic_Log</c> table that MindAttic.Log 4.0.0's
+/// SQLite sink writes into each app's standalone <c>MindAttic.Log.db</c> under Vault's shared
+/// Logging root (Prose.Hub and Prose.Mcp, see their Program.cs). Supports filtering by time range,
+/// severity level, and free-text search. MindAttic.Log itself has no search API (that lives in
+/// MindAttic.Log.Reader), so the table is queried directly, read-only (PRS-T1455; before this it
+/// parsed Serilog's log-*.txt files).
 /// </summary>
 public class LoggingService
 {
-    private readonly IPathProvider paths;
+    /// <summary>MindAttic.Log's <c>LogSchema.TableName</c>; Prose.Core does not reference the package.</summary>
+    internal const string TableName = "MindAttic_Log";
 
+    /// <summary>The MindAttic.Log applications whose databases Prose searches.</summary>
+    internal static readonly string[] Applications = ["Prose.Hub", "Prose.Mcp"];
+
+    private readonly IReadOnlyList<string> dbPaths;
+
+    // IPathProvider stays in the signature so the DI registration and every caller are unchanged;
+    // the log no longer lives under the data root.
     public LoggingService(IPathProvider paths)
+        : this(Applications.Select(app => MindAttic.Vault.Paths.VaultPaths.LoggingDbPath(app)))
     {
-        this.paths = paths;
     }
 
-    public string LogDirectory => paths.LogDir;
+    /// <summary>Search the given MindAttic.Log databases instead of Prose's own (tests).</summary>
+    internal LoggingService(IEnumerable<string> dbPaths)
+    {
+        this.dbPaths = dbPaths.ToList();
+    }
+
+    /// <summary>The MindAttic.Log databases this service reads.</summary>
+    public IReadOnlyList<string> DatabasePaths => dbPaths;
 
     /// <summary>
-    /// Search log entries across daily log files.
+    /// Search log entries across every Prose app's MindAttic.Log database, newest first.
     /// </summary>
     public List<LogEntry> Search(LogSearchRequest request)
     {
-        var logDir = LogDirectory;
-        if (!Directory.Exists(logDir)) return [];
-
         var cutoff = request.Since ?? DateTime.Now.AddDays(-1);
+        var minRank = request.MinSeverity != null ? GetSeverityRank(request.MinSeverity) : 0;
+        var max = Math.Max(0, request.MaxResults);
         var results = new List<LogEntry>();
+        if (max == 0) return results;
 
-        // Get log files sorted newest first
-        var logFiles = Directory.GetFiles(logDir, "log-*.txt")
-            .Select(f => new { Path = f, Date = ExtractDate(f) })
-            .Where(f => f.Date != null && f.Date.Value >= cutoff.Date)
-            .OrderByDescending(f => f.Date)
-            .ToList();
-
-        foreach (var file in logFiles)
+        foreach (var db in dbPaths)
         {
             try
             {
-                var entries = ParseLogFile(file.Path);
-
-                foreach (var entry in entries)
+                WithDatabase(db, connection =>
                 {
-                    if (entry.Timestamp < cutoff) continue;
+                    using var cmd = connection.CreateCommand();
+                    var sql = $"SELECT TimestampUtc, Level, Message, Exception FROM {TableName} " +
+                              "WHERE TimestampUtc >= $since AND Level >= $minLevel";
+                    cmd.Parameters.AddWithValue("$since", ToStored(cutoff));
+                    cmd.Parameters.AddWithValue("$minLevel", minRank);
+                    if (!string.IsNullOrWhiteSpace(request.SearchText))
+                    {
+                        // SQLite LIKE is case-insensitive for ASCII, matching the old OrdinalIgnoreCase.
+                        sql += " AND (Message LIKE $pattern ESCAPE '\\' OR Exception LIKE $pattern ESCAPE '\\')";
+                        cmd.Parameters.AddWithValue("$pattern", "%" + EscapeLike(request.SearchText) + "%");
+                    }
+                    sql += " ORDER BY TimestampUtc DESC LIMIT $max";
+                    cmd.Parameters.AddWithValue("$max", max);
+                    cmd.CommandText = sql;
 
-                    if (request.MinSeverity != null && GetSeverityRank(entry.Level) < GetSeverityRank(request.MinSeverity))
-                        continue;
-
-                    if (!string.IsNullOrWhiteSpace(request.SearchText) &&
-                        !entry.Message.Contains(request.SearchText, StringComparison.OrdinalIgnoreCase) &&
-                        !(entry.Exception?.Contains(request.SearchText, StringComparison.OrdinalIgnoreCase) ?? false))
-                        continue;
-
-                    results.Add(entry);
-                }
+                    using var reader = cmd.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        results.Add(new LogEntry
+                        {
+                            Timestamp = FromStored(reader.GetString(0)),
+                            Level = LevelName(reader.GetInt32(1)),
+                            Message = reader.GetString(2),
+                            Exception = reader.IsDBNull(3) ? null : reader.GetString(3),
+                        });
+                    }
+                });
             }
-            catch (Exception ex) { Serilog.Log.Warning(ex, "Skipping unreadable log file"); }
+            catch (Exception ex) { Serilog.Log.Warning(ex, "Skipping unreadable log database {DbPath}", db); }
         }
 
-        return results.OrderByDescending(e => e.Timestamp).Take(request.MaxResults).ToList();
+        return results.OrderByDescending(e => e.Timestamp).Take(max).ToList();
     }
 
-    /// <summary>Get available log dates for the file picker.</summary>
+    /// <summary>Local dates that have at least one log entry, newest first.</summary>
     public List<DateTime> GetAvailableDates()
     {
-        var logDir = LogDirectory;
-        if (!Directory.Exists(logDir)) return [];
+        var dates = new HashSet<DateTime>();
+        foreach (var db in dbPaths)
+        {
+            try
+            {
+                WithDatabase(db, connection =>
+                {
+                    using var range = connection.CreateCommand();
+                    range.CommandText = $"SELECT MIN(TimestampUtc), MAX(TimestampUtc) FROM {TableName}";
+                    using var reader = range.ExecuteReader();
+                    if (!reader.Read() || reader.IsDBNull(0)) return;
+                    var first = FromStored(reader.GetString(0)).Date;
+                    var last = FromStored(reader.GetString(1)).Date;
+                    reader.Close();
 
-        return Directory.GetFiles(logDir, "log-*.txt")
-            .Select(f => ExtractDate(f))
-            .Where(d => d != null)
-            .Select(d => d!.Value)
-            .OrderByDescending(d => d)
-            .ToList();
+                    // Retention keeps a week or so, so probing each day on the timestamp index is cheap.
+                    using var probe = connection.CreateCommand();
+                    probe.CommandText = $"SELECT EXISTS(SELECT 1 FROM {TableName} WHERE TimestampUtc >= $from AND TimestampUtc < $to)";
+                    var from = probe.Parameters.Add("$from", SqliteType.Text);
+                    var to = probe.Parameters.Add("$to", SqliteType.Text);
+                    for (var day = last; day >= first; day = day.AddDays(-1))
+                    {
+                        if (dates.Contains(day)) continue;
+                        from.Value = ToStored(day);
+                        to.Value = ToStored(day.AddDays(1));
+                        if (Convert.ToInt64(probe.ExecuteScalar(), CultureInfo.InvariantCulture) != 0)
+                            dates.Add(day);
+                    }
+                });
+            }
+            catch (Exception ex) { Serilog.Log.Warning(ex, "Skipping unreadable log database {DbPath}", db); }
+        }
+
+        return dates.OrderByDescending(d => d).ToList();
     }
 
-    /// <summary>Get total log file size for a date.</summary>
+    /// <summary>
+    /// Approximate stored size of one local day's log entries: the summed length of their text
+    /// columns (there is no longer one file per day to measure).
+    /// </summary>
     public long GetLogSizeBytes(DateTime date)
     {
-        var path = GetLogPath(date);
-        return File.Exists(path) ? new FileInfo(path).Length : 0;
-    }
-
-    private string GetLogPath(DateTime date) =>
-        Path.Combine(LogDirectory, $"log-{date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}.txt");
-
-    private static DateTime? ExtractDate(string filePath)
-    {
-        var name = Path.GetFileNameWithoutExtension(filePath);
-        // Format: log-20260404
-        if (name.Length >= 12 && name.StartsWith("log-"))
+        long total = 0;
+        foreach (var db in dbPaths)
         {
-            var datePart = name[4..];
-            // Handle Serilog's underscore suffix for same-day rollover
-            if (datePart.Contains('_')) datePart = datePart[..datePart.IndexOf('_')];
-            if (DateTime.TryParseExact(datePart, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
-                return date;
+            try
+            {
+                WithDatabase(db, connection =>
+                {
+                    using var cmd = connection.CreateCommand();
+                    cmd.CommandText =
+                        "SELECT COALESCE(SUM(length(TimestampUtc) + length(Message) + COALESCE(length(MessageTemplate), 0) " +
+                        "+ COALESCE(length(Exception), 0) + COALESCE(length(PropertiesJson), 0) + COALESCE(length(Category), 0)), 0) " +
+                        $"FROM {TableName} WHERE TimestampUtc >= $from AND TimestampUtc < $to";
+                    cmd.Parameters.AddWithValue("$from", ToStored(date.Date));
+                    cmd.Parameters.AddWithValue("$to", ToStored(date.Date.AddDays(1)));
+                    total += Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+                });
+            }
+            catch (Exception ex) { Serilog.Log.Warning(ex, "Skipping unreadable log database {DbPath}", db); }
         }
-        return null;
+        return total;
     }
 
-    private static List<LogEntry> ParseLogFile(string path)
+    /// <summary>
+    /// Opens <paramref name="dbPath"/> read-only (never creating it) and runs <paramref name="action"/>;
+    /// a missing file, or a database with no MindAttic_Log table yet, is skipped silently.
+    /// </summary>
+    private static void WithDatabase(string dbPath, Action<SqliteConnection> action)
     {
-        var entries = new List<LogEntry>();
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        using var reader = new StreamReader(stream);
-
-        LogEntry? current = null;
-        string? line;
-
-        while ((line = reader.ReadLine()) != null)
+        if (!File.Exists(dbPath)) return;
+        var cs = new SqliteConnectionStringBuilder
         {
-            var parsed = TryParseLogLine(line);
-            if (parsed != null)
-            {
-                if (current != null) entries.Add(current);
-                current = parsed;
-            }
-            else if (current != null)
-            {
-                // Continuation line (stack trace, multi-line message)
-                if (current.Exception == null)
-                    current.Exception = line;
-                else
-                    current.Exception += "\n" + line;
-            }
+            DataSource = dbPath,
+            Mode = SqliteOpenMode.ReadOnly,
+            // No pooled handle left holding the file (the sink prunes and vacuums it).
+            Pooling = false,
+        }.ToString();
+        using var connection = new SqliteConnection(cs);
+        connection.Open();
+
+        using (var exists = connection.CreateCommand())
+        {
+            exists.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = $name";
+            exists.Parameters.AddWithValue("$name", TableName);
+            if (exists.ExecuteScalar() == null) return;
         }
 
-        if (current != null) entries.Add(current);
-        return entries;
+        action(connection);
     }
 
-    // Matches any supported timestamp format followed by [LVL] message
-    private static readonly Regex LogLinePattern = new(
-        @"^(.+?) \[(\w{3})\] (.+)$",
-        RegexOptions.Compiled);
+    // The sink stores evt.Timestamp.UtcDateTime.ToString("o"), so a UTC round-trip string compares
+    // correctly as text. Request dates are local (DateTime.Now-based), as LogEntry.Timestamp is.
+    internal static string ToStored(DateTime local) =>
+        local.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture);
 
-    // The actual format Serilog's default output template writes ("{Timestamp:yyyy-MM-dd
-    // HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}", confirmed against
-    // real on-disk mcp-*.txt/log-*.txt files) — NOT SettingsService.TimestampFormats, which
-    // is a distinct, unrelated list for parsing user-typed dates in settings UI input and has
-    // no millisecond/offset variant at all. Reusing that list here was a latent bug: it meant
-    // TryParseLogLine silently failed to parse every real Serilog line ever written, so
-    // Search()/GetAvailableDates() always returned nothing — found live the first time this
-    // was actually exercised (2026-08-21), not caught earlier because nothing called it.
-    // Second entry (2026-08-30 fix — LoggingServiceTests.Search_Parses24hFormat already
-    // exercised this variant, and this field's own array type signals more than one format was
-    // always meant to be accepted): plain 24h with no milliseconds/offset, for a simpler custom
-    // logger or sink configuration than Serilog's own default template.
-    private static readonly string[] ParseFormats = ["yyyy-MM-dd HH:mm:ss.fff zzz", "yyyy-MM-dd HH:mm:ss"];
+    private static DateTime FromStored(string stored) =>
+        DateTime.Parse(stored, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind).ToLocalTime();
 
-    private static LogEntry? TryParseLogLine(string line)
+    private static string EscapeLike(string text) =>
+        text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+
+    // MindAttic.Log's LogSeverity: Verbose 0 .. Fatal 5 (Serilog's LogEventLevel order).
+    private static string LevelName(int level) => level switch
     {
-        var match = LogLinePattern.Match(line);
-        if (!match.Success) return null;
-
-        if (!DateTime.TryParseExact(match.Groups[1].Value, ParseFormats,
-            CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp))
-            return null;
-
-        return new LogEntry
-        {
-            Timestamp = timestamp,
-            Level = NormalizeLevel(match.Groups[2].Value),
-            Message = match.Groups[3].Value,
-        };
-    }
-
-    private static string NormalizeLevel(string abbrev) => abbrev.ToUpperInvariant() switch
-    {
-        "VRB" => "Verbose",
-        "DBG" => "Debug",
-        "INF" => "Information",
-        "WRN" => "Warning",
-        "ERR" => "Error",
-        "FTL" => "Fatal",
-        _ => abbrev,
+        0 => "Verbose",
+        1 => "Debug",
+        2 => "Information",
+        3 => "Warning",
+        4 => "Error",
+        5 => "Fatal",
+        _ => level.ToString(CultureInfo.InvariantCulture),
     };
 
     // Case-insensitive, and the short forms too: "--level warning" ranked 0 and the minimum
