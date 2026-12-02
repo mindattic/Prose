@@ -20,7 +20,7 @@
 $ErrorActionPreference = 'Stop'
 
 $ManifestPath = 'D:\Projects\MindAttic\Prose\engine\data\archives\json-prune-2026-05-08\manifest.tsv'
-# Open-SS: the one way a script reaches the Prose database (Azure SQL, access-token sign-in).
+# Open-SS: the one way a script reaches the Prose database (local LocalDB, (localdb)\MSSQLLocalDB).
 . "$PSScriptRoot\..\..\..\..\scripts\gspl_db.ps1"
 
 if (-not (Test-Path $ManifestPath)) { Write-Error "Manifest not found: $ManifestPath"; exit 1 }
