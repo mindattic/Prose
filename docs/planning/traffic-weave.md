@@ -3,11 +3,11 @@
 Ticket: PRS-T1119 (weave plan), under story PRS-T1116. Canon: PRS-T1117.
 Status: approved by Ryan 2026-11-26 and applied under PRS-T1188. All ten landed. Adjusted to the
 current text: #1 (the elevated is now a walkway, so "Above the walkway", placed at the paragraph's
-end), #3 (Pixel now says "station exit" and "Chicago"), #4 (the Narrows paragraph was rewritten
+end), #3 (<entity repo="character" guid="019d6143-c1d5-e7f8-a92b-34068c150e4d">Pixel</entity> now says "station exit" and "Chicago"), #4 (the Narrows paragraph was rewritten
 as the Clybourn Corridor's south edge; the convoy is its own paragraph after it, and "which was the
 rest of the arrangement" became "and nothing that drove itself kept a record of him"), #5 (the
 crown-pads sentence closes the paragraph, after the new Corridor-surcharge clause), #9 (the anchor
-now ends "and his hands slowed the bike anyway", so the clause hangs there). The Crestwood anchor
+now ends "and his hands slowed the bike anyway", so the clause hangs there). The <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity> anchor
 contradiction is already fixed in the current text of The Way Up.
 
 ## Before applying
@@ -29,16 +29,16 @@ contradiction is already fixed in the current text of The Way Up.
 
 ## Canon used (`docs/universes/GLMZ.md`, "Traffic: who moves how")
 
-- **The sky is stacked by tier.** High lanes: execs in the Axiom SkyLux and Apex, Stratos for
-  the Sky People. Middle lanes: Sparrow air taxis, corporate shuttle VTOLs, SN Kites, Arcturus
+- **The sky is stacked by tier.** High lanes: execs in the <entity repo="transportation" guid="019d6143-aa62-7a13-93a9-d54efab092d0">Axiom SkyLux</entity> and Apex, Stratos for
+  the Sky People. Middle lanes: Sparrow air taxis, corporate shuttle VTOLs, SN Kites, <entity repo="corponation" guid="019d6143-a7a4-71f6-b46a-94ef8cb2348f">Arcturus</entity>
   Mules. Low lanes: the Ferrogate Aero FA-9, which at shift change is the **shift-lift**,
   chartered by corponations to move wage workers (standing room, sixty where the plate says
   forty, fare docked from pay).
-- **The gut run.** Ferrogate Aero FA-40 **Sows** drone south at night to dump into the Biomass
+- **The gut run.** Ferrogate Aero <entity repo="transportation" guid="01a2364a-5a85-77b5-ba5a-aca0d68bf177">FA-40</entity> **Sows** drone south at night to dump into <entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">the Biomass</entity>
   and come back higher and lighter.
 - **The street mostly drives itself,** and who drives is a class signal. Automated rides
-  (AutoCabs, Pods, Nexus town cars, Hauler convoys) log everything. The Ferrogate Metro Bus has
-  had a human driver since the '91 routing hack. Kyle's Kimodo MDK is ridden, never piloted by
+  (AutoCabs, Pods, Nexus town cars, Hauler convoys) log everything. The <entity repo="transportation" guid="019d6143-aa66-7f0f-a31d-646b7102b728">Ferrogate Metro Bus</entity> has
+  had a human driver since the '91 routing hack. <entity repo="character" guid="019d6143-a648-7876-9688-0f6d38d70075">Kyle</entity>'s Kimodo MDK is ridden, never piloted by
   software.
 
 ## Insertions, ranked by how natural they are
@@ -58,10 +58,10 @@ same commute one tier up, and the shift-lift's terms rhyme with the standing-roo
 
 ### 2. Pixel, Beat 33: a newcomer reads the lanes
 
-**Anchor:** "South of it, above the roofline, the Thread came down out of the sky, its pods
+**Anchor:** "South of it, above the roofline, <entity repo="place" guid="ea28fdd3-7bdc-439b-962c-42cfe5d996ac">the Thread</entity> came down out of the sky, its pods
 spaced even and falling slow as water, the same as it always was and always would be."
 
-**Why it fits.** Pixel has just come in from Detroit and reads machines the way other people
+**Why it fits.** <entity repo="character" guid="019d6143-c1d5-e7f8-a92b-34068c150e4d">Pixel</entity> has just come in from Detroit and reads machines the way other people
 hum (Beat 16). Her first look at the GLMZ sky is the natural place to show it working in layers.
 
 **Add after the anchor:**
@@ -74,7 +74,7 @@ hum (Beat 16). Her first look at the GLMZ sky is the natural place to show it wo
 **Anchor:** "At the terminal exit she talked a stoplight green and walked out into GLMZ with Φ8,
 a kit that fit in one pocket, and a question she badly wanted the answer to."
 
-**Why it fits.** The street is automated, so a stoplight Pixel talks green is a line of
+**Why it fits.** The street is automated, so a stoplight <entity repo="character" guid="019d6143-c1d5-e7f8-a92b-34068c150e4d">Pixel</entity> talks green is a line of
 self-driving machines obeying her, and every one of them keeping a record. It's her skill and
 the city's surveillance in one clause.
 
@@ -100,15 +100,15 @@ is already in the paragraph above.
 
 ### 5. The Way Down, Beat 13: a human at the wheel, execs on the crown
 
-**Anchor:** "Tavi rode the Ferrogate Metro Bus to the Spire's base-level concourse. The bus logged
+**Anchor:** "<entity repo="character" guid="019f7875-cf7f-7206-b245-027d057679b0">Tavi</entity> rode the <entity repo="transportation" guid="019d6143-aa66-7f0f-a31d-646b7102b728">Ferrogate Metro Bus</entity> to the Spire's base-level concourse. The bus logged
 nothing but a zone transit, which suited a ghost fine."
 
 **Why it fits.** The beat already says the bus logs almost nothing. Canon explains why (a human
-driver since the '91 hack), and the Spire's crown pads give the class contrast for free: Tavi
+driver since the '91 hack), and the Spire's crown pads give the class contrast for free: <entity repo="character" guid="019f7875-cf7f-7206-b245-027d057679b0">Tavi</entity>
 arrives at the bottom by bus while the people he's working around arrive at the top by air.
 
 **Replace with:**
-> Tavi rode the Ferrogate Metro Bus to the Spire's base-level concourse. The bus had a human at
+> <entity repo="character" guid="019f7875-cf7f-7206-b245-027d057679b0">Tavi</entity> rode the <entity repo="transportation" guid="019d6143-aa66-7f0f-a31d-646b7102b728">Ferrogate Metro Bus</entity> to the Spire's base-level concourse. The bus had a human at
 > the wheel and no autodrive since the '91 hack, so it logged nothing but a zone transit, which
 > suited a ghost fine. Through the scratched glass the Spire's crown pads were busy: an Axiom
 > Apex settling onto the top deck without a sound, two SkyLuxes holding in the high lane for
@@ -116,7 +116,7 @@ arrives at the bottom by bus while the people he's working around arrive at the 
 
 ### 6. The Way Up, Beat 8: the sky is for watching
 
-**Anchor:** "Reza's grin held, but something behind it flickered. "Crestwood's a two-hour walk
+**Anchor:** "<entity repo="character" guid="019f7875-be44-77fd-8fa5-b03669d44e87">Reza</entity>'s grin held, but something behind it flickered. "<entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity>'s a two-hour walk
 and a checkpoint?" "Then we'd better start walking.""
 
 **Why it fits.** Two broke men decide to walk two hours to find work. The wage workers who
@@ -129,7 +129,7 @@ already have jobs ride over their heads, and they can't afford the fare.
 
 ### 7. The Way Down, Beat 71: the Sows coming home
 
-**Anchor:** "Past all of it, on the southern horizon, the Thread climbed out of the haze with its
+**Anchor:** "Past all of it, on the southern horizon, <entity repo="place" guid="ea28fdd3-7bdc-439b-962c-42cfe5d996ac">the Thread</entity> climbed out of the haze with its
 running lights on, going where it always went."
 
 **Why it fits.** It's pre-dawn, looking south, at the hour the gut run comes back. One clause
@@ -168,7 +168,7 @@ his hands make a decision software never would.
 ### 10. Iron & Silk, Beat 525: coming in under the high lanes
 
 **Anchor:** "At 480 meters, the VTOL set down on the Level 3 pad — the guest and commercial tier,
-the way in for anyone who belonged at the Spine without living there."
+the way in for anyone who belonged at <entity repo="place" guid="01a101d4-5b69-70c9-9f2c-cf8161569ec8">the Spine</entity> without living there."
 
 **Why it fits.** The crew is posing as consultants on a cheap maintenance-registered VTOL
 (Beat 518). The guest tier implies a residents' tier above it; one clause puts residents in the
@@ -176,11 +176,11 @@ sky, out of reach.
 
 **Add before the anchor:**
 > They came in through the middle tier with the Sparrows and the freight, under the high lanes
-> where the Spine's residents flew themselves home.
+> where <entity repo="place" guid="01a101d4-5b69-70c9-9f2c-cf8161569ec8">the Spine</entity>'s residents flew themselves home.
 
 ## Left alone on purpose
 
-- **Bushido Coda, Beat 491** ("The bike was gone"). This is Kyle's grief beat after losing the
+- **Bushido Coda, Beat 491** ("The bike was gone"). This is <entity repo="character" guid="019d6143-a648-7876-9688-0f6d38d70075">Kyle</entity>'s grief beat after losing the
   Kimodo. Traffic texture would cheapen it.
 - **Iron & Silk, Beat 520** ("The VTOL rose."). The one-line beat is a deliberate beat of its
   own. The sky-lanes clause goes in Beat 525 (#10) instead.
@@ -189,9 +189,42 @@ sky, out of reach.
 
 ## Existing text that contradicts canon (not traffic, flagged for Ryan)
 
-- **The Way Up, Beats 6 and 8** put the Thread's anchor near Crestwood ("The orbital tether,
-  anchored somewhere near Crestwood"; "day labor at the anchor"). Canon (the Ascension Tether
+- **The Way Up, Beats 6 and 8** put <entity repo="place" guid="ea28fdd3-7bdc-439b-962c-42cfe5d996ac">the Thread</entity>'s anchor near <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity> ("The orbital tether,
+  anchored somewhere near <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity>"; "day labor at the anchor"). Canon (<entity repo="document" guid="c6220f91-1e8e-4ca8-9409-20087a4064a4">the Ascension Tether</entity>
   entity) anchors it on Isla Isabela in the Galápagos, and the wiki says there is no anchor in
-  the GLMZ: Crestwood is the **lift-yard** where Thread freight is crated and loaded south.
-  Suggested fix: "anchored somewhere near Crestwood" → "its freight loaded out of the lift-yard
-  at Crestwood", and "at the anchor" → "at the lift-yard".
+  the GLMZ: <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity> is the **lift-yard** where <entity repo="place" guid="ea28fdd3-7bdc-439b-962c-42cfe5d996ac">Thread</entity> freight is crated and loaded south.
+  Suggested fix: "anchored somewhere near <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity>" → "its freight loaded out of the lift-yard
+  at <entity repo="place" guid="019fbde4-e595-75fa-925b-cb9372f0825d">Crestwood</entity>", and "at the anchor" → "at the lift-yard".
+
+## Entity tags: names left untagged (PRS-T1494)
+
+Checked against the local Prose DB (direct query; `prose --find-entity` itself couldn't be run —
+the Prose Hub wasn't reachable and the CLI build collided with another agent's concurrent work in
+this checkout). Tagged every exact Name/Alias match found for Pixel, Tavi, Reza, Kyle, the Biomass,
+Crestwood, the Spine, the Thread, the Ascension Tether, Axiom SkyLux, Arcturus, Ferrogate Metro Bus
+and FA-40. Left untagged, rather than guess:
+
+- **Sparrow / Sparrows** (air-taxi sense) — the bare word matches an unrelated scry character
+  named "Sparrow"; the actual Transportation entity's name is "Sparrow micro-VTOL", not bare
+  "Sparrow", so there's no safe exact match for this file's "Sparrow air taxis" / "Sparrows"
+  wording.
+- **Sow / Sows** — the only DB entity containing "Sow" is an unrelated character, "Aero Sow" (a
+  clinic worker), coincidentally also matching the "Aero" in "Ferrogate Aero" elsewhere; the FA-40
+  entity's confirmed alias is "FA-40", not "Sow". The gut-run drone nickname isn't registered as
+  an alias of the FA-40 entity in the DB.
+- **the Spire** — ambiguous: at least two different Place rows match ("Ashgrave Spire" via alias,
+  and a separately named "The Spire"), so a bare "the Spire" mention can't be resolved safely.
+- **Isla Isabela / the Galápagos** — no scry Place entity for either; only lore/document entities
+  ("The Ascension Tether", "GALAPAGOS ORBITAL ELEVATOR") describe the location.
+- **AutoCab(s), Pod(s), Nexus town car, Hauler** — the stored names are "Tessera AutoCab",
+  "Tessera Personal Pod" (plus a distinct "Orbital Drop Pod"), "Tessera Nexus Town Car" and
+  "Ferrogate Heavy Hauler"; this file's bare forms don't exact-match, consistent with GLMZ.md's
+  own convention of tagging only the manufacturer ("Tessera", "Ferrogate") for these same terms.
+- **Ferrogate Aero FA-9 / FA-9** — stored name is "Ferrogate Aero FA-9 transit VTOL" with no
+  registered bare "FA-9" alias (unlike FA-40, which has one).
+- **Kimodo MDK** — stored name is "Aries Kimodo MDK"; this file omits "Aries" and there's no bare
+  "Kimodo MDK" alias.
+- **Apex, Stratos, SN Kite** — stored names are "Axiom Apex VTOL", "Stratos Aeroworks personal
+  VTOL" and "SN Kite VTOL Freighter"; this file's shorter forms don't exact-match a Name or Alias.
+- **Rook, Moss** — listed as candidates for this ticket but neither name actually appears in this
+  file's text.
