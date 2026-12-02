@@ -36,7 +36,11 @@ $healthUrl  = 'http://127.0.0.1:5900/api/health'
 # Moved 2026-09-11 from C:\Apps\Prose\Prose.Hub\Prose.Hub.exe: every Prose app now deploys into
 # one folder, C:\Apps\MindAttic\Prose\, and the Hub's assembly is Hub. The old location is still
 # checked so a machine that has not run the new deploy yet still finds a Hub to start.
-$deployedExe = 'C:\Apps\MindAttic\Prose\Hub.exe'
+# Deploy root. Override with $env:PROSE_DEPLOY_ROOT if Prose is ever published somewhere else;
+# C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# in FileSystemPathProvider.cs (and src\tools\launch-app.ps1 / src\tools\install-shortcuts.ps1).
+$deployRoot  = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { 'C:\Apps\MindAttic\Prose' }
+$deployedExe = Join-Path $deployRoot 'Hub.exe'
 $legacyExe   = 'C:\Apps\Prose\Prose.Hub\Prose.Hub.exe'
 if (-not (Test-Path $deployedExe) -and (Test-Path $legacyExe)) { $deployedExe = $legacyExe }
 $deployPs1  = Join-Path $repoRoot 'run.ps1'

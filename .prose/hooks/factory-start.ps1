@@ -4,6 +4,10 @@
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $hub = 'http://127.0.0.1:5900'
+# Deploy root. Override with $env:PROSE_DEPLOY_ROOT if Prose is ever published somewhere else;
+# C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# in FileSystemPathProvider.cs (and src\tools\launch-app.ps1 / src\tools\install-shortcuts.ps1).
+$deployRoot = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { 'C:\Apps\MindAttic\Prose' }
 $sessionId = ''
 try { $raw = [Console]::In.ReadToEnd(); if ($raw) { $sessionId = ($raw | ConvertFrom-Json).session_id } } catch { }
 
@@ -22,7 +26,7 @@ for ($i = 0; $i -lt 90 -and -not $ready; $i++) {
 if (-not $ready) {
     Write-Output "FACTORY UNREACHABLE - the Prose Hub is not answering at $hub."
     Write-Output "Start it: powershell -NoProfile -File D:\Projects\MindAttic\Prose\run.ps1 -Apps Hub -Start Hub"
-    Write-Output "  (or run C:\Apps\MindAttic\Prose\run.bat Hub)"
+    Write-Output "  (or run $deployRoot\run.bat Hub)"
     Write-Output "Do no story work from memory until the factory answers."
     exit 0
 }
