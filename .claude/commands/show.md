@@ -4,6 +4,6 @@ argument-hint: "<subject> [aspect]  e.g. \"character m-101\", \"entity lyra\", \
 allowed-tools: Bash, Artifact, AskUserQuestion, Skill
 ---
 
-Canonical definition: **`.prose/commands/show.md`**. Read it and follow it — this file is a thin
-pointer only; the real, maintained runbook lives in `.prose/` so every client shares one copy.
+Canonical definition: **`.agent/commands/show.md`**. Read it and follow it — this file is a thin
+pointer only; the real, maintained runbook lives in `.agent/` so every client shares one copy.
 When rendering, use whichever artifact/page mechanism this client provides.

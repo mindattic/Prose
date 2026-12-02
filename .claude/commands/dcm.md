@@ -4,5 +4,5 @@ argument-hint: "[what to log, or omit to log whatever was just discussed/discove
 allowed-tools: Bash, PowerShell, Read, Edit, Write, Grep, Glob, mcp__prose__set_canon_section, mcp__prose__sync_markdown_files, mcp__prose__create_character, mcp__prose__update_beat_metadata
 ---
 
-Canonical definition: **`.prose/commands/dcm.md`**. Read it and follow it — this file is a thin
-pointer only; the real, maintained runbook lives in `.prose/` so every client shares one copy.
+Canonical definition: **`.agent/commands/dcm.md`**. Read it and follow it — this file is a thin
+pointer only; the real, maintained runbook lives in `.agent/` so every client shares one copy.
