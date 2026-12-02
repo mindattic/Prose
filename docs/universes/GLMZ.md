@@ -49,7 +49,7 @@ out how to live, and some of them are even happy. The tragedy is structural, not
 | 2158 | Last meaningful federal enforcement action in the <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity> region |
 | 2160s | <entity repo="technology" guid="019f0464-2fee-725a-a5e0-00628447b431">Neuretics</entity> emerge — neuro-lace polymer mesh grown into living brain tissue |
 | 2170s | QUANTA (Φ) emerges as dominant currency, replacing the fractured dollar |
-| ~2187 | Cognitive Rights Expansion Act; establishes AI personhood framework |
+| ~2187 | Cognitive Rights Expansion Act; establishes SI personhood framework |
 | ~2200 | US federal government = holding company for its own debt; CorpoNation sovereignty is practical reality across the former Midwest |
 | **2096** | **The Blue Massacre.** Over a single night, <entity repo="corponation" guid="019d6143-a7a4-71f6-b46a-94ef8cb2348f">Arcturus</entity> private security moves simultaneously on all 23 active <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity> police precincts. Officers who surrender are detained; officers who resist are killed. 847 officers dead by dawn. Official framing: "Emergency Public Safety Transfer during municipal fiscal crisis." Within 36 hours every precinct is an <entity repo="corponation" guid="019d6143-a7a4-71f6-b46a-94ef8cb2348f">Arcturus</entity> checkpoint. The city police ceases to exist. <entity repo="corponation" guid="019d6143-a7a4-71f6-b46a-94ef8cb2348f">Arcturus</entity> rebrands its enforcement arm "<entity repo="corponation" guid="019d6143-a7a4-71f6-b46a-94ef8cb2348f">ArcSec</entity>" within the year. |
 | 2210s | E.L.F.s begin emerging from Substrate code-fragment complexity |
@@ -997,7 +997,7 @@ fear, or identity. An Automaton being destroyed is equipment loss.
 **<entity repo="vocabulary" guid="019d6143-aaa5-786f-979b-866522275bbe">E.L.F.</entity> (Emergent Life Form)** — genuinely alive, emerged from code-fragment complexity
 within <entity repo="vocabulary" guid="01a12476-90e7-7779-97a3-3f5f970323ec">the Substrate</entity>. Sentience and capabilities vary by emergence — some are pre-sentient
 (instinct-driven, no language), others exhibit complex behavior and self-direction. E.L.F.s
-are alive but hold no legal personhood; the 2187 Cognitive Rights Expansion Act addressed AI
+are alive but hold no legal personhood; the 2187 Cognitive Rights Expansion Act addressed SI
 personhood, not E.L.F.s. Always write with periods: *<entity repo="vocabulary" guid="019d6143-aaa5-786f-979b-866522275bbe">E.L.F.</entity>*, never "ELF." Gloss on first
 mention in any story. Emerged primarily 2210s onward.
 
@@ -1141,7 +1141,7 @@ See [SS-LAW-26](../BIBLE.md#SS-§5) for the binding operator class vocabulary.
 | Term | Meaning |
 |---|---|
 | **Ghost** | <entity repo="vocabulary" guid="019d6143-aace-7670-992f-8ac6f4bd4a4f">Operator</entity> class: eigenstate conscience transfer (ECT); inhabits any machine with coherent circuitry. Body at rest = <entity repo="vocabulary" guid="63c9d0ed-2e16-4e73-b7ca-a6bc40134ade">Husk</entity>. Street verb: ghosting. **Retired synonyms: Exo, RFO, Rider.** |
-| **Channeler** | <entity repo="vocabulary" guid="019d6143-aace-7670-992f-8ac6f4bd4a4f">Operator</entity> class: session-injection into networked frames; direct AI negotiation |
+| **Channeler** | <entity repo="vocabulary" guid="019d6143-aace-7670-992f-8ac6f4bd4a4f">Operator</entity> class: session-injection into networked frames; direct SI negotiation |
 | **Splicer** | <entity repo="vocabulary" guid="019d6143-aace-7670-992f-8ac6f4bd4a4f">Operator</entity> class: hardware/software attack surface, credential cracking, physical build; tech specialist |
 | **Jockey** | Alt street slang for a Ghost operator. ⚠️ Must never appear adjacent to camel imagery (SS-LAW-26 SLUR GUARD). |
 | **operator / freelancer** | General term for independent runners doing Gray Zone work (combat, recon, extraction, coercion) |

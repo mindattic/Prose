@@ -122,10 +122,10 @@ renamed (TWU, TWD) somewhere along the way; rows corrected to the live NodeCode.
 
 | Code | Title | Protagonist | Arc Served | Serves Book(s) | Status |
 |------|-------|-------------|------------|----------------|--------|
-| ATTE | Attendance | Yemina Fola | Rogue AI · Grey admin-horror | B2–B4 | Active; 330 beats; Logic Sweep PASS 2026-08-10 |
+| ATTE | Attendance | Yemina Fola | Rogue SI · Grey admin-horror | B2–B4 | Active; 330 beats; Logic Sweep PASS 2026-08-10 |
 | BTL | Between the Lines | Idris Kovač | None · ARC institution introduction · liminal-corruption character study | None (world texture) | BRIEFED 2026-08-10 ([docs/planning/BTL-brief.md](../planning/BTL-brief.md)); entities/structure pending; prose blocked on Anthropic credit restoration |
 | BLST | Ballast | Teo Candelaria | Aerostatic-bloc descent · household politics | — | Active; 339 beats; Logic Sweep PASS 2026-08-10 |
-| DWIACE | Death Whispers in a Cat's Ear | Rennick | Rogue AI · world texture · multi-POV | B2–B3 | Active (559 beats); 1 BLOCKER deferred to author (cat-ear age contradiction) |
+| DWIACE | Death Whispers in a Cat's Ear | Rennick | Rogue SI · world texture · multi-POV | B2–B3 | Active (559 beats); 1 BLOCKER deferred to author (cat-ear age contradiction) |
 | TWU | The Way Up (was HFV/"The Come Up") | Reza "Rampart" Solano + Tavi "Cutout" Jeong | None · Low operator-economy origin · friendship-as-a-phase · **Rampart & Cutout diptych Bk 1** | None (world texture) | Active; 113 beats; Logic Sweep PASS 2026-08-10 |
 | TWD | The Way Down (was OPPN/"The Fall Down") | Reza "Rampart" Solano vs Tavi "Cutout" Jeong | None · operator-signature collision · divided loyalties · **Rampart & Cutout diptych Bk 2** | None (world texture) | Active; 85 beats; Logic Sweep PASS 2026-08-10 |
 | ICFI | It Came From Iowa | Wes Keith + CJ Anderson | Behemoth world · Iowa flyover · Machine God | B2 | Active; 228 beats; Logic Sweep PASS 2026-08-10 |
@@ -137,7 +137,7 @@ renamed (TWU, TWD) somewhere along the way; rows corrected to the live NodeCode.
 | CxC | Crimson & Chrome | Rook (Inkeri Saarinen) | Lotus finale · Rook Book 3 | B3 | COMPLETE |
 | PXL | Pixel | Pixel | Channeler origin · Kyle arc · Detroit escape | B1 | 185 beats; Logic Sweep PASS |
 | RTR | Read the Room | Faith Larson + Ethan Wolfe | Read (psionic) world · Fenris band | B3–B4 | Active; 267 beats; Logic Sweep PASS 2026-08-10 |
-| SPRW | Sparrow | Elias Macias | Rogue AI misdirect · AI mystery | B4–B5 | Active (never fires); 56 beats |
+| SPRW | Sparrow | Elias Macias | Rogue SI misdirect · SI mystery | B4–B5 | Active (never fires); 56 beats |
 | SRZR | Steppin' Razor | Sasha Võ | Lotus · Halcyon/OBERON | B3 | Active; 297 beats; Logic Sweep PASS 2026-08-10 |
 | TLC | The Long Cut | Doc Stash | Medical noir · GLMZ world | — | Active; 757 beats; Logic Sweep PASS 2026-08-10 |
 | TEST | Testament | Bear (Boris Johansen) | Military/corporate accountability · GLMZ world | — | Active; 547 beats |
@@ -330,7 +330,7 @@ Update this table when a plant is seeded or paid.
 | 19Hz / Ezra's band | B3 | UNDERTOW's door | B4 / UNDERTOW | B3 TBD; B4 TBD |
 | 19Hz / UNDERTOW's door | B4 | City's pulse — UNDERTOW defects | B5 / UNDERTOW Defects | B4 TBD; B5 TBD |
 | Null Crow on the ledge | BCODA | Crows report to someone (misdirect) | B3 or B4 | B1 ✅; TBD |
-| Sparrow (one bar-talk mention) | BCODA | The handle; the AI mystery | B4–B5 | B1 ✅; TBD |
+| Sparrow (one bar-talk mention) | BCODA | The handle; the SI mystery | B4–B5 | B1 ✅; TBD |
 | Stationer's counter, unburned | BCODA / The Receipt | ⚠ RFC: Dossier trade arms Registrar → B1 retrospective needed (Vey sympathetic) | B4 | B1 ✅; commerce source TBD |
 | Pixel's Axiom credentials visible to collectors | BCODA | Pixel targeted by corpo interest | B2–B3 | B1 ✅; TBD |
 | Correspondence letter 1: "Agreed." | BCODA / The Receipt | Letter 2 (B2); letter 3 (B3); letter 4 (B4); receipt (B5) | B2 → B3 → B4 → B5 | B1 ✅; B2–B5 TBD |
@@ -390,7 +390,7 @@ included, no exceptions (HARD, absolute, 2026-08-22).
 ### Before Book 4 prose begins
 
 - [ ] The Registrar — species=human; grandmother archetype; hunters; preserves and candles
-- [ ] UNDERTOW — species=ai; 19Hz resonance; lives under Chicago; not Unanimity; afraid
+- [ ] UNDERTOW — species=si; 19Hz resonance; lives under Chicago; not Unanimity; afraid
 - [ ] Psyker-hunt task force — faction
 
 ### Before Book 5 prose begins
