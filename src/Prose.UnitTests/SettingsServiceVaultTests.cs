@@ -10,6 +10,13 @@ using Prose.Core.Services;
 /// MUST take precedence over env vars, the shared MindAtticCredentialStore, and the
 /// legacy Settings.json field — and MUST fall through cleanly when unset, blank, or
 /// whitespace so the existing test fleet keeps passing.
+/// Since PRS-T1412 the text-LLM ApiKey getters (claude, openai, gemini, deepseek,
+/// mistral, kimi, perplexity, xai/grok, groq, together, openrouter, fireworks, cohere)
+/// no longer consult VaultConfiguration, env vars or the legacy field at all — see
+/// LampSettingsTests for their Vault-only coverage. This fixture now covers only the
+/// non-text-LLM providers (elevenlabs, here-maps, google-maps) that still go through
+/// the full chain, plus the one case (openai, pre-LAMP bare-folder redirect) where the
+/// Vault-only path still falls through to the shared MindAttic credential store.
 /// </summary>
 [TestFixture]
 public class SettingsServiceVaultTests
@@ -63,81 +70,8 @@ public class SettingsServiceVaultTests
         }
     }
 
-    // ── Highest-priority source ───────────────────────────────────────────────
-
-    [Test]
-    public void Vault_BeatsEnvVar_ForClaude()
-    {
-        Environment.SetEnvironmentVariable("PROSE_CLAUDE_API_KEY", "env-claude");
-        SettingsService.VaultConfiguration = BuildConfig(
-            ("MindAttic:Vault:LLM:claude:apiKey", "vault-claude"));
-
-        Assert.That(svc.ApiKey, Is.EqualTo("vault-claude"));
-    }
-
-    [Test]
-    public void Vault_BeatsCredentialStore_ForOpenAi()
-    {
-        MindAtticCredentialStore.SetKey("openai", "store-openai");
-        SettingsService.VaultConfiguration = BuildConfig(
-            ("MindAttic:Vault:LLM:openai:apiKey", "vault-openai"));
-
-        Assert.That(svc.OpenAiApiKey, Is.EqualTo("vault-openai"));
-    }
-
-    [Test]
-    public void Vault_BeatsLegacySettings_ForGemini()
-    {
-        // Setter writes through to the shared store; clear it so legacy is the
-        // only non-Vault source available for the read.
-        svc.GeminiApiKey = "legacy-gemini";
-        MindAtticCredentialStore.SetKey("gemini", "");
-        SettingsService.VaultConfiguration = BuildConfig(
-            ("MindAttic:Vault:LLM:gemini:apiKey", "vault-gemini"));
-
-        Assert.That(svc.GeminiApiKey, Is.EqualTo("vault-gemini"));
-    }
-
-    // ── Fallthrough behaviour ─────────────────────────────────────────────────
-
-    [Test]
-    public void Vault_NullConfiguration_FallsBackToEnvVar()
-    {
-        SettingsService.VaultConfiguration = null;
-        Environment.SetEnvironmentVariable("PROSE_CLAUDE_API_KEY", "env-claude");
-
-        Assert.That(svc.ApiKey, Is.EqualTo("env-claude"));
-    }
-
-    [Test]
-    public void Vault_KeyMissing_FallsBackToEnvVar()
-    {
-        SettingsService.VaultConfiguration = BuildConfig(
-            ("MindAttic:Vault:LLM:openai:apiKey", "vault-openai"));
-        Environment.SetEnvironmentVariable("PROSE_CLAUDE_API_KEY", "env-claude");
-
-        Assert.That(svc.ApiKey, Is.EqualTo("env-claude"));
-    }
-
-    [Test]
-    public void Vault_EmptyValue_FallsBackToEnvVar()
-    {
-        SettingsService.VaultConfiguration = BuildConfig(
-            ("MindAttic:Vault:LLM:claude:apiKey", ""));
-        Environment.SetEnvironmentVariable("PROSE_CLAUDE_API_KEY", "env-claude");
-
-        Assert.That(svc.ApiKey, Is.EqualTo("env-claude"));
-    }
-
-    [Test]
-    public void Vault_WhitespaceValue_FallsBackToEnvVar()
-    {
-        SettingsService.VaultConfiguration = BuildConfig(
-            ("MindAttic:Vault:LLM:claude:apiKey", "   "));
-        Environment.SetEnvironmentVariable("PROSE_CLAUDE_API_KEY", "env-claude");
-
-        Assert.That(svc.ApiKey, Is.EqualTo("env-claude"));
-    }
+    // ── The one Vault-only tier the text-LLM keys keep (PRS-T1412): the pre-LAMP
+    // bare-folder redirect's own fallback to the shared MindAttic credential store. ──
 
     [Test]
     public void Vault_NoVaultNoEnv_FallsBackToCredentialStore()
@@ -147,16 +81,7 @@ public class SettingsServiceVaultTests
         Assert.That(svc.OpenAiApiKey, Is.EqualTo("store-openai"));
     }
 
-    // ── Trim & non-credential providers ───────────────────────────────────────
-
-    [Test]
-    public void Vault_TrimsWhitespaceAroundValue()
-    {
-        SettingsService.VaultConfiguration = BuildConfig(
-            ("MindAttic:Vault:LLM:claude:apiKey", "  vault-claude  "));
-
-        Assert.That(svc.ApiKey, Is.EqualTo("vault-claude"));
-    }
+    // ── Non-text-LLM providers — still go through the full chain ──────────────
 
     [Test]
     public void Vault_ResolvesElevenLabsKey()
@@ -185,21 +110,12 @@ public class SettingsServiceVaultTests
         Assert.That(svc.GoogleMapsApiKey, Is.EqualTo("vault-google"));
     }
 
-    // ── Provider matrix — every property that goes through ResolveApiKey ──────
+    // ── Provider matrix — every property that still goes through ResolveApiKey ─
     // Locks the provider-id contract. If any provider's key path drifts away
-    // from "MindAttic:Vault:LLM:<id>:apiKey" this matrix fails fast.
+    // from "MindAttic:Vault:LLM:<id>:apiKey" this matrix fails fast. The
+    // text-LLM providers are gone from here since PRS-T1412 (Vault-only now;
+    // see LampSettingsTests for their coverage).
 
-    [TestCase("claude", nameof(SettingsService.ApiKey))]
-    [TestCase("openai",     nameof(SettingsService.OpenAiApiKey))]
-    [TestCase("gemini",     nameof(SettingsService.GeminiApiKey))]
-    [TestCase("deepseek",   nameof(SettingsService.DeepSeekApiKey))]
-    [TestCase("mistral",    nameof(SettingsService.MistralApiKey))]
-    [TestCase("xai",        nameof(SettingsService.GrokApiKey))]
-    [TestCase("groq",       nameof(SettingsService.GroqApiKey))]
-    [TestCase("together",   nameof(SettingsService.TogetherApiKey))]
-    [TestCase("openrouter", nameof(SettingsService.OpenRouterApiKey))]
-    [TestCase("fireworks",  nameof(SettingsService.FireworksApiKey))]
-    [TestCase("cohere",     nameof(SettingsService.CohereApiKey))]
     [TestCase("elevenlabs", nameof(SettingsService.ElevenLabsApiKey))]
     [TestCase("here-maps",  nameof(SettingsService.MapApiKey))]
     [TestCase("google-maps", nameof(SettingsService.GoogleMapsApiKey))]

@@ -431,6 +431,23 @@ public class SettingsService : IDisposable
         return !string.IsNullOrEmpty(shared) ? shared : legacyValue;
     }
 
+    // Vault-only resolution for the text-LLM providers (PRS-T1412): no VaultConfiguration,
+    // PROSE_* env var or legacy Settings.json fallback — only Prose's assigned Vault key, then
+    // the shared named list's healthy key. MINDATTIC_LLM_CREDENTIALS still redirects to the
+    // pre-LAMP bare-folder store for tests, itself falling through to the shared MindAttic
+    // credential store rather than an env var or legacy field.
+    private static string ResolveVaultOnlyApiKey(string providerId)
+    {
+        if (UsesKeyOverrideFolder)
+        {
+            var ownKey = OwnProviderStore().GetKey(providerId);
+            return !string.IsNullOrWhiteSpace(ownKey) ? ownKey : MindAtticCredentialStore.GetKey(providerId) ?? "";
+        }
+
+        var assigned = AssignedVaultKey(providerId);
+        return !string.IsNullOrWhiteSpace(assigned) ? assigned : SharedVaultKey(providerId) ?? "";
+    }
+
     /// <summary>The Vault key selector over the current user's named keys and shared key health.</summary>
     private static KeySelector VaultKeys(out NamedKeyStore keys)
     {
@@ -503,7 +520,7 @@ public class SettingsService : IDisposable
     // non-credential app settings below read and write the Vault ProseSettings values.
     public string ApiKey
     {
-        get => ResolveApiKey("PROSE_CLAUDE_API_KEY", "claude", data.ApiKey);
+        get => ResolveVaultOnlyApiKey("claude");
         set { SetOwnKey("claude", value); data.ApiKey = value; ScheduleSave(); }
     }
     public string Model { get => vault.Model; set { vault.Model = value; ScheduleSave(); } }
@@ -748,7 +765,7 @@ public class SettingsService : IDisposable
     public bool TtsUseAudioTags { get => vault.TtsUseAudioTags; set { vault.TtsUseAudioTags = value; ScheduleSave(); } }
     public string OpenAiApiKey
     {
-        get => ResolveApiKey("PROSE_OPENAI_API_KEY", "openai", data.OpenAiApiKey);
+        get => ResolveVaultOnlyApiKey("openai");
         set { SetOwnKey("openai", value); data.OpenAiApiKey = value; ScheduleSave(); }
     }
     public string OpenAiModel { get => vault.OpenAiModel; set { vault.OpenAiModel = value; ScheduleSave(); } }
@@ -764,59 +781,59 @@ public class SettingsService : IDisposable
     public int AutoSaveIntervalMs { get => vault.AutoSaveIntervalMs; set { vault.AutoSaveIntervalMs = value; ScheduleSave(); } }
     public string GeminiApiKey
     {
-        get => ResolveApiKey("PROSE_GEMINI_API_KEY", "gemini", data.GeminiApiKey);
+        get => ResolveVaultOnlyApiKey("gemini");
         set { SetOwnKey("gemini", value); data.GeminiApiKey = value; ScheduleSave(); }
     }
     public string DeepSeekApiKey
     {
-        get => ResolveApiKey("PROSE_DEEPSEEK_API_KEY", "deepseek", data.DeepSeekApiKey);
+        get => ResolveVaultOnlyApiKey("deepseek");
         set { SetOwnKey("deepseek", value); data.DeepSeekApiKey = value; ScheduleSave(); }
     }
     public string MistralApiKey
     {
-        get => ResolveApiKey("PROSE_MISTRAL_API_KEY", "mistral", data.MistralApiKey);
+        get => ResolveVaultOnlyApiKey("mistral");
         set { SetOwnKey("mistral", value); data.MistralApiKey = value; ScheduleSave(); }
     }
     public string KimiApiKey
     {
-        get => ResolveApiKey("PROSE_KIMI_API_KEY", "kimi", data.KimiApiKey);
+        get => ResolveVaultOnlyApiKey("kimi");
         set { SetOwnKey("kimi", value); data.KimiApiKey = value; ScheduleSave(); }
     }
     public string KimiModel { get => vault.KimiModel; set { vault.KimiModel = value; ScheduleSave(); } }
     public string PerplexityApiKey
     {
-        get => ResolveApiKey("PROSE_PERPLEXITY_API_KEY", "perplexity", data.PerplexityApiKey);
+        get => ResolveVaultOnlyApiKey("perplexity");
         set { SetOwnKey("perplexity", value); data.PerplexityApiKey = value; ScheduleSave(); }
     }
     public string PerplexityModel { get => vault.PerplexityModel; set { vault.PerplexityModel = value; ScheduleSave(); } }
     public string GrokApiKey
     {
-        get => ResolveApiKey("PROSE_GROK_API_KEY", "xai", data.GrokApiKey);
+        get => ResolveVaultOnlyApiKey("xai");
         set { SetOwnKey("xai", value); data.GrokApiKey = value; ScheduleSave(); }
     }
     public string GroqApiKey
     {
-        get => ResolveApiKey("PROSE_GROQ_API_KEY", "groq", data.GroqApiKey);
+        get => ResolveVaultOnlyApiKey("groq");
         set { SetOwnKey("groq", value); data.GroqApiKey = value; ScheduleSave(); }
     }
     public string TogetherApiKey
     {
-        get => ResolveApiKey("PROSE_TOGETHER_API_KEY", "together", data.TogetherApiKey);
+        get => ResolveVaultOnlyApiKey("together");
         set { SetOwnKey("together", value); data.TogetherApiKey = value; ScheduleSave(); }
     }
     public string OpenRouterApiKey
     {
-        get => ResolveApiKey("PROSE_OPENROUTER_API_KEY", "openrouter", data.OpenRouterApiKey);
+        get => ResolveVaultOnlyApiKey("openrouter");
         set { SetOwnKey("openrouter", value); data.OpenRouterApiKey = value; ScheduleSave(); }
     }
     public string FireworksApiKey
     {
-        get => ResolveApiKey("PROSE_FIREWORKS_API_KEY", "fireworks", data.FireworksApiKey);
+        get => ResolveVaultOnlyApiKey("fireworks");
         set { SetOwnKey("fireworks", value); data.FireworksApiKey = value; ScheduleSave(); }
     }
     public string CohereApiKey
     {
-        get => ResolveApiKey("PROSE_COHERE_API_KEY", "cohere", data.CohereApiKey);
+        get => ResolveVaultOnlyApiKey("cohere");
         set { SetOwnKey("cohere", value); data.CohereApiKey = value; ScheduleSave(); }
     }
     public string IdeogramApiKey

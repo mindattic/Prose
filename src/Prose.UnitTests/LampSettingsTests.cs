@@ -609,12 +609,14 @@ public sealed class LampSettingsTests
     }
 
     [Test]
-    public void EnvVarOverride_StillBeatsTheSharedList()
+    public void EnvVarOverride_NoLongerAppliesToTextLlmKeys_SharedListWinsInstead()
     {
+        // PRS-T1412: the text-LLM ApiKey getters are Vault-only now — PROSE_* env vars
+        // no longer shadow the shared named list's healthy key.
         Keys.Add("claude", "key1", "shared-claude");
         Environment.SetEnvironmentVariable("PROSE_CLAUDE_API_KEY", "env-claude");
         using var svc = Open();
-        Assert.That(svc.ApiKey, Is.EqualTo("env-claude"));
+        Assert.That(svc.ApiKey, Is.EqualTo("shared-claude"));
     }
 
     [Test]
@@ -628,15 +630,17 @@ public sealed class LampSettingsTests
     }
 
     [Test]
-    public void VaultConfiguration_StillBeatsEverything()
+    public void VaultConfiguration_NoLongerAppliesToTextLlmKeys_AssignedKeyWinsInstead()
     {
+        // PRS-T1412: the text-LLM ApiKey getters are Vault-only now — VaultConfiguration
+        // (cloud IConfiguration) no longer shadows Prose's own assigned key.
         Keys.Add("claude", "mine", "prose-claude");
         Keys.Assignments.Set("Prose", "claude", ["mine"]);
         Environment.SetEnvironmentVariable("PROSE_CLAUDE_API_KEY", "env-claude");
         SettingsService.VaultConfiguration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> { ["MindAttic:Vault:LLM:claude:apiKey"] = "cloud-claude" }).Build();
         using var svc = Open();
-        Assert.That(svc.ApiKey, Is.EqualTo("cloud-claude"));
+        Assert.That(svc.ApiKey, Is.EqualTo("prose-claude"));
     }
 
     [Test]
