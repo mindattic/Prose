@@ -1,7 +1,7 @@
 {
   "title": "GLMZ \u2014 Master Glossary",
-  "generatedAt": "2026-08-15T03:28:11.5174155Z",
-  "termCount": 81,
+  "generatedAt": "2026-12-02T10:40:03.8083636Z",
+  "termCount": 90,
   "terms": [
     {
       "term": "AAMA",
@@ -35,8 +35,8 @@
     },
     {
       "term": "ArcSec",
-      "fullForm": "Arcturus Military Command (Arcturus Defense Solutions)",
-      "definition": "The physical-security monopoly chartered under the Meridian Compact: sovereign perimeter defense, PMC contracting, corporate military, autonomous weapons. Does not compete with Halcyon/NCID\u0027s neuretics-crime jurisdiction.",
+      "fullForm": "Arcturus Civil Security",
+      "definition": "Arcturus\u0027s uniformed, armed street force and the only badge in the GLMZ: checkpoints, patrols, raids, ration-window scans. It keeps people down for the CorpoNations; it is not paid to protect. The city police ceased to exist in 2096, the night of the Blue Massacre.",
       "category": "Enforcement"
     },
     {
@@ -44,6 +44,18 @@
       "fullForm": "Arcturus Defense Solutions",
       "definition": "The CorpoNation holding GLMZ\u0027s physical-security monopoly, operating under the name ArcSec: sovereign perimeter defense, PMC contracting, corporate military, autonomous weapons.",
       "category": null
+    },
+    {
+      "term": "Arrangement, The",
+      "fullForm": null,
+      "definition": "The gray-zone name for the unwritten broker\u0027s standard: a deal neither side names on paper, with no after-clause. At an Ironbend dock, to ask for the Arrangement is to ask to be put in touch with the House. In the deepest sense the street never uses, it is the shape the drilling makes in the world.",
+      "category": "Economy"
+    },
+    {
+      "term": "Atmospheric Processors, The",
+      "fullForm": null,
+      "definition": "The vague, never-explained weather infrastructure of the GLMZ. It keeps the CorpoNations in perfect days and sheds warm, misting runoff that collects in the Seams, filming every gutter and puddle with a rainbow. Nobody in the Seams knows who runs it or how; people point at the towers and the stacks and say the Processors.",
+      "category": "World Physics"
     },
     {
       "term": "Automaton",
@@ -72,7 +84,7 @@
     {
       "term": "Cacophony",
       "fullForm": null,
-      "definition": "A six-shot revolver shotgun, reloaded with moon clips; every round and reload is counted on the page.",
+      "definition": "Kyle Ellen Corbin\u0027s named Torii Security Group TSS-3, a five-shot shotgun revolver -- the loud counterpart to his katana Silence. Mixed-caliber cylinder (.410 shotshell, .45 Colt, .454 Casull); every round and reload is counted on the page.",
       "category": "Weapon"
     },
     {
@@ -80,6 +92,12 @@
       "fullForm": null,
       "definition": "A submachine gun manufacturer/model line common among crews operating in GLMZ\u0027s lower zones.",
       "category": "Weapons"
+    },
+    {
+      "term": "CFR",
+      "fullForm": "Chicago Freelancer Registry",
+      "definition": "The licensing body that certifies freelance shell operations in GLMZ\u0027s Chicago corridor and requires each shell to name a human officer of record (\u0022the CFR required a human officer of record\u0022) -- a requirement freelance shells routinely satisfy with a credential attached to someone who no longer exists in any reachable system.",
+      "category": "Background"
     },
     {
       "term": "Channeler",
@@ -168,7 +186,7 @@
     {
       "term": "genetic strays",
       "fullForm": null,
-      "definition": "Genetically modified urban wildlife -- turret cats, lumen mice, sundial dogs, koi pigeons, and similar creatures -- that populate GLMZ\u0027s streets as unexplained texture and omen.",
+      "definition": "Urban animals genetically or cybernetically altered to serve a purpose and now loose in GLMZ\u0027s streets: lumen mice (thumbnail-sized, glowing blue-green in the walls), glow-rats (the Underclan\u0027s living lights and air alarms), glintbacks (pigeons whose feathers carry nesting nanites around the city), volt rats (rats the nanites are slowly turning into machines, chewing wire to recharge), and Sentinel Strays (cats and dogs fitted with cameras as lookouts).",
       "category": "Worldbuilding"
     },
     {
@@ -204,8 +222,14 @@
     {
       "term": "Halcyon",
       "fullForm": "Halcyon Civil Security",
-      "definition": "The CorpoNation holding GLMZ\u0027s neuretics-crime enforcement monopoly. Administers augmentation certification and maintenance across the corridor -- which is what gives its investigative arm, NCID, forensic access no other body can match.",
-      "category": null
+      "definition": "The CorpoNation that polices the digital: cybercrime, data theft, intrusion, access and licensing, neural and network offenses, compliance holds and review boards. It never runs street raids or armed operations; where it needs armed bodies they wear Arcturus or a hired crew, with Halcyon supplying the license, paper or hold. Its investigative arm is NCID.",
+      "category": "Enforcement"
+    },
+    {
+      "term": "hamon",
+      "fullForm": null,
+      "definition": "The temper line visible along a traditional blade, marking the boundary between its hardened edge and softer spine -- the signature left by differential quenching, and the thing a collector reads first. Silence has none: its edge and spine are covalently cross-linked rather than quenched, and the junction leaves nothing to see. To a knowledgeable eye the absence says more than any pattern would.",
+      "category": "Swordsmithing"
     },
     {
       "term": "Husk",
@@ -250,6 +274,12 @@
       "category": "Faction"
     },
     {
+      "term": "Low, The",
+      "fullForm": null,
+      "definition": "The ungoverned altitude band between thirty and three hundred twenty meters above the ground. Corporate authority reaches to twenty-five meters and above 320; between lies a stretch no charter claims. A bloc that sinks below 320 meters drops out of the city\u0027s counted air: no governance line, no Air Tax bracket, no insurer.",
+      "category": "Geography"
+    },
+    {
       "term": "Lure",
       "fullForm": null,
       "definition": "A named Schism Intelligence, its presence measured at a 17-19 Hz resonance signature.",
@@ -258,8 +288,8 @@
     {
       "term": "Meridian Compact",
       "fullForm": null,
-      "definition": "The charter under which GLMZ\u0027s two enforcement monopolies -- ArcSec (physical) and Halcyon/NCID (neuretics-crime) -- split jurisdiction and agree not to compete on each other\u0027s terrain.",
-      "category": null
+      "definition": "The charter of the GLMZ\u0027s civic layer. Under it, Arcturus (ArcSec) holds the physical-security monopoly and Halcyon holds the digital one: licensing, data and neural offenses, compliance holds and review boards. \u0027Meridian\u0027 also names the municipal layer (sanitation, welfare offices, plates, the registry, the Meridian Cross); Meridian-X companies are its operating arms.",
+      "category": "Enforcement"
     },
     {
       "term": "MO-556",
@@ -270,7 +300,7 @@
     {
       "term": "NCID",
       "fullForm": "Neuretic Crime Investigation Division",
-      "definition": "Halcyon Civil Security\u0027s investigative field arm -- street name RaNCID. The neuretics-crime enforcement monopoly: illegal ghosting (ECT), unauthorized neural surveillance, black ice deployment, neuretics assault. Halcyon\u0027s administrative control of augmentation certification gives NCID forensic access no other body can match.",
+      "definition": "Halcyon\u0027s digital-forensics and records division (street name RaNCID). It investigates neuretic and network offenses by data, license and access, files holds and reports, and asks Arcturus when a body is needed. It never runs raids or armed patrols; Arcturus (ArcSec) is the only street force.",
       "category": "Enforcement"
     },
     {
@@ -287,15 +317,15 @@
     },
     {
       "term": "NGRA",
-      "fullForm": null,
-      "definition": "Recurring background marker for a character with a military or mercenary past on the Gray Zone circuit (\u0022Former NGRA,\u0022 \u0022NGRA veteran\u0022) -- the institution the initials name hasn\u0027t been spelled out on the page yet.",
+      "fullForm": "New Ghanan Republic Army",
+      "definition": "The military institution behind the \u0022Former NGRA,\u0022 \u0022NGRA veteran\u0022 background marker recurring for characters with a military or mercenary past on the Gray Zone circuit.",
       "category": "Background"
     },
     {
       "term": "Null Crows",
       "fullForm": null,
-      "definition": "A genetically modified crow strain whose attentiveness toward passersby feels institutional rather than animal.",
-      "category": "Worldbuilding"
+      "definition": "A motorcycle gang whose watchfulness toward passersby feels institutional rather than criminal -- not a crow species despite the name.",
+      "category": "Faction"
     },
     {
       "term": "Operator",
@@ -306,7 +336,13 @@
     {
       "term": "PDS",
       "fullForm": "Phase Discontinuity",
-      "definition": "A theoretical framing attributing Schisms to a fracture in the Concordance\u0027s entanglement-communication network.",
+      "definition": "A theoretical framing that treats a schism as a discontinuity in local physical law: a rupture that failed to close, with an edge you can walk up to. One theory among many in the Great Lakes Anomaly Register\u0027s literature; none explains where schisms come from, and their sites follow no pattern.",
+      "category": "Anomaly"
+    },
+    {
+      "term": "PDS (Phase Discontinuity)",
+      "fullForm": null,
+      "definition": "A theoretical framing that treats a schism as a discontinuity in local physical law: a rupture that failed to close, with an edge you can walk up to. One theory among many in the Great Lakes Anomaly Register\u0027s literature; none explains where schisms come from, and their sites follow no pattern.",
       "category": "Anomaly"
     },
     {
@@ -358,6 +394,12 @@
       "category": "Tech"
     },
     {
+      "term": "saya",
+      "fullForm": null,
+      "definition": "The scabbard of a Japanese sword -- a close-fitted sheath that carries the blade and protects its edge. On Silence the saya is also the mount: electro-permanent magnets seated at its throat hold the blade in place until the hilt confirms its owner\u0027s genetic markers and releases them. In anyone else\u0027s hands, sword and scabbard are a single inert object.",
+      "category": "Swordsmithing"
+    },
+    {
       "term": "Schism",
       "fullForm": null,
       "definition": "Official term for the geometry-breaking anomalies scattered across GLMZ -- a hum at 19Hz from no direction, a block that takes eleven steps when geometry says nine. Classified Class-1 through Class-5 by intensity by the Anomalous Activity Monitoring Authority; what they actually are remains an open question, even to the people whose job is to classify them.",
@@ -372,13 +414,13 @@
     {
       "term": "Silence",
       "fullForm": null,
-      "definition": "A matte-black, mono-edged katana with a carbon-nanotube blade -- no powers, no glow, no charge state, just an exceptionally kept sword.",
+      "definition": "A matte-black, mono-edged katana with no markings, no piezo, no glow, no charge state -- nothing about it that looks like what it is. Edge and spine are two different materials covalently cross-linked into one continuous object with no seam: a high-entropy metallic-glass edge that shear-bands and self-sharpens as it cuts, joined to a carbon-nanotube-titanium spine with no crystal lattice to crack. The insulated tsuka and genetic lock keep it from conducting a charge into its owner\u0027s hand or working in anyone else\u0027s (see tsuka, saya, hamon). No powers -- just an exceptionally kept sword.",
       "category": "Weapon"
     },
     {
       "term": "Spine, The",
       "fullForm": null,
-      "definition": "The western lakeshore corridor territory of GLMZ.",
+      "definition": "The megastructure corridor of the GLMZ: from Chicago west to Green Bay, around Lake Superior, through Michigan and Detroit, and on through the sprawl to Buffalo. It carries freight tubes, elevated track and the long lakeshore walkway. \u0027The Spine aeroplex\u0027 is its Chicago lakeshore node (480 meters), which Chicagoans also shorthand as \u0027the Spine\u0027.",
       "category": "Geography"
     },
     {
@@ -398,6 +440,12 @@
       "fullForm": null,
       "definition": "GLMZ\u0027s freelance-economy ethic of exact payment for work with no debt owed afterward in either direction.",
       "category": "Economy"
+    },
+    {
+      "term": "Strut",
+      "fullForm": null,
+      "definition": "A load-bearing pillar raising a CorpoNation\u0027s tier structures off the Seams. Struts reaching Tier 1 and above carry funiculars that ferry people between Tiers, gated by a citizen-level check at boarding.",
+      "category": "Geography"
     },
     {
       "term": "subdermal mesh",
@@ -446,6 +494,12 @@
       "fullForm": null,
       "definition": "The physics community\u0027s original first-report term for a Schism (also recorded as \u0022Spatial Anomaly\u0022).",
       "category": "Anomaly"
+    },
+    {
+      "term": "tsuka",
+      "fullForm": null,
+      "definition": "The hilt of a Japanese sword -- core, collar, wrap, and on a modern instrumented blade everything housed inside them. Silence\u0027s tsuka is boron nitride under a capillary microfluidic mesh wrap: both insulators, so its owner\u0027s hand never touches a conductive surface. It also carries the genetic lock and the magnets that retain the blade in its scabbard.",
+      "category": "Swordsmithing"
     },
     {
       "term": "UBC",
