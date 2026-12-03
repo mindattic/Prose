@@ -101,9 +101,9 @@ If the combined Republish + New-listing set is empty, report that and stop — n
 
 Only after confirmation. Never run a stale build (this bit a past session — a multi-day-stale
 `Prose.KdpPublish.exe` silently missing a whole feature). KdpPublish is its own repo now, deployed
-to `R:\MindAttic\Apps\KdpPublish\{Debug,Release}` by its `run.bat` (the MindAttic standard run menu);
-`-Redeploy -RunDebug` skips the menu, rebuilds both copies from source, then starts the Debug
-`KdpPublish.exe` with the remaining arguments. Pass the confirmed comma-separated codes as
+to one flat Release copy at `<Release folder>\KdpPublish\` by its `run.bat` (the MindAttic standard
+run menu); `-Redeploy -RunDebug` skips the menu, rebuilds that copy from source, then builds and runs
+Debug `KdpPublish.exe` from the repo with the remaining arguments. Pass the confirmed comma-separated codes as
 `argv[0]` — this drives the exact same `RunSelectedAsync` automation the app's own "Start" button
 triggers, no separate/lesser code path:
 

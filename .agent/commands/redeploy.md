@@ -2,10 +2,11 @@
 
 Republishes **Hub, Writer and Launcher** to the deploy folder (each only if its source changed
 since it was last deployed), then restarts the Hub so the session is talking to the build you just
-made. The deploy folder is a single flat folder set by `run.ps1`'s `$root` (and
-`src\tools\launch-app.ps1`'s own `$root`, which must agree) — currently `C:\Apps\MindAttic\Prose\`,
-not the shared `R:\MindAttic\Apps\<repo>\{Debug,Release}` layout other repos use (see
-`docs\DEPLOY_LAYOUT.md`). KdpPublish is its own repo now and deploys to `R:\MindAttic\Apps\KdpPublish\` from its own `run.bat` — not part of this.
+made. The deploy folder is Prose's one flat Release copy, `<Release folder>\Prose\` — the same
+folder `/release` and the shared run menu deploy to (MAT-T550; see `docs\DEPLOY_LAYOUT.md`). `run.ps1`'s
+`$root` and `src\tools\launch-app.ps1`'s own `$root` both resolve it through `Get-MindAtticRelease`
+(`$env:PROSE_DEPLOY_ROOT` overrides it). KdpPublish is its own repo now and deploys to
+`<Release folder>\KdpPublish\` through its own `/release` — not part of this.
 
 Use it after changing any C# under `src/`. The SessionStart hook
 (`.prose/hooks/start-prose-hub.ps1`) only ever redeploys **the Hub**, and only when source is newer
@@ -51,7 +52,8 @@ through; that ends the user's session.**
    something unrelated), polls up to 10s for the file lock to release, then publishes.
 3. **Restart the Hub** if it was republished. The publish stops it and does not start it again:
    ```powershell
-   $deployRoot = 'C:\Apps\MindAttic\Prose'   # run.ps1's $root — the deploy folder
+   . ..\mindattic-agent-standard\shared\paths.ps1
+   $deployRoot = Join-Path (Get-MindAtticRelease) 'Prose'   # run.ps1's $root — the deploy folder
    $env:ASPNETCORE_ENVIRONMENT = 'Development'
    Start-Process "$deployRoot\Hub.exe" -WorkingDirectory $deployRoot
    ```

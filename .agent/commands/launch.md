@@ -1,7 +1,7 @@
 # /launch — start one deployed Prose app
 
 Starts a single app from the deploy folder (`run.ps1`'s `$root`, currently
-`C:\Apps\MindAttic\Prose\` — see `/redeploy` for how that's set), or opens the entity wiki. **It
+`<Release folder>\Prose\` — see `/redeploy` for how that's set), or opens the entity wiki. **It
 never publishes** — that is `/redeploy`.
 
 ## Usage

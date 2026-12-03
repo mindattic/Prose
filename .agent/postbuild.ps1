@@ -1,29 +1,26 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    PostBuild hook for .agent\run.json (PRS-T1133): runs after deploy-lib.ps1's Publish-AppConfig swaps one
-    config's folder into place at R:\MindAttic\Apps\Prose\<Config>.
+    PostBuild hook for .agent\run.json (PRS-T1133): runs after deploy-lib.ps1's Publish-AppConfig swaps the
+    Release build into place at <Release folder>\Prose (MAT-T550: one flat Release deploy, no Debug copy).
 
 .DESCRIPTION
-    Hub, Writer and Launcher are published into one shared folder per config (the flat-layout constraint in
-    docs/DEPLOY_LAYOUT.md: Writer and Launcher find Hub.exe beside them). A Redeploy therefore rebuilds and
-    restarts all three together - there is no per-app redeploy in the shared run menu - but the two configs'
-    Hubs still must not both be answering at once (MAT-T360/PRS-T1135: both bind 127.0.0.1:5900). This hook:
+    Hub, Writer and Launcher are published into one shared folder (the flat-layout constraint in
+    docs/DEPLOY_LAYOUT.md: Writer and Launcher find Hub.exe beside them). A /release therefore rebuilds and
+    restarts all three together, but a Hub started from anywhere else (a Run Debug from the repo) must not be
+    answering at the same time (MAT-T360/PRS-T1135: every Hub binds 127.0.0.1:5900). This hook:
 
       1. Refreshes the Vault settings manifest (ported from the repo's own run.ps1), so Vault.Desktop keeps
-         showing Prose's tab after a shared-menu Redeploy, not only after the repo's own run.ps1/run.bat.
-      2. Warns, loudly, when the OTHER config's Hub is already running: it is not stopped (Publish-AppConfig
-         only stops processes under the config just built), but starting this config's Hub on top of it would
-         only fight over the port.
-
-    Enforcing single-instance (a port per config, or a real lock) is left to the follow-up in
-    docs/DEPLOY_LAYOUT.md ("Debug/Release Hub coexistence"); this hook only surfaces the conflict.
+         showing Prose's tab after a shared-menu release, not only after the repo's own run.ps1/run.bat.
+      2. Warns, loudly, when a Hub outside the deploy folder is already running: it is not stopped
+         (Publish-AppConfig only stops processes under the deploy folder), but starting the deployed Hub on top
+         of it would only fight over the port.
 
 .PARAMETER Config
-    The config just built and swapped in: Debug or Release.
+    The config just built; deploy-lib always passes Release.
 
 .PARAMETER Out
-    The deploy target just swapped in, e.g. R:\MindAttic\Apps\Prose\Debug.
+    The deploy folder just swapped in, <Release folder>\Prose.
 #>
 param(
     [Parameter(Mandatory)][ValidateSet('Debug', 'Release')][string]$Config,
@@ -39,10 +36,8 @@ if (Test-Path -LiteralPath $hubExe) {
     }
 }
 
-$otherConfig = if ($Config -eq 'Debug') { 'Release' } else { 'Debug' }
-$otherHub = Join-Path (Join-Path (Split-Path -Parent $Out) $otherConfig) 'Hub.exe'
-$running = Get-Process Hub -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -eq $otherHub }
-if ($running) {
-    Write-Host "  WARNING: the $otherConfig Hub ($otherHub) is already running and binds 127.0.0.1:5900 too." -ForegroundColor Yellow
-    Write-Host "  Starting the $Config Hub now would fight it for the port - stop one first (PRS-T1133/PRS-T1135)." -ForegroundColor Yellow
+$running = Get-Process Hub -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path -ne $hubExe }
+foreach ($p in $running) {
+    Write-Host "  WARNING: another Hub ($($p.Path)) is already running and binds 127.0.0.1:5900 too." -ForegroundColor Yellow
+    Write-Host "  Starting the deployed Hub now would fight it for the port - stop one first (PRS-T1133/PRS-T1135)." -ForegroundColor Yellow
 }

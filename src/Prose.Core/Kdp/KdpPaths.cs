@@ -17,7 +17,7 @@ public static class KdpPaths
     public const string ToolsDirEnvVar = "PROSE_KDP_TOOLS_DIR";
 
     /// <summary>%LocalAppData%\MindAttic\Prose\kdp.db — machine-local, beside Settings.json. Not in
-    /// the repo (it is live state, not source) and not in C:\Apps (a build output that can be
+    /// the repo (it is live state, not source) and not in the Release folder (a build output that can be
     /// wiped by a redeploy).</summary>
     public static string DefaultDbPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "Prose", "kdp.db");

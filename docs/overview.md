@@ -521,7 +521,7 @@ Run the Hub with `ASPNETCORE_ENVIRONMENT=Development`, or MindAttic authenticati
 ```text
 Prose/
   prose.cmd                 the CLI shim (dotnet run on src/Prose.Cli)
-  run.ps1                publishes Hub, Writer, Launcher to the deploy root (C:\Apps\MindAttic\Prose\
+  run.ps1                publishes Hub, Writer, Launcher to the deploy root (<Release folder>\Prose\
                           by default, $env:PROSE_DEPLOY_ROOT overrides it; writes run.bat there)
   writer.bat                dev-only: dotnet run of Prose.Writer
   src/
@@ -554,7 +554,7 @@ Prose/
 dotnet build src\Prose.slnx
 ```
 
-Publish the desktop apps to the deploy root (`C:\Apps\MindAttic\Prose\` by default; `$env:PROSE_DEPLOY_ROOT` overrides it; Hub.exe, Writer.exe, Launcher.exe; KdpPublish has its own repo and deploys to `R:\MindAttic\Apps\KdpPublish\`):
+Publish the desktop apps to the deploy root, Prose's one flat Release copy (`<Release folder>\Prose\` by default; `$env:PROSE_DEPLOY_ROOT` overrides it; Hub.exe, Writer.exe, Launcher.exe; KdpPublish has its own repo and deploys to `<Release folder>\KdpPublish\`). `/release` deploys the same folder through the shared run menu:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File run.ps1                           # all three, only what changed
@@ -564,7 +564,7 @@ powershell -ExecutionPolicy Bypass -File run.ps1 -Apps Writer -Start Writer
 powershell -ExecutionPolicy Bypass -File src\tools\launch-app.ps1 -App writer                # start without rebuilding
 ```
 
-`run.ps1` republishes an app only when its exe is missing or one of its source files (its project plus every project it references) is newer than the deployed exe; `-Force` republishes with a clean rebuild. It stops only the apps it replaces and publishes through `%LOCALAPPDATA%\Prose\build-artifacts`, so it never fights a running MCP server for `bin\`. It writes `run.bat` into the deploy root (`C:\Apps\MindAttic\Prose\` by default; `$env:PROSE_DEPLOY_ROOT` overrides it), which the desktop shortcuts point at: `run.bat Hub`, `run.bat Writer`, `run.bat Launcher`, or no argument for every app and the Launcher. It opens a menu: 1) Deploy & Run republishes (`run.ps1 -Force`) and then starts the app; 2) Run starts the deployed build without redeploying. Deploy & Run falls back to the existing build if the repo is gone or the publish fails. `Directory.Build.props` excludes `obj_*` and `bin_*` folders so isolated builds from parallel sessions do not collide.
+`run.ps1` republishes an app only when its exe is missing or one of its source files (its project plus every project it references) is newer than the deployed exe; `-Force` republishes with a clean rebuild. It stops only the apps it replaces and publishes through `%LOCALAPPDATA%\Prose\build-artifacts`, so it never fights a running MCP server for `bin\`. It writes `run.bat` into the deploy root (`<Release folder>\Prose\` by default; `$env:PROSE_DEPLOY_ROOT` overrides it), which the desktop shortcuts point at: `run.bat Hub`, `run.bat Writer`, `run.bat Launcher`, or no argument for every app and the Launcher. It opens a menu: 1) Deploy & Run republishes (`run.ps1 -Force`) and then starts the app; 2) Run starts the deployed build without redeploying. Deploy & Run falls back to the existing build if the repo is gone or the publish fails. `Directory.Build.props` excludes `obj_*` and `bin_*` folders so isolated builds from parallel sessions do not collide.
 
 After editing any Codex file under `docs/`:
 

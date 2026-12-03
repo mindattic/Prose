@@ -2,6 +2,12 @@
 
 Spike note, 2026-11-26. Azure is decommissioned (MAT-T297); Prose's data is local LocalDB only (`ConnectionStrings__Prose`).
 
+**Since MAT-T550 (2026-12-03):** every app has one deployed copy, a flat Release build at `<Release folder>\<repo>\`
+(`Get-MindAtticRelease` in `mindattic-agent-standard\shared\paths.ps1`; R:\Apps on the main rig). There is no Debug
+deploy (Run Debug runs from the repo) and nothing under C:\Apps. Prose's one deploy folder is `<Release folder>\Prose\`,
+written by both `/release` (the shared run menu) and the repo's own `run.ps1`; `$env:PROSE_DEPLOY_ROOT` still overrides
+it for the repo's scripts. KdpPublish deploys to `<Release folder>\KdpPublish\`. The paths below are as found in the spike.
+
 ## Findings
 
 1. **run.ps1 does not deploy to Azure.** Its 566 lines publish three WPF/web apps (Hub, Writer, Launcher) framework-dependent, single-file, into one flat folder, `C:\Apps\MindAttic\Prose\`, and write a `run.bat` there with its own two-item menu (Deploy & Run / Run). The Hub binds 127.0.0.1 and run.ps1 says it is "never the Azure deployment".
@@ -19,7 +25,7 @@ Spike note, 2026-11-26. Azure is decommissioned (MAT-T297); Prose's data is loca
 
 Prose should join the shared run menu, but via the override mechanism, not by adopting the template wholesale.
 
-- Add `.agent/publish.json` (`kind: dotnet`, projects Hub, Writer, Launcher) and `.agent/run.json` (`Exe: Launcher.exe`; Writer and Hub reachable through the Launcher) so Redeploy builds Debug and Release into `R:\MindAttic\Apps\Prose\{Debug,Release}`.
+- Add `.agent/publish.json` (`kind: dotnet`, projects Hub, Writer, Launcher) and `.agent/run.json` (`Exe: Launcher.exe`; Writer and Hub reachable through the Launcher) so `/release` builds Release into `<Release folder>\Prose\`.
 - Keep run.ps1's per-app change detection, Hub health check and `-Start` as a thin script behind `PreBuild`/`PostBuild`, or reduce run.ps1 to the standard template and accept a full-folder swap (Hub restarts on redeploy) once the Hub health check lives in a `PostBuild`.
 - Make the apps locate each other relative to their own folder (`AppContext.BaseDirectory`) first, with the R:\ default path second, so Debug and Release copies each use their own Hub.
 - Both configs run the Hub on 127.0.0.1 and the same LocalDB, so Debug and Release must not both run a Hub at once: pick a different port or refuse to start a second.
@@ -43,7 +49,7 @@ describes "Azure SQL, access-token sign-in" in a comment; needs the same LocalDB
 
 ## Follow-up tickets
 
-1. Prose: `.agent/publish.json` + `.agent/run.json` so the shared menu deploys Hub/Writer/Launcher to R:\MindAttic\Apps\Prose\{Debug,Release}.
+1. Prose: `.agent/publish.json` + `.agent/run.json` so the shared menu deploys Hub/Writer/Launcher to `<Release folder>\Prose\`.
 2. Prose: apps find sibling exes relative to their own folder; retire the C:\Apps\MindAttic\Prose paths (HubProcess.cs, launch-app.ps1, install-shortcuts.ps1, hooks, skills, docs).
 3. Prose: decide run.ps1 fate (thin wrapper around deploy-lib with Hub health check in PostBuild) and stop a Writer redeploy from killing the Hub.
 4. Prose: remove Azure leftovers (list above); repoint scripts/gspl_db.ps1 at LocalDB. Done

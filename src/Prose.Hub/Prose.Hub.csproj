@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>Prose.Hub</RootNamespace>
-    <!-- Hub.exe, not Prose.Hub.exe: it deploys to the deploy root (C:\Apps\MindAttic\Prose\ by
+    <!-- Hub.exe, not Prose.Hub.exe: it deploys to the deploy root (<Release folder>\Prose\ by
          default; $env:PROSE_DEPLOY_ROOT overrides it) alongside Writer.exe and Launcher.exe, and
          the folder already says Prose. Renaming the assembly also renames the CSS-isolation
          bundle the Razor SDK emits, so App.razor links Hub.styles.css. -->

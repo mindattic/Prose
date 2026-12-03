@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     One icon per app, each pointing at the generated `run.bat` in that app's deploy folder
-    (C:\Apps\MindAttic\Prose\run.bat with the app as its argument; C:\Apps\<App>\run.bat for
+    (<Release folder>\Prose\run.bat with the app as its argument; the repo's run.bat for
     the other repos). run.bat opens a menu first: 1) Deploy & Run republishes from source (the
     repo's run.ps1 -Force) and then launches the app; 2) Run launches the deployed build as it
     is. When the repo is missing or the publish fails, run.bat still launches the existing build.
@@ -40,9 +40,11 @@ Set-StrictMode -Version Latest
 
 $mindAttic = 'D:\Projects\MindAttic'
 # Deploy root. Override with $env:PROSE_DEPLOY_ROOT if Prose is ever published somewhere else;
-# C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# <Release folder>\Prose is the default (MAT-T550), same pattern as PROSE_MUTABLE_DATA_ROOT
 # in FileSystemPathProvider.cs (and src\tools\launch-app.ps1).
-$proseRoot = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { 'C:\Apps\MindAttic\Prose' }
+$proseRoot = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else {
+    . (Join-Path $mindAttic 'mindattic-agent-standard\shared\paths.ps1'); Join-Path (Get-MindAtticRelease) 'Prose'
+}
 $prose     = Join-Path $proseRoot 'run.bat'
 $proseDeploy = Join-Path $mindAttic 'Prose\run.ps1'
 
@@ -58,9 +60,9 @@ $shortcuts = @(
        Desc = 'Deploy & Run every Prose app, or Run the launcher' }
     @{ Name = 'KdpPublish';   Bat = "$mindAttic\KdpPublish\run.bat"; Args = '';    Icon = "$mindAttic\Prose\assets\kdp.ico"
        Desc = 'Redeploy, Run Debug or Run Release KdpPublish' }
-    @{ Name = 'IdiotProof';   Bat = 'C:\Apps\IdiotProof\run.bat'; Args = '';       Icon = "$mindAttic\IdiotProof\idiotproof.ico"
+    @{ Name = 'IdiotProof';   Bat = "$mindAttic\IdiotProof\run.bat"; Args = '';       Icon = "$mindAttic\IdiotProof\idiotproof.ico"
        Desc = 'Deploy & Run, or Run, IdiotProof (Monitor + Blazor)' }
-    # The game builds and plays from its repo (no C:\Apps deploy); the icon is the packaged
+    # The game builds and plays from its repo (no Release folder deploy); the icon is the packaged
     # build's exe, falling back to run.bat's own icon until tools\package.ps1 has made one.
     @{ Name = 'Playground';   Bat = "$mindAttic\Unreal.Playground\run.bat"; Args = ''; Icon = "$mindAttic\Unreal.Playground\Builds\Cpp\Windows\Unreal.Playground.Cpp.exe"
        Desc = 'Build & Run, or Run, Unreal.Playground (filmed by MindAttic.Media.Capture)' }

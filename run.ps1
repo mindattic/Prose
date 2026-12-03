@@ -1,13 +1,13 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Publishes the Prose desktop apps into one folder, C:\Apps\MindAttic\Prose\, and optionally
-    starts one. The one deploy script for this repo.
+    Publishes the Prose desktop apps into one flat folder, <Release folder>\Prose\ (MAT-T550;
+    $env:PROSE_DEPLOY_ROOT overrides it), and optionally starts one. The one deploy script for this repo.
 
 .DESCRIPTION
     Layout:
 
-        C:\Apps\MindAttic\Prose\
+        <Release folder>\Prose\
             run.bat            the desktop shortcuts point here: `run.bat Hub`,
                                   `run.bat Writer`, `run.bat Launcher`, or no argument for
                                   every app and the Launcher. It opens a menu first:
@@ -32,12 +32,12 @@
     already-deployed install picks up a new launcher without a republish. -LauncherOnly does
     just that and exits.
 
-    This script never prompts: agents and /deploy run it non-interactively. The menu lives only
+    This script never prompts: agents and /release run it non-interactively. The menu lives only
     in the generated run.bat.
 
     KdpPublish is NOT built here. It was decoupled into its own repo 2026-10-04
     (github.com/mindattic/KdpPublish) with its own deploy pipeline, publishing standalone to
-    R:\MindAttic\Apps\KdpPublish\Release (its repo's run.bat menu). The Launcher opens it from there
+    <Release folder>\KdpPublish (its repo's /release). The Launcher opens it from there
     (Prose.Launcher\MainWindow.xaml.cs's OpenKdp).
 
 .PARAMETER Apps
@@ -49,7 +49,7 @@
     Only build caches are removed, never user data. run.bat's "1) Deploy & Run" passes it.
 
 .PARAMETER LauncherOnly
-    (Re)write C:\Apps\MindAttic\Prose\run.bat and exit, without building, stopping or starting
+    (Re)write <Release folder>\Prose\run.bat and exit, without building, stopping or starting
     anything. This is how the desktop-shortcut step (src\tools\install-shortcuts.ps1)
     regenerates the launcher safely.
 
@@ -119,7 +119,8 @@ if ($Start) {
 
 $repo    = $PSScriptRoot
 $srcRoot = Join-Path $repo 'src'
-$root    = 'C:\Apps\MindAttic\Prose'
+. (Join-Path $repo '..\mindattic-agent-standard\shared\paths.ps1')
+$root    = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { Join-Path (Get-MindAtticRelease) 'Prose' }
 $runBatPath = Join-Path $root 'run.bat'
 
 # Publishing every project through one artifacts path keeps the build graph out of the repo's

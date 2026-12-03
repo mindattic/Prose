@@ -52,10 +52,29 @@ KIT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROSE_ROOT = os.path.dirname(KIT_DIR)
 SCHEMA_DIR = os.path.join(PROSE_ROOT, "docs", "schemas")
 DEFAULT_HUB = "http://127.0.0.1:5900"
+
+
+def _release_folder() -> str:
+    """The Release folder (MAT-T550): MINDATTIC_RELEASE, else setup.json's ReleaseFolder, else <Temp folder>\\Apps,
+    the same chain as mindattic-agent-standard/shared/hooks/mindattic_paths.py."""
+    if os.environ.get("MINDATTIC_RELEASE"):
+        return os.environ["MINDATTIC_RELEASE"]
+    setup = {}
+    try:
+        with open(os.path.join(os.environ.get("LOCALAPPDATA", ""), "MindAttic", "Setup", "setup.json"),
+                  encoding="utf-8-sig") as f:
+            setup = json.load(f)
+    except (OSError, ValueError):
+        pass
+    if setup.get("ReleaseFolder"):
+        return setup["ReleaseFolder"]
+    return os.path.join(os.environ.get("MINDATTIC_TEMP") or setup.get("TempFolder") or "R:\\", "Apps")
+
+
 # Deploy root. Override with the PROSE_DEPLOY_ROOT env var if Prose is ever published somewhere
-# else; C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# else; <Release folder>\Prose is the default, same pattern as PROSE_MUTABLE_DATA_ROOT
 # in FileSystemPathProvider.cs (and src\tools\launch-app.ps1 / src\tools\install-shortcuts.ps1).
-DEFAULT_DEPLOY_ROOT = r"C:\Apps\MindAttic\Prose"
+DEFAULT_DEPLOY_ROOT = os.path.join(_release_folder(), "Prose")
 DEFAULT_HUB_EXE = os.path.join(os.environ.get("PROSE_DEPLOY_ROOT", DEFAULT_DEPLOY_ROOT), "Hub.exe")
 CONFIG_RELATIVE = os.path.join("Data", "Prose", "prose.config.json")
 

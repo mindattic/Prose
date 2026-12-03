@@ -57,11 +57,35 @@ public partial class MainWindow : Window
         Close();
     }
 
-    /// <summary>KdpPublish's own absolute deploy location — decoupled into its own repo
+    /// <summary>KdpPublish's own deploy location — decoupled into its own repo
     /// (github.com/mindattic/KdpPublish) 2026-10-04, with its own deploy pipeline publishing
-    /// standalone here rather than side by side with this app under <see cref="Here"/>: the
-    /// Release copy that the KdpPublish repo's run.ps1 menu (1 Redeploy) installs.</summary>
-    private const string KdpPublishDir = @"R:\MindAttic\Apps\KdpPublish\Release";
+    /// standalone rather than side by side with this app under <see cref="Here"/>: the one flat
+    /// Release copy at &lt;Release folder&gt;\KdpPublish that the KdpPublish repo's /release installs.</summary>
+    private static string KdpPublishDir => Path.Combine(ReleaseFolder(), "KdpPublish");
+
+    /// <summary>The machine's Release folder (MAT-T550): MINDATTIC_RELEASE, else setup.json's
+    /// ReleaseFolder, else &lt;Temp folder&gt;\Apps — the same chain as the workspace's paths.ps1.</summary>
+    private static string ReleaseFolder()
+    {
+        var env = Environment.GetEnvironmentVariable("MINDATTIC_RELEASE");
+        if (!string.IsNullOrWhiteSpace(env)) return env;
+        string? temp = Environment.GetEnvironmentVariable("MINDATTIC_TEMP");
+        var setup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            @"MindAttic\Setup\setup.json");
+        try
+        {
+            if (File.Exists(setup))
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(setup));
+                if (doc.RootElement.TryGetProperty("ReleaseFolder", out var r) && r.GetString() is { Length: > 0 } release)
+                    return release;
+                if (string.IsNullOrWhiteSpace(temp) && doc.RootElement.TryGetProperty("TempFolder", out var t))
+                    temp = t.GetString();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidOperationException) { }
+        return Path.Combine(string.IsNullOrWhiteSpace(temp) ? @"R:\" : temp, "Apps");
+    }
 
     private async void OpenKdp(object sender, RoutedEventArgs e)
     {
@@ -69,7 +93,7 @@ public partial class MainWindow : Window
         var target = Path.Combine(KdpPublishDir, "KdpPublish.exe");
         if (!File.Exists(target))
         {
-            HubStatus.Text = $"KdpPublish is not deployed in {KdpPublishDir}. Deploy it from the KdpPublish repo (run.bat, 1 Redeploy).";
+            HubStatus.Text = $"KdpPublish is not deployed in {KdpPublishDir}. Deploy it from the KdpPublish repo (/release).";
             return;
         }
         Process.Start(new ProcessStartInfo(target) { WorkingDirectory = KdpPublishDir, UseShellExecute = true });

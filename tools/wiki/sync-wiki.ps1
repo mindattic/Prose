@@ -3,7 +3,7 @@
     Syncs a Prose universe into its MediaWiki: every entity, relationship and canon-book appearance, one command.
 
 .DESCRIPTION
-    1. Makes sure the Prose Hub is up (starts Hub.exe from the deploy root if not; C:\Apps\MindAttic\Prose
+    1. Makes sure the Prose Hub is up (starts Hub.exe from the deploy root if not; <Release folder>\Prose
        by default, $env:PROSE_DEPLOY_ROOT overrides it).
     2. Through the Hub: --export global (every live entity), --universe-export (edges), and --read-beats for each
        canon book in Prose.Wiki.<UNIVERSE>\<universe>.books.json, the site repo (which entities each book names).
@@ -38,9 +38,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path (Split-Path $PSScriptRoot)
 # Deploy root. Override with $env:PROSE_DEPLOY_ROOT if Prose is ever published somewhere else;
-# C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# <Release folder>\Prose is the default (MAT-T550), same pattern as PROSE_MUTABLE_DATA_ROOT
 # in FileSystemPathProvider.cs (and src\tools\launch-app.ps1 / src\tools\install-shortcuts.ps1).
-$deployRoot = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { 'C:\Apps\MindAttic\Prose' }
+$deployRoot = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else {
+    . (Join-Path $repo '..\mindattic-agent-standard\shared\paths.ps1'); Join-Path (Get-MindAtticRelease) 'Prose'
+}
 if (-not $Site) {
     $Site = Join-Path (Split-Path $repo) "Prose.Wiki.$($Universe.ToUpperInvariant())"
     $legacy = Join-Path (Split-Path $repo) "$($Universe.ToUpperInvariant()).Wiki"

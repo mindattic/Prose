@@ -254,9 +254,9 @@ Prose runs entirely on this machine and takes every shared service from the plat
 - **PRS-T1286** `docs/overview.md`, `src/README.md` and the other docs describe the local database (requires T1136, T1408).
   Acceptance: given a fresh clone, when the docs are followed, then no step mentions Azure or `az login`.
 #### F8.2 Installs from the shared run menu — PRS-T1277 — MS-22
-- **PRS-T1133** `.agent/publish.json`/`run.json` deploy Hub, Writer, Launcher to `R:\MindAttic\Apps\Prose\{Debug,Release}`
-  (absorbs PRS-T1135: a Writer redeploy never stops the Hub; Debug and Release Hubs never run at once).
-- **PRS-T1134** Apps find sibling exes relative to their own folder. **PRS-T1174** Delete the old `C:\Apps` deploys
+- **PRS-T1133** `.agent/publish.json`/`run.json` deploy Hub, Writer, Launcher to one flat Release copy at `<Release folder>\Prose\`
+  (absorbs PRS-T1135: a Writer redeploy never stops the Hub; a Hub run from the repo never fights the deployed one).
+- **PRS-T1134** Apps find sibling exes relative to their own folder. **PRS-T1174** Delete the old deploys outside the Release folder
   (requires T1133, T1134).
 #### F8.3 Uses the platform's shared services — PRS-T1406 — MS-22
 - **PRS-T1405** Every model call goes through MindAttic.Legion with Vault keys (requires Legion's M.LEGN-T130).

@@ -14,8 +14,8 @@ takes books through the Novel Factory's gates, plus the canon of its universes; 
 
 ## 2. The milestone: Prose 1.0, GLMZ Season 1 pressed {#milestone}
 - **Milestone:** MS-22, "Prose 1.0: GLMZ Season 1 pressed on a local engine"
-- **Published means:** an internal tool deployed by the shared run menu to `R:\MindAttic\Apps\Prose\{Debug,Release}`
-  (Hub, Writer, Launcher) on the local `Prose` database; its output is the GLMZ Season 1 books, exported in every
+- **Published means:** an internal tool deployed by `/release` (the shared run menu) to one flat Release copy at
+  `<Release folder>\Prose\` (Hub, Writer, Launcher) on the local `Prose` database; its output is the GLMZ Season 1 books, exported in every
   format and readable on the GLMZ wiki (<https://mindattic.com/glmz/>, site repo `Prose.Wiki.GLMZ`), with KDP
   publishing at the author's choice.
 - **The natural stopping point:** the engine runs entirely on the local machine with no Azure left in it, deploys
@@ -27,7 +27,7 @@ takes books through the Novel Factory's gates, plus the canon of its universes; 
 ## 3. Done when (acceptance checks)
 Each line is also a `tickets milestone check`.
 1. build — `dotnet build src\Prose.slnx` builds clean on main.
-2. exists — `R:\MindAttic\Apps\Prose\Release\Hub.exe` (deployed by the shared run menu) and no Azure leftovers
+2. exists — `<Release folder>\Prose\Hub.exe` (deployed by `/release`) and no Azure leftovers
    (`.github/workflows/azure-deploy.yml` gone).
 3. harness — `prose --factory status` shows F1–F7 green for every GLMZ canon book in `Prose.Wiki.GLMZ\glmz.books.json`.
 4. signoff — the owner reads the Season 1 books on the wiki and decides the KDP exports (PRS-T792).

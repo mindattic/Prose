@@ -8,8 +8,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <RootNamespace>Prose.Writer</RootNamespace>
-    <!-- The published file is Writer.exe, not Prose.Writer.exe: the deploy root (C:\Apps\MindAttic\Prose\
-         by default; $env:PROSE_DEPLOY_ROOT overrides it) holds Writer, Hub, KdpPublish and Launcher
+    <!-- The published file is Writer.exe, not Prose.Writer.exe: the deploy root (<Release folder>\Prose\
+         by default; $env:PROSE_DEPLOY_ROOT overrides it) holds Writer, Hub and Launcher
          side by side, and the folder already says Prose. -->
     <AssemblyName>Writer</AssemblyName>
     <!-- Embedded into Writer.exe as its Win32 resource icon; WPF windows inherit it. -->

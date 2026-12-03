@@ -5,9 +5,11 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $hub = 'http://127.0.0.1:5900'
 # Deploy root. Override with $env:PROSE_DEPLOY_ROOT if Prose is ever published somewhere else;
-# C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# <Release folder>\Prose is the default (MAT-T550), same pattern as PROSE_MUTABLE_DATA_ROOT
 # in FileSystemPathProvider.cs (and src\tools\launch-app.ps1 / src\tools\install-shortcuts.ps1).
-$deployRoot = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { 'C:\Apps\MindAttic\Prose' }
+$deployRoot = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else {
+    . (Join-Path $PSScriptRoot '..\..\..\mindattic-agent-standard\shared\paths.ps1'); Join-Path (Get-MindAtticRelease) 'Prose'
+}
 $sessionId = ''
 try { $raw = [Console]::In.ReadToEnd(); if ($raw) { $sessionId = ($raw | ConvertFrom-Json).session_id } } catch { }
 

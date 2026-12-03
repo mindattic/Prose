@@ -55,7 +55,7 @@ public class KdpManifestService
     /// <c>AppContext.BaseDirectory</c> — looking for <c>.git</c>). Shared by every KDP front end
     /// so <c>tools/kdp/</c> paths (manifest.json, the userscript, the first-run import's legacy
     /// JSON, staging, KdpFilePicker.exe) resolve the same way everywhere. A deployed exe
-    /// (C:\Apps\...) has no .git above it, so it then tries the current directory, then
+    /// (&lt;Release folder&gt;\Prose) has no .git above it, so it then tries the current directory, then
     /// <c>PROSE_REPO_PATH</c> / the canonical checkout (the fallback <c>FactoryProbes</c> uses),
     /// and only then settles for the current directory as before.</summary>
     public static string FindRepoRoot(string? startDir = null)

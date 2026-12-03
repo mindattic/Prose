@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Starts one already-published Prose app from C:\Apps\MindAttic\Prose\.
+    Starts one already-published Prose app from <Release folder>\Prose\.
 
 .DESCRIPTION
     The counterpart to the repo-root run.ps1, and deliberately the smaller half: this only STARTS things.
@@ -38,16 +38,18 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 # Deploy root. Override with $env:PROSE_DEPLOY_ROOT if Prose is ever published somewhere else;
-# C:\Apps\MindAttic\Prose is only the default fallback, same pattern as PROSE_MUTABLE_DATA_ROOT
+# <Release folder>\Prose is the default (MAT-T550), same pattern as PROSE_MUTABLE_DATA_ROOT
 # in FileSystemPathProvider.cs.
-$root = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { 'C:\Apps\MindAttic\Prose' }
+. (Join-Path $PSScriptRoot '..\..\..\mindattic-agent-standard\shared\paths.ps1')
+$release = Get-MindAtticRelease
+$root = if ($env:PROSE_DEPLOY_ROOT) { $env:PROSE_DEPLOY_ROOT } else { Join-Path $release 'Prose' }
 $v3   = Split-Path $PSScriptRoot
 
 # Aliases exist because the author types what the app is called, not what the file is called.
 $catalog = @{
     writer   = @{ Exe = "$root\Writer.exe";                      Name = 'Writer';     Proc = 'Writer' }
     hub      = @{ Exe = "$root\Hub.exe";                         Name = 'Hub';        Proc = 'Hub' }
-    kdp      = @{ Exe = 'R:\MindAttic\Apps\KdpPublish\Release\KdpPublish.exe'; Name = 'KdpPublish'; Proc = 'KdpPublish' }
+    kdp      = @{ Exe = "$release\KdpPublish\KdpPublish.exe";   Name = 'KdpPublish'; Proc = 'KdpPublish' }
     launcher = @{ Exe = "$root\Launcher.exe";                    Name = 'Launcher';   Proc = 'Launcher' }
 }
 
