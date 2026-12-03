@@ -215,14 +215,14 @@ assassination attempt hides inside
 | <entity repo="character" guid="019fc295-7b9a-7e3f-8e3c-27ddab6ec8f7">Seat-Keeper Yesenna Thurl</entity> | character | human | "<entity repo="character" guid="019fc295-7b9a-7e3f-8e3c-27ddab6ec8f7">The Long Seat</entity>" — <entity repo="place" guid="019f9174-db18-7f47-8d08-10dc45ee472c">Pallor</entity>'s judicial/advisory body, distinct from the <entity repo="character" guid="019fc104-e964-7653-8ac9-27db498e0762">Warrior</entity> <entity repo="character" guid="019fbff5-0000-7000-8000-000000000baa">King</entity>; female; confirms the plot and judges <entity repo="character" guid="019fc104-e9c8-7d47-9efb-8c2b0b9d0566">Morrint</entity> |
 | <entity repo="character" guid="019fc292-54c7-7552-8e0b-6c6a05bfec84">Vantor Deil</entity> | character | human | <entity repo="character" guid="019ed3a7-1b67-70f3-b87f-2542bc984d92">House</entity>-less duelist; recruited off the guild registry by <entity repo="character" guid="6f4ae34a-1ddb-491f-a970-4ce524480d8b">Vessa</entity> <entity repo="character" guid="019fc104-e9c8-7d47-9efb-8c2b0b9d0566">Morrint</entity>; <entity repo="character" guid="019fc104-ea2d-7ddf-a874-8965f8e7a2d1">Kaeric</entity> and <entity repo="character" guid="019f5753-e544-76a0-9b79-51f1a1fd1f58">Kressida</entity>'s championship opponent; the actual assassin — a victim of the same Catalyst supply-chain rot <entity repo="character" guid="019fc104-e9c8-7d47-9efb-8c2b0b9d0566">Morrint</entity> claims to be fixing, which is why she chose him specifically |
 | <entity repo="character" guid="019fc104-ea08-70a6-b7cd-aab9d2be5593">Sennah Dunmoor</entity> | character | human | <entity repo="character" guid="019fc104-ea2d-7ddf-a874-8965f8e7a2d1">Kaeric</entity>'s sister; bonded into an <entity repo="place" guid="019f9174-aa45-7114-baf8-a8d2e47d7ec8">Atrament</entity> foundry indenture; two on-page foundry interludes (Ch1, Ch13) |
-| <entity repo="character" guid="019fc30f-f2ed-721c-b7e7-b3ce640c7692">Threnn Vaskol</entity> | character | human | <entity repo="character" guid="019ed3a7-1b67-70f3-b87f-2542bc984d92">House</entity>-less <entity repo="character" guid="019f63b6-1015-716b-9ccc-82edbc7c5d35">Heloth</entity> jouster; ~41; thrown in Ch4's opening joust; becomes <entity repo="character" guid="019fc104-ea2d-7ddf-a874-8965f8e7a2d1">Kaeric</entity>'s class-solidarity ally; intervenes to stop the assassination attempt in Ch12 |
+| <entity repo="character" guid="019fc30f-f2ed-721c-b7e7-b3ce640c7692">Threnn Vaskol</entity> | character | human | <entity repo="character" guid="019ed3a7-1b67-70f3-b87f-2542bc984d92">House</entity>-less <entity repo="automaton" guid="019f63b6-1015-716b-9ccc-82edbc7c5d35">Heloth</entity> jouster; ~41; thrown in Ch4's opening joust; becomes <entity repo="character" guid="019fc104-ea2d-7ddf-a874-8965f8e7a2d1">Kaeric</entity>'s class-solidarity ally; intervenes to stop the assassination attempt in Ch12 |
 | <entity repo="character" guid="019fc337-58db-7121-bc0e-f77aa0a4a951">Voren</entity> | character | human | Minor recurring aide to <entity repo="character" guid="019fc295-7b9a-7e3f-8e3c-27ddab6ec8f7">Seat-Keeper Yesenna Thurl</entity> at <entity repo="place" guid="020b5a1f-1966-41ab-8316-6aa667bc1783">Pallor Station</entity>; present throughout Ch13's confrontation scenes |
 
 ### Places
 | Entity | Type | <entity repo="character" guid="019ed3a7-1b67-70f3-b87f-2542bc984d92">House</entity> | Notes |
 |---|---|---|---|
 | <entity repo="place" guid="019f5d87-1dfd-7e6a-8d85-103617362b00">Three Points</entity> | place | Neutral (<entity repo="place" guid="019f9174-8a29-75f0-b492-b78133f5cda8">Verlaine</entity>/<entity repo="place" guid="019f9174-aa45-7114-baf8-a8d2e47d7ec8">Atrament</entity>/<entity repo="place" guid="019f9174-db18-7f47-8d08-10dc45ee472c">Pallor</entity> convergence) | **Already established in ENTOS.md** — seed as formal place entity if not already present |
-| <entity repo="place" guid="019fc106-a7e8-79f9-aa5e-2aefa572de9f">The Lists (Three Points)</entity> | place | Neutral | <entity repo="character" guid="019f63b6-1015-716b-9ccc-82edbc7c5d35">Heloth</entity> jousting grounds |
+| <entity repo="place" guid="019fc106-a7e8-79f9-aa5e-2aefa572de9f">The Lists (Three Points)</entity> | place | Neutral | <entity repo="automaton" guid="019f63b6-1015-716b-9ccc-82edbc7c5d35">Heloth</entity> jousting grounds |
 | <entity repo="place" guid="019fc106-a803-78d7-859d-1e2f077299e9">The Pit (Three Points)</entity> | place | Neutral | Gladiator/<entity repo="character" guid="97bcbe67-af90-4505-8e54-b27ae8ae80da">Sinterspawn</entity> combat arena |
 | <entity repo="place" guid="019fc106-a61c-7dbc-8567-63e079000535">The Bond Market (Three Points)</entity> | place | Neutral | Indenture/war-captive contract auctions held during the truce fair |
 | <entity repo="place" guid="019fc106-a7f6-7dbe-9789-381d97e78f1d">The Long Table (Three Points)</entity> | place | Neutral | Diplomatic tent where <entity repo="character" guid="019ed3a7-1b67-70f3-b87f-2542bc984d92">House</entity> heads treat during the truce |
@@ -236,7 +236,7 @@ assassination attempt hides inside
 | Entity | Type | Notes |
 |---|---|---|
 | <entity repo="character" guid="019fc104-ea2d-7ddf-a874-8965f8e7a2d1">Kaeric</entity>'s axe (unnamed war-axe) | weapon | <entity repo="place" guid="019f9174-db18-7f47-8d08-10dc45ee472c">Pallor</entity>-forged; single-bit, long haft; his only inheritance from his father |
-| <entity repo="weapon" guid="019fc107-5379-7170-b5c9-66bbffed6f80">Duel-team lance (Heloth pattern)</entity> | weapon | Standard tournament lance used by riders mounted on <entity repo="character" guid="019f63b6-1015-716b-9ccc-82edbc7c5d35">Heloth</entity> courier-variant constructs (Entos has no horses — SS-CAUL-HELOTH / SS-CAUL-TRAVEL) |
+| <entity repo="weapon" guid="019fc107-5379-7170-b5c9-66bbffed6f80">Duel-team lance (Heloth pattern)</entity> | weapon | Standard tournament lance used by riders mounted on <entity repo="automaton" guid="019f63b6-1015-716b-9ccc-82edbc7c5d35">Heloth</entity> courier-variant constructs (Entos has no horses — SS-CAUL-HELOTH / SS-CAUL-TRAVEL) |
 
 ### Technology
 | Entity | Type | Notes |
@@ -248,14 +248,14 @@ assassination attempt hides inside
 | Fact | Notes |
 |---|---|
 | Ichor | <entity repo="character" guid="97bcbe67-af90-4505-8e54-b27ae8ae80da">Sinterspawn</entity>'s caustic internal fluid; corrodes untreated metal and skin; the reason handlers need treated plate |
-| The <entity repo="place" guid="019f5d87-1dfd-7e6a-8d85-103617362b00">Three Points</entity> Truce / the <entity repo="character" guid="019f63b6-1015-716b-9ccc-82edbc7c5d35">Heloth</entity> Jousting Tournament | The triennial three-day cessation of <entity repo="motif" guid="019ed3a6-0e84-75aa-bdf3-7a0889697475">the Living War</entity> at <entity repo="place" guid="019f5d87-1dfd-7e6a-8d85-103617362b00">Three Points</entity>; universe-level recurring institution, not book-specific |
+| The <entity repo="place" guid="019f5d87-1dfd-7e6a-8d85-103617362b00">Three Points</entity> Truce / the <entity repo="automaton" guid="019f63b6-1015-716b-9ccc-82edbc7c5d35">Heloth</entity> Jousting Tournament | The triennial three-day cessation of <entity repo="motif" guid="019ed3a6-0e84-75aa-bdf3-7a0889697475">the Living War</entity> at <entity repo="place" guid="019f5d87-1dfd-7e6a-8d85-103617362b00">Three Points</entity>; universe-level recurring institution, not book-specific |
 
 ---
 
 ## Checklist Before Proceeding
 
 - [x] All 10 sections filled
-- [ ] `docs/universes/ENTOS.md` updated with Ichor and the <entity repo="place" guid="019f5d87-1dfd-7e6a-8d85-103617362b00">Three Points</entity> Truce/<entity repo="character" guid="019f63b6-1015-716b-9ccc-82edbc7c5d35">Heloth</entity> Jousting Tournament as world facts
+- [ ] `docs/universes/ENTOS.md` updated with Ichor and the <entity repo="place" guid="019f5d87-1dfd-7e6a-8d85-103617362b00">Three Points</entity> Truce/<entity repo="automaton" guid="019f63b6-1015-716b-9ccc-82edbc7c5d35">Heloth</entity> Jousting Tournament as world facts
 - [ ] `docs/nodes/TRNY.md` written (generated from `Nodes.NodeBible` via `set_book_bible` + `generate_node_doc`)
 - [ ] Codex doctor passes after all doc edits
 - [ ] Entity seeding complete (MCP/CLI) — <entity repo="character" guid="019f5753-e544-76a0-9b79-51f1a1fd1f58">Kressida Haun</entity> and BR-7 class reused, not re-created
