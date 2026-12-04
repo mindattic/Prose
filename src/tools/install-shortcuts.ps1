@@ -6,9 +6,10 @@
 .DESCRIPTION
     One icon per app, each pointing at the generated `run.bat` in that app's deploy folder
     (<Release folder>\Prose\run.bat with the app as its argument; the repo's run.bat for
-    the other repos). run.bat opens a menu first: 1) Deploy & Run republishes from source (the
-    repo's run.ps1 -Force) and then launches the app; 2) Run launches the deployed build as it
-    is. When the repo is missing or the publish fails, run.bat still launches the existing build.
+    the other repos). run.bat opens a menu first: 1) Release republishes from source what changed
+    (the repo's run.ps1, what /release does) and launches nothing; 2) Run launches the deployed
+    build as it is; 3) Quit; 12 = Release, then Run. When the repo is missing or the publish fails,
+    Release then Run still launches the existing build.
 
     run.bat is written by each repo's run.ps1. This script regenerates the Prose one first
     with `run.ps1 -LauncherOnly` (writes the launcher only - nothing is built or stopped), so
@@ -53,11 +54,11 @@ $proseDeploy = Join-Path $mindAttic 'Prose\run.ps1'
 # all of them, then opens the Launcher.
 $shortcuts = @(
     @{ Name = 'Prose Writer'; Bat = $prose;                          Args = 'Writer'; Icon = "$mindAttic\Prose\assets\writer.ico"
-       Desc = 'Deploy & Run, or Run, the Prose book editor' }
+       Desc = 'Release, or Run, the Prose book editor' }
     @{ Name = 'Prose Hub';    Bat = $prose;                          Args = 'Hub';    Icon = "$mindAttic\Prose\assets\hub.ico"
-       Desc = 'Deploy & Run, or Run, the Prose Hub (serves /writer and /repo)' }
+       Desc = 'Release, or Run, the Prose Hub (serves /writer and /repo)' }
     @{ Name = 'Deploy Prose'; Bat = $prose;                          Args = '';       Icon = "$mindAttic\Prose\assets\M.ico"
-       Desc = 'Deploy & Run every Prose app, or Run the launcher' }
+       Desc = 'Release every Prose app, or Run the launcher' }
     @{ Name = 'KdpPublish';   Bat = "$mindAttic\KdpPublish\run.bat"; Args = '';    Icon = "$mindAttic\Prose\assets\kdp.ico"
        Desc = 'Redeploy, Run Debug or Run Release KdpPublish' }
     @{ Name = 'IdiotProof';   Bat = "$mindAttic\IdiotProof\run.bat"; Args = '';       Icon = "$mindAttic\IdiotProof\idiotproof.ico"
@@ -113,7 +114,7 @@ foreach ($s in $shortcuts) {
     $sc.Arguments        = $s.Args
     $sc.WorkingDirectory = Split-Path $s.Bat
     $sc.IconLocation     = $icon
-    # Normal window (1), never minimized (7): run.bat opens a 1) Deploy & Run / 2) Run menu, and a
+    # Normal window (1), never minimized (7): run.bat opens a 1) Release / 2) Run / 3) Quit menu, and a
     # minimized console would hide it while it waits for a key.
     $sc.WindowStyle      = 1
     $sc.Description      = $s.Desc

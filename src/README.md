@@ -80,7 +80,8 @@ powershell -ExecutionPolicy Bypass -File src\tools\launch-app.ps1 -App writer   
   `bin\`), and on every run (or alone, with `-LauncherOnly`) writes `run.bat` into the deploy root
   (`<Release folder>\Prose\` by default; `$env:PROSE_DEPLOY_ROOT` overrides it)
   (`run.bat Hub` / `Writer` / `Launcher`; no argument = all, then open the Launcher), which
-  opens a menu: 1) Deploy & Run (`run.ps1 -Force`, then start) or 2) Run (start the deployed exe).
+  opens a menu: 1) Release (`run.ps1`, republishing only what changed, starts nothing), 2) Run
+  (start the deployed exe, deploying first if it isn't there), 3) Quit; 12 = Release, then Run.
 - `src/tools/install-shortcuts.ps1` points the desktop icons at that `run.bat` (and at
   `KdpPublish\run.bat` and `IdiotProof\run.bat` in their own repos).
 - `src/Prose.Hub/tools/run.ps1` is a legacy forwarder to `run.ps1 -Apps Hub`.
