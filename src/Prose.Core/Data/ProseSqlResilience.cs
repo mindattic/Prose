@@ -23,18 +23,6 @@ namespace Prose.Core.Data;
 /// </summary>
 public static class ProseSqlResilience
 {
-    /// <summary>
-    /// Used when neither the environment nor configuration names a connection string: the shared
-    /// Prose database in Azure SQL, signed in as the developer (<c>az login</c>, Visual Studio or
-    /// any other credential <c>Active Directory Default</c> finds). It holds no secret. There is
-    /// deliberately no local fallback (PRS-T1009): a run with nothing configured lands in the cloud
-    /// database, never on a SQL Server instance on this PC, so development needs none installed.
-    /// Unattended processes get a service-principal string through <c>ConnectionStrings__Prose</c>.
-    /// </summary>
-    public const string AzureDeveloperConnectionString =
-        "Server=tcp:sql-mindattic-f65744.database.windows.net,1433;Database=Prose;" +
-        "Authentication=Active Directory Default;Encrypt=True;Connect Timeout=60;MultipleActiveResultSets=True;";
-
     /// <summary>How long an open keeps retrying while an Azure SQL database resumes.</summary>
     public static readonly TimeSpan MaxWait = TimeSpan.FromMinutes(3);
 
@@ -43,16 +31,21 @@ public static class ProseSqlResilience
 
     /// <summary>
     /// Connection string priority: env var <c>ConnectionStrings__Prose</c>, then configuration
-    /// <c>ConnectionStrings:Prose</c>, then <see cref="AzureDeveloperConnectionString"/>.
-    /// A blank value counts as not set.
+    /// <c>ConnectionStrings:Prose</c> (which carries the Vault Databases entry named <c>Prose</c> when the
+    /// host loaded Vault with AddMindAtticVaultFiles). A blank value counts as not set.
+    /// There is no built-in default and no local SQL Server (PRS-T1537): the database is the SQL Server on
+    /// mindattic-01, its login and password held in MindAttic Vault, never in a file in this repo. With none
+    /// of the three set this throws, naming the entry the owner must add.
     /// </summary>
     public static string ResolveConnectionString(IConfiguration? configuration = null) =>
-        ConfiguredConnectionString(configuration) ?? AzureDeveloperConnectionString;
+        ConfiguredConnectionString(configuration)
+        ?? throw new InvalidOperationException(
+            "No Prose database connection string. Add a Prose entry to MindAttic Vault's Databases bucket "
+            + "(host mindattic-01, database Prose, the app login), or set ConnectionStrings__Prose.");
 
     /// <summary>
-    /// The connection string the environment or configuration names, or null when neither does
-    /// (the caller would then get the developer default). Hosted mode refuses to start on null:
-    /// a deployed Hub must be told its database, not sign in as whoever happens to be logged on.
+    /// The connection string the environment or configuration names, or null when neither does. Hosted mode refuses to start on null:
+    /// a deployed Hub must be told its database.
     /// </summary>
     public static string? ConfiguredConnectionString(IConfiguration? configuration = null)
     {
