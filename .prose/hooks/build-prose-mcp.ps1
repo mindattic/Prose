@@ -25,42 +25,60 @@
   So: capture the output, check $LASTEXITCODE, and when the build fails, say so in
   additionalContext (which the model reads) as well as stderr (which the user sees), naming the
   stale-schema consequence and the fix, rather than failing quietly.
+
+  2026-12-07 (PRS-T1540) - the lock is designed out instead of reported. Every open session runs its
+  own Prose.Mcp, so building into one bin folder fails whenever any session is open. Each build now
+  goes into a fresh folder, %LOCALAPPDATA%\Prose\mcp-run\<stamp>\, and the directory junction
+  mcp-run\current points at the newest good one. The MCP registration launches
+  mcp-run\current\Prose.Mcp.exe, so a new session starts the newest build while older sessions keep
+  running theirs from their own folder. Folders no running server holds are pruned.
+  Register (once): claude mcp add prose -s local -- "%LOCALAPPDATA%\Prose\mcp-run\current\Prose.Mcp.exe"
 #>
 $ErrorActionPreference = 'Continue'
 
 $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $proj     = Join-Path $repoRoot 'src\Prose.Mcp\Prose.Mcp.csproj'
+$runRoot  = Join-Path $env:LOCALAPPDATA 'Prose\mcp-run'
+$current  = Join-Path $runRoot 'current'
 $notice   = ''
 
-if (Test-Path $proj) {
-    $buildLog = & dotnet build $proj --configuration Release 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        $locked = $buildLog | Select-String -Pattern 'MSB3021|MSB3027|being used by another process'
-        $tail   = ($buildLog | Select-Object -Last 5) -join "`n"
-
-        if ($locked) {
-            # The specific, recurring case - name it precisely instead of dumping MSBuild noise.
-            $holders = Get-Process -Name 'Prose.Mcp' -ErrorAction SilentlyContinue |
-                       ForEach-Object { "$($_.ProcessName) (PID $($_.Id), started $($_.StartTime))" }
-            $notice = @"
-[build-prose-mcp] BUILD FAILED - Prose.Mcp output is LOCKED by the running MCP server.
-Holder: $(if ($holders) { $holders -join '; ' } else { 'a Prose.Mcp process (not enumerable from this hook)' })
-
-CONSEQUENCE: the MCP server is serving a STALE TOOL SCHEMA. Any tool parameter added to
-Prose.Mcp since that process started is absent from the advertised schema, is stripped from
-the call by the client, and the tool STILL RETURNS ok:true having ignored it. Do not trust an
-ok:true from an MCP write until this is resolved - verify the write with a read-back, or use
-the equivalent `prose --<flag>` CLI command, which runs in the Hub and is not affected.
-
-FIX: exit Claude Code (which shuts the MCP server down), then start a new session so this hook
-can rebuild against unlocked output.
-"@
-        } else {
-            $notice = "[build-prose-mcp] BUILD FAILED (exit $LASTEXITCODE). MCP tools may be stale or unavailable.`n$tail"
-        }
-
-        Write-Error $notice
+function Get-NewestSourceUtc {
+    $newest = [DateTime]::MinValue
+    foreach ($dir in 'Prose.Mcp', 'Prose.Core') {
+        Get-ChildItem (Join-Path $repoRoot "src\$dir") -Recurse -File -Include *.cs, *.csproj, *.json -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -notmatch '\(bin|obj)\' } |
+            ForEach-Object { if ($_.LastWriteTimeUtc -gt $newest) { $newest = $_.LastWriteTimeUtc } }
     }
+    $newest
+}
+
+if (Test-Path $proj) {
+    New-Item -ItemType Directory -Force $runRoot | Out-Null
+    $currentExe = Join-Path $current 'Prose.Mcp.exe'
+    $stale = -not (Test-Path $currentExe) -or ((Get-NewestSourceUtc) -gt (Get-Item $currentExe).LastWriteTimeUtc)
+
+    if ($stale) {
+        $out = Join-Path $runRoot (Get-Date -Format 'yyyyMMdd-HHmmss')
+        $buildLog = & dotnet build $proj --configuration Release -o $out 2>&1
+        if ($LASTEXITCODE -eq 0 -and (Test-Path (Join-Path $out 'Prose.Mcp.exe'))) {
+            # Repoint the junction. Removing a junction never touches the folder it points at.
+            if (Test-Path $current) { cmd /c rmdir "$current" | Out-Null }
+            cmd /c mklink /J "$current" "$out" | Out-Null
+        } else {
+            $tail = ($buildLog | Select-Object -Last 5) -join "`n"
+            $notice = "[build-prose-mcp] BUILD FAILED (exit $LASTEXITCODE); the prose MCP server keeps the previous build " +
+                      "and may lack tool parameters added since. Verify MCP writes by reading them back.`n$tail"
+            Remove-Item -Recurse -Force $out -ErrorAction SilentlyContinue
+            Write-Error $notice
+        }
+    }
+
+    # Prune: every build folder but the current one, unless a running server is using it.
+    $target = (Get-Item $current -ErrorAction SilentlyContinue).Target | Select-Object -First 1
+    $inUse  = @(Get-Process -Name 'Prose.Mcp' -ErrorAction SilentlyContinue | ForEach-Object { try { Split-Path $_.Path } catch {} })
+    Get-ChildItem $runRoot -Directory | Where-Object {
+        $_.Name -ne 'current' -and $_.FullName -ne $target -and $inUse -notcontains $_.FullName
+    } | ForEach-Object { Remove-Item -Recurse -Force $_.FullName -ErrorAction SilentlyContinue }
 }
 
 # additionalContext puts the warning in front of the model too - stderr alone only reaches the

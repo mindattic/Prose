@@ -14,8 +14,8 @@ public static class HubGate
 {
     public const string DefaultBaseUrl = "http://127.0.0.1:5900/";
 
-    /// <summary>How long Prose.Mcp waits for a Hub that is still starting. Keep it under the
-    /// MCP_TIMEOUT in .claude/settings.json, or Claude Code gives up on the server first.</summary>
+    /// <summary>How long a Prose.Mcp tool call waits for a Hub that is still starting. The wait sits on the
+    /// first tool call, never before the MCP handshake: Claude Code gives a server 30 s to answer it.</summary>
     public static readonly TimeSpan McpStartupWait = TimeSpan.FromSeconds(100);
 
     /// <summary>
@@ -35,9 +35,22 @@ public static class HubGate
     /// MCP server that exits then is gone for the whole session (PRS-T1540).</param>
     public static void EnsureReachableOrExit(string baseUrl = DefaultBaseUrl, TimeSpan? maxWait = null)
     {
+        if (TryReach(baseUrl, maxWait, out var lastError)) return;
+
+        Console.Error.WriteLine(
+            $"[hub] {lastError}\n" +
+            "      Start it with: powershell -NoProfile -File run.ps1 -Apps Hub -Start Hub (from the Prose repo root)\n" +
+            "      (it should also auto-start via the SessionStart hook — check its log if this is unexpected)");
+        Environment.Exit(1);
+    }
+
+    /// <summary>The same wait as <see cref="EnsureReachableOrExit"/>, without exiting: true once the Hub answers
+    /// healthy, false with <paramref name="lastError"/> when it doesn't within the wait.</summary>
+    public static bool TryReach(string baseUrl, TimeSpan? maxWait, out string? lastError)
+    {
         var deadline = maxWait is { } wait ? DateTime.UtcNow + wait : (DateTime?)null;
         const int attempts = 4;
-        string? lastError = null;
+        lastError = null;
 
         for (var i = 0; deadline is { } d ? DateTime.UtcNow < d || i == 0 : i < attempts; i++)
         {
@@ -47,7 +60,7 @@ public static class HubGate
             {
                 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
                 using var resp = http.GetAsync(new Uri(baseUrl).ToString().TrimEnd('/') + "/api/health").GetAwaiter().GetResult();
-                if (resp.IsSuccessStatusCode) return;
+                if (resp.IsSuccessStatusCode) return true;
 
                 var body = resp.Content.ReadAsStringAsync().GetAwaiter().GetResult();
                 lastError = $"Prose Hub reported unhealthy ({(int)resp.StatusCode} {resp.StatusCode}) — {body}";
@@ -58,10 +71,6 @@ public static class HubGate
             }
         }
 
-        Console.Error.WriteLine(
-            $"[hub] {lastError}\n" +
-            "      Start it with: powershell -NoProfile -File run.ps1 -Apps Hub -Start Hub (from the Prose repo root)\n" +
-            "      (it should also auto-start via the SessionStart hook — check its log if this is unexpected)");
-        Environment.Exit(1);
+        return false;
     }
 }

@@ -73,11 +73,13 @@ Log.Logger = new LoggerConfiguration()
 UniverseBootstrap.RequestedSlug ??= UniverseBootstrap.ParseSlug(args);
 
 // Fail-closed Hub dependency (Phase 2, explicit user decision): "the hub is running, Prose is
-// working; hub goes down, Prose is down." Gate before the MCP stdio server even starts — no
-// silent fallback to each tool holding its own in-process Core service copy.
-// It waits out a cold Hub start (PRS-T1540): Claude Code launches this server while the SessionStart
-// hook is still starting the Hub, and a server that exits here is gone for the whole session.
-HubGate.EnsureReachableOrExit(maxWait: HubGate.McpStartupWait);
+// working; hub goes down, Prose is down." No tool runs without a healthy Hub — no silent fallback to
+// each tool holding its own in-process Core service copy. The gate sits on each tool call (the call
+// filter below), not here before the handshake (PRS-T1540): Claude Code starts this server while the
+// SessionStart hook is still starting the Hub, gives it 30 s to answer, and a cold Hub takes longer.
+// A server that misses the handshake is gone for the whole session; one that answers it waits for the
+// Hub on its first call instead.
+var hubReady = 0;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -145,6 +147,15 @@ builder.Services
         });
         f.AddCallToolFilter(next => async (ctx, ct) =>
         {
+            if (Volatile.Read(ref hubReady) == 0)
+            {
+                string? hubError = null;
+                var reached = await Task.Run(() => HubGate.TryReach(HubGate.DefaultBaseUrl, HubGate.McpStartupWait, out hubError), ct);
+                if (!reached)
+                    throw new ModelContextProtocol.McpException(
+                        $"{hubError} Start it with: powershell -NoProfile -File run.ps1 -Apps Hub -Start Hub (from the Prose repo root).");
+                Volatile.Write(ref hubReady, 1);
+            }
             string? slug = null;
             if (ctx.Params?.Arguments is { } a && a.TryGetValue("universe", out var u)
                 && u.ValueKind == System.Text.Json.JsonValueKind.String)
