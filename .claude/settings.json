@@ -4,7 +4,8 @@
         "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/.prose/statusline.ps1\""
     },
     "env": {
-        "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP": "9999"
+        "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP": "9999",
+        "MCP_TIMEOUT": "120000"
     },
     "hooks": {
         "SessionStart": [

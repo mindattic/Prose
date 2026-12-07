@@ -75,7 +75,9 @@ UniverseBootstrap.RequestedSlug ??= UniverseBootstrap.ParseSlug(args);
 // Fail-closed Hub dependency (Phase 2, explicit user decision): "the hub is running, Prose is
 // working; hub goes down, Prose is down." Gate before the MCP stdio server even starts — no
 // silent fallback to each tool holding its own in-process Core service copy.
-HubGate.EnsureReachableOrExit();
+// It waits out a cold Hub start (PRS-T1540): Claude Code launches this server while the SessionStart
+// hook is still starting the Hub, and a server that exits here is gone for the whole session.
+HubGate.EnsureReachableOrExit(maxWait: HubGate.McpStartupWait);
 
 var builder = Host.CreateApplicationBuilder(args);
 

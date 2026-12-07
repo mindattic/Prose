@@ -25,10 +25,16 @@ Result: [`docs/MCP_TOOLS.md`](../../docs/MCP_TOOLS.md).
 ### Claude Code
 
 ```bash
-claude mcp add prose dotnet run --project <path-to-your-clone>/src/Prose.Mcp/Prose.Mcp.csproj --no-build --configuration Release
+claude mcp add prose -s local -- <path-to-your-clone>/src/Prose.Mcp/bin/Release/net10.0/Prose.Mcp.exe
 ```
 
 Writes to `~/.claude.json` and persists across sessions. Tools appear as `mcp__prose__*`.
+
+Launch the built exe, not `dotnet run`: `dotnet run` evaluates and restores the project first, which
+can outlast Claude Code's MCP start timeout (and blocks on the SessionStart build hook). The
+SessionStart hook `.prose/hooks/build-prose-mcp.ps1` keeps the exe current. The server waits up to
+100 s for a Hub that is still starting (`HubGate.McpStartupWait`); `.claude/settings.json` sets
+`MCP_TIMEOUT` to 120 s to cover that wait (PRS-T1540).
 
 To remove: `claude mcp remove prose`
 

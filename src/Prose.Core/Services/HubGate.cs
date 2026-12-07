@@ -14,6 +14,10 @@ public static class HubGate
 {
     public const string DefaultBaseUrl = "http://127.0.0.1:5900/";
 
+    /// <summary>How long Prose.Mcp waits for a Hub that is still starting. Keep it under the
+    /// MCP_TIMEOUT in .claude/settings.json, or Claude Code gives up on the server first.</summary>
+    public static readonly TimeSpan McpStartupWait = TimeSpan.FromSeconds(100);
+
     /// <summary>
     /// Blocking by design — this runs before any async host/DI setup exists yet. Exits the
     /// process (never returns) if the Hub isn't reachable or reports unhealthy.
@@ -23,13 +27,22 @@ public static class HubGate
     /// build+warm-up — this is a startup grace period, not a silent degrade (it still exits
     /// hard if the Hub genuinely isn't coming up).
     /// </summary>
-    public static void EnsureReachableOrExit(string baseUrl = DefaultBaseUrl)
+    /// <param name="baseUrl">The Hub's address.</param>
+    /// <param name="maxWait">How long to keep retrying. Default: four tries 1.5 s apart (right for a
+    /// CLI command, which a person is waiting on). Prose.Mcp passes <see cref="McpStartupWait"/>:
+    /// Claude Code starts the MCP server alongside the SessionStart hook that starts the Hub, and a
+    /// cold Hub (database wake, migrations, universe graph) takes far longer than six seconds. An
+    /// MCP server that exits then is gone for the whole session (PRS-T1540).</param>
+    public static void EnsureReachableOrExit(string baseUrl = DefaultBaseUrl, TimeSpan? maxWait = null)
     {
+        var deadline = maxWait is { } wait ? DateTime.UtcNow + wait : (DateTime?)null;
         const int attempts = 4;
         string? lastError = null;
 
-        for (var i = 0; i < attempts; i++)
+        for (var i = 0; deadline is { } d ? DateTime.UtcNow < d || i == 0 : i < attempts; i++)
         {
+            if (i > 0) Thread.Sleep(TimeSpan.FromSeconds(1.5));
+
             try
             {
                 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
@@ -43,13 +56,11 @@ public static class HubGate
             {
                 lastError = $"Prose Hub is not reachable at {baseUrl} — {ex.Message}";
             }
-
-            if (i < attempts - 1) Thread.Sleep(TimeSpan.FromSeconds(1.5));
         }
 
         Console.Error.WriteLine(
             $"[hub] {lastError}\n" +
-            "      Start it with: dotnet run --project src/Prose.Hub --no-build --configuration Release\n" +
+            "      Start it with: powershell -NoProfile -File run.ps1 -Apps Hub -Start Hub (from the Prose repo root)\n" +
             "      (it should also auto-start via the SessionStart hook — check its log if this is unexpected)");
         Environment.Exit(1);
     }
