@@ -75,6 +75,11 @@ try {
     # check intact) covers all three launch paths below.
     $env:ASPNETCORE_ENVIRONMENT = 'Development'
 
+    # Prose's database is the SQL Server on mindattic-01, read from the Vault Databases entry 'Prose'
+    # (PRS-T1537/PRS-T1540). An old ConnectionStrings__Prose naming LocalDB outranks that entry, and a shell
+    # started before it was removed still carries it, so drop it here rather than start a Hub on LocalDB.
+    if ($env:ConnectionStrings__Prose -match '(?i)\(localdb\)') { Remove-Item Env:ConnectionStrings__Prose }
+
     $needsRedeploy = $false
     if (-not (Test-Path $deployedExe)) {
         $needsRedeploy = $true

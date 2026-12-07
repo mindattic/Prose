@@ -52,7 +52,11 @@ public static class ProseSqlResilience
         var fromEnvironment = Environment.GetEnvironmentVariable("ConnectionStrings__Prose");
         if (!string.IsNullOrWhiteSpace(fromEnvironment)) return fromEnvironment;
         var fromConfiguration = configuration?.GetConnectionString("Prose");
-        return string.IsNullOrWhiteSpace(fromConfiguration) ? null : fromConfiguration;
+        if (!string.IsNullOrWhiteSpace(fromConfiguration)) return fromConfiguration;
+        // The Vault Databases entry read directly (PRS-T1540): callers that have no configuration (the design-time
+        // factory, ProseAuthDbContext) or that resolve before loading Vault still reach mindattic-01.
+        var fromVault = MindAttic.Vault.Databases.DatabaseRegistry.Default.Resolve("Prose", "Prose");
+        return string.IsNullOrWhiteSpace(fromVault) ? null : fromVault;
     }
 
     /// <summary><c>UseSqlServer</c> plus the resume-tolerant connection open.</summary>
