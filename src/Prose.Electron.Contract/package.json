@@ -1,0 +1,17 @@
+{
+  "name": "@mindattic/prose-contract",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Prose Electron contract (PRS-T1549, docs/SPEC.md section 9): Bridge methods, state paths and events for the kit's typed client and the Hub's generated C# interface.",
+  "type": "module",
+  "exports": {
+    ".": "./prose.contract.ts"
+  },
+  "scripts": {
+    "gen:contract": "mindattic-contract prose.contract.ts --out ../Prose.Hub/Bridge/Generated",
+    "build": "npm run gen:contract"
+  },
+  "dependencies": {
+    "@mindattic/electron-bridge": "file:../../../MindAttic.Components/electron/MindAttic.Components.Electron.Bridge"
+  }
+}

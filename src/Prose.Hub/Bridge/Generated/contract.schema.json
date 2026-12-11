@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mindattic:contract:Prose",
+  "title": "Prose contract",
+  "methods": {
+    "hub.health": {
+      "description": "Checks the database the way /api/health does and records the result in the hub slice.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unhealthy"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "db_unreachable or db_error when unhealthy."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "description": "ISO 8601 UTC time."
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "detail",
+          "checkedAt"
+        ],
+        "additionalProperties": false,
+        "description": "hub.health's result: the same fail-closed contract as GET /api/health; ok means the Hub can reach its database."
+      }
+    },
+    "hub.info": {
+      "description": "Which Hub answered: process, build, start time and addresses.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "app": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "pid": {
+            "type": "integer"
+          },
+          "build": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "ISO 8601 UTC time."
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "bridge": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "host",
+          "pid",
+          "build",
+          "startedAt",
+          "baseUrl",
+          "bridge"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "hub.stop": {
+      "description": "Stops the Hub, as the tray does: the answer goes out first, then every session is closed.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "stopping": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stopping"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "state": {
+    "hub": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "starting",
+            "running",
+            "stopping"
+          ]
+        },
+        "pid": {
+          "type": "integer"
+        },
+        "build": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "ISO 8601 UTC time."
+        },
+        "baseUrl": {
+          "type": "string"
+        },
+        "health": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "unhealthy"
+                  ]
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "db_unreachable or db_error when unhealthy."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                }
+              },
+              "required": [
+                "status",
+                "reason",
+                "detail",
+                "checkedAt"
+              ],
+              "additionalProperties": false,
+              "description": "hub.health's result: the same fail-closed contract as GET /api/health; ok means the Hub can reach its database."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "pid",
+        "build",
+        "startedAt",
+        "baseUrl",
+        "health"
+      ],
+      "additionalProperties": false,
+      "description": "The hub slice: whether the Hub is starting, running or stopping, which process and build it is, and the last health check."
+    }
+  },
+  "events": {}
+}

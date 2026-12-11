@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MindAttic.Components.Electron.Host;
+using Prose.Hub.Bridge.Generated;
 using Prose.Core.Data;
 using Prose.Core.Services.Factory;
 
@@ -23,7 +24,7 @@ public static class HubBridge
     public const string AppOrigin = "app://prose";
 
     /// <summary>The state path of the Hub slice (<see cref="HubState"/>).</summary>
-    public const string StatePath = "hub";
+    public const string StatePath = ProseStatePaths.Hub;
 
     /// <summary>
     /// Adds the Electron host. The kit binds Kestrel with an explicit <c>Listen</c>, which replaces the Hub's
@@ -40,42 +41,34 @@ public static class HubBridge
             options.Port = new Uri(HubHosting.LocalBaseUrl).Port;
             options.UseMindAtticLog = false;
         });
+        builder.AddContract<IProseMethods, ProseBridgeMethods>();
         return builder;
     }
 
     /// <summary>
-    /// Maps the Bridge socket, registers <c>hub.health</c>, <c>hub.info</c> and <c>hub.stop</c>, and publishes the
-    /// <c>hub</c> state slice, which turns to <c>stopping</c> when the Hub begins to shut down.
+    /// Maps the Bridge socket (which maps the generated <see cref="IProseMethods"/> contract, src/Prose.Electron.Contract,
+    /// that <see cref="AddHubBridge"/> registered) and publishes the <c>hub</c> state slice, which turns to
+    /// <c>stopping</c> when the Hub begins to shut down.
     /// </summary>
     public static WebApplication MapHubBridge(this WebApplication app)
     {
         app.MapElectronHost();
-        app.MapHostMethods<HubBridgeMethods>();
 
         var state = app.Services.GetRequiredService<IElectronState>();
-        state.Set(StatePath, HubState.Starting());
+        state.Set(StatePath, HubStates.Starting());
         app.Lifetime.ApplicationStarted.Register(() =>
-            state.Update<HubState>(StatePath, current => (current ?? HubState.Starting()) with { Status = "running" }));
+            state.Update<HubState>(StatePath, current => (current ?? HubStates.Starting()) with { Status = HubStatus.Running }));
         app.Lifetime.ApplicationStopping.Register(() =>
-            state.Update<HubState>(StatePath, current => (current ?? HubState.Starting()) with { Status = "stopping" }));
+            state.Update<HubState>(StatePath, current => (current ?? HubStates.Starting()) with { Status = HubStatus.Stopping }));
         return app;
     }
 }
 
-/// <summary>
-/// The <c>hub</c> state slice every window can subscribe to: whether the Hub is starting, running or stopping, which
-/// process and build it is, and the last health check any client ran.
-/// </summary>
-public sealed record HubState(
-    string Status,
-    int Pid,
-    string? Build,
-    string StartedAt,
-    string BaseUrl,
-    HubHealth? Health)
+/// <summary>Builds the generated <see cref="HubState"/> (the <c>hub</c> slice) as it stands when the Hub starts.</summary>
+internal static class HubStates
 {
     internal static HubState Starting() => new(
-        "starting",
+        HubStatus.Starting,
         Environment.ProcessId,
         HubBuildInfo.Build,
         StartTimeUtc().ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture),
@@ -97,28 +90,20 @@ public sealed record HubState(
 }
 
 /// <summary>
-/// <c>hub.health</c>'s result: the same fail-closed contract as <c>GET /api/health</c>, where <c>ok</c> means the Hub
-/// can reach its database, not only that the process is alive.
+/// The Hub's implementation of the generated <see cref="IProseMethods"/> contract (src/Prose.Electron.Contract,
+/// PRS-T1549). Partial: each namespace's methods live in their own file as their tickets add them; this file holds
+/// the <c>hub.</c> methods.
 /// </summary>
-public sealed record HubHealth(string Status, string? Reason, string? Detail, string CheckedAt);
-
-/// <summary><c>hub.info</c>'s result: which Hub this is and where its HTTP surface lives.</summary>
-public sealed record HubInfo(string App, string Host, int Pid, string? Build, string StartedAt, string BaseUrl, string Bridge);
-
-/// <summary><c>hub.stop</c>'s result.</summary>
-public sealed record HubStopResult(bool Stopping);
-
-/// <summary>The Hub's own Bridge methods (the <c>hub.</c> prefix).</summary>
-public sealed class HubBridgeMethods(
+public sealed partial class ProseBridgeMethods(
     IDbContextFactory<ProseDbContext> dbFactory,
     IElectronState state,
     IElectronHostInfo info,
     IElectronHostLifetime lifetime,
-    ILogger<HubBridgeMethods> logger)
+    IHostCallContextAccessor call,
+    ILogger<ProseBridgeMethods> logger) : IProseMethods
 {
     /// <summary>Checks the database the way <c>/api/health</c> does and records the result in the <c>hub</c> slice.</summary>
-    [HostMethod("hub.health")]
-    public async Task<HubHealth> HealthAsync(CancellationToken cancellationToken)
+    public async Task<HubHealth> HubHealthAsync(HubHealthParams parameters, CancellationToken cancellationToken)
     {
         HubHealth health;
         var now = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
@@ -126,8 +111,8 @@ public sealed class HubBridgeMethods(
         {
             await using var ctx = await dbFactory.CreateDbContextAsync(cancellationToken);
             health = await ctx.Database.CanConnectAsync(cancellationToken)
-                ? new HubHealth("ok", null, null, now)
-                : new HubHealth("unhealthy", "db_unreachable", null, now);
+                ? new HubHealth(HubHealthStatus.Ok, null, null, now)
+                : new HubHealth(HubHealthStatus.Unhealthy, "db_unreachable", null, now);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -135,35 +120,34 @@ public sealed class HubBridgeMethods(
         }
         catch (Exception ex)
         {
-            health = new HubHealth("unhealthy", "db_error", ex.Message, now);
+            health = new HubHealth(HubHealthStatus.Unhealthy, "db_error", ex.Message, now);
         }
 
-        state.Update<HubState>(HubBridge.StatePath, current => (current ?? HubState.Starting()) with { Health = health });
+        state.Update<HubState>(HubBridge.StatePath, current => (current ?? HubStates.Starting()) with { Health = health });
         return health;
     }
 
     /// <summary>Which Hub answered: process, build, start time and addresses.</summary>
-    [HostMethod("hub.info")]
-    public HubInfo Info()
+    public Task<HubInfo> HubInfoAsync(HubInfoParams parameters, CancellationToken cancellationToken)
     {
-        var slice = state.Get<HubState>(HubBridge.StatePath) ?? HubState.Starting();
-        return new HubInfo(info.AppName, info.HostName, info.Pid, HubBuildInfo.Build, slice.StartedAt,
-            HubHosting.LocalBaseUrl, info.Url.ToString());
+        var slice = state.Get<HubState>(HubBridge.StatePath) ?? HubStates.Starting();
+        return Task.FromResult(new HubInfo(info.AppName, info.HostName, info.Pid, HubBuildInfo.Build, slice.StartedAt,
+            HubHosting.LocalBaseUrl, info.Url.ToString()));
     }
 
     /// <summary>
     /// Stops the Hub, as the tray's "Stop the Hub" does. The answer goes out first; then every session is told
     /// <c>host.shuttingDown</c> and closed, and the Hub stops (its own stopping hooks still run).
     /// </summary>
-    [HostMethod("hub.stop")]
-    public HubStopResult Stop(HostCallContext context)
+    public Task<HubStopResult> HubStopAsync(HubStopParams parameters, CancellationToken cancellationToken)
     {
-        logger.LogInformation("hub.stop requested by session {SessionId} ({Client})", context.Session.Id, context.Session.Client);
+        var session = call.Context?.Session;
+        logger.LogInformation("hub.stop requested by session {SessionId} ({Client})", session?.Id, session?.Client);
         _ = Task.Run(async () =>
         {
             await Task.Delay(TimeSpan.FromMilliseconds(200));
             lifetime.Shutdown("hub.stop");
         });
-        return new HubStopResult(true);
+        return Task.FromResult(new HubStopResult(true));
     }
 }
