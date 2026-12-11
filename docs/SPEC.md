@@ -437,3 +437,59 @@ Open owner calls (not product decisions the docs settle): PRS-T1261 (Ezra Vance'
 GW-T10 (Season 1 canon list). RFC 0009 (cost-tiered engine) and RFC 0011 (context-aware verification roadmap) are
 drafts that predate the factory; nothing here builds them, and the owner may retire them.
 | 2026-11-30 | MAT-T478 spec drift repaired: 12 open tickets filed after the spec listed in section 4 | MAT-T478 |
+
+
+## 9. Electron app (PRS-T1541)
+
+Epic PRS-T1541 gives Prose one Electron desktop app, `src/Prose.Electron` (Prose.Electron.exe), over the Prose Hub. Its windows are Launcher (home), Writer, Codex and Observer, at parity or better with Prose.Launcher, Prose.Writer, the Hub's Blazor UIs and the deleted Codex. The Hub is the UiHost (it adds MindAttic.Components.Electron.Host; there is no Prose.UiHost process) and keeps outliving the UI. Because the Hub is a web host it also serves a browser build of the same renderer at `/ui`. Shape: MindAttic.Components `docs/electron/ARCHITECTURE.md`. Owner call (MAT-T587): the future state of every application with a UI is Electron; the old UIs stay until the owner retires them, and Electron becomes the default only after the recorded parity check (PRS-T1675). Verification is build-only (`dotnet build src\Prose.slnx`, `npm run build` in `src/Prose.Electron`); no tests are run by the tickets.
+
+### 9.1 Features and stories
+| Feature | Stories |
+|---|---|
+| PRS-T1542 Hub serves the Bridge | PRS-T1543 UI services live in Core (the WriterUi and ObserverUi services moved into `src/Prose.Core/Ui`; the Razor libraries keep only Razor, CSS, JS and DI wiring); PRS-T1547 Hub hosts the Electron Bridge (loopback socket, token, `%LOCALAPPDATA%/MindAttic/Prose/uihost.json`, method contract, state snapshot and patches, observability events); PRS-T1551 this spec section |
+| PRS-T1552 Prose Electron app scaffold | PRS-T1553 Prose app shell; PRS-T1557 Browser build on the Hub (`/ui`) |
+| PRS-T1559 Launcher window in Electron | PRS-T1560 Launcher window |
+| PRS-T1563 Writer window in Electron | PRS-T1564 Book and beat navigation; PRS-T1567 Beat editor and saving; PRS-T1572 Find, context menu and entity links; PRS-T1575 Discuss panel; PRS-T1579 Findings and obligations panels; PRS-T1581 Read aloud and dictation; PRS-T1584 Read mode; PRS-T1586 Writer settings |
+| PRS-T1588 Observer window in Electron | PRS-T1589 Observer dashboard; PRS-T1592 Logs tab; PRS-T1594 DCM-Viz tab; PRS-T1596 Beats tab; PRS-T1598 Repositories tab; PRS-T1600 Beat archive tab; PRS-T1602 Context stacks tab |
+| PRS-T1604 Codex canon browser | PRS-T1605 Repository board and lists; PRS-T1608 Entity page; PRS-T1612 Codex search; PRS-T1614 Game texts review |
+| PRS-T1618 Codex canon analysis | PRS-T1619 Ask canon; PRS-T1621 Continuity; PRS-T1624 Timeline; PRS-T1627 Truth table; PRS-T1629 Entity coverage; PRS-T1631 World health; PRS-T1633 Data integrity; PRS-T1635 Character pipeline; PRS-T1637 Voice harvest log |
+| PRS-T1639 Codex visualisations | PRS-T1640 World graph 2D; PRS-T1643 World graph 3D; PRS-T1645 Map; PRS-T1648 Heritage heatmap; PRS-T1650 System atlas; PRS-T1652 Architecture; PRS-T1654 Schema |
+| PRS-T1656 Codex upkeep tools | PRS-T1657 Canon fixers; PRS-T1659 Episode survey inbox |
+| PRS-T1661 KDP uploads page | PRS-T1662 KDP uploads page (KdpFilePicker is a headless UI Automation console helper, not a WPF app; the page supervises it and shows its watch) |
+| PRS-T1665 Prose desktop integration | PRS-T1666 Runs as one Windows app; PRS-T1668 Hub tray opens the Electron app |
+| PRS-T1671 Prose Electron build and release | PRS-T1672 Electron installs beside the old apps |
+| PRS-T1675 Prose Electron parity and default | PRS-T1676 Parity is documented and checked; PRS-T1678 Electron is the default |
+
+### 9.2 Codex page-by-page disposition
+The Codex was the Blazor app `v3/Prose.Codex` (deleted in ed22bd4f6, 2026-08-13; pages read with `git show ed22bd4f6^:<path>`). "Moves" means the page is rebuilt in the Electron codex window; "stays" means the existing Hub Razor page keeps running unchanged beside it; "retired" means it is not rebuilt, by design.
+
+| Codex page or area | Disposition | Ticket |
+|---|---|---|
+| Home, CategoryBoard (`/`, `/board/{slug}`) | Moves: repository board | PRS-T1605 |
+| 28 per-type dictionary pages (`/characters`, `/corps`, `/factions`, `/places`, `/technology`, `/species` and the rest) and RepoListing (`/repo/{Slug}`) | Moves: one generic list driven by RepositoryDefinitionService | PRS-T1605 |
+| EntityDetail, EntityStub, DossierViewer (`/entity/{id}`, `/entity/stub/{slug}`, `/dossier/{id}`) | Moves: entity page with history and editing | PRS-T1608 |
+| Search (`/search`) | Moves: Codex search | PRS-T1612 |
+| Game texts (`/texts`, Hub TextsShell.razor over TextsUiService) | Moves into the codex window; `/texts` stays | PRS-T1614 |
+| Writer Wiki (`/repo`, Hub WikiShell.razor over WikiService) | Moves into the codex window; `/repo` stays | PRS-T1605 |
+| Ask canon, Continuity, Timeline, Truth table, Coverage, World health, Integrity, Character pipeline, Voice harvest log | Move: canon analysis, each over the Prose.Core service it used | PRS-T1619 to PRS-T1637 |
+| World graph (2D and 3D) | Moves, over UniverseGraphService (WorldGraphService is gone); the Observer Graph2D and Graph3D tabs share it | PRS-T1640, PRS-T1643 |
+| Map, Heritage heatmap, System atlas, Architecture | Move: visualisations | PRS-T1645 to PRS-T1652 |
+| Schema graph | Moves, over the EF Core model of ProseDbContext (SchemaGraphService is gone) | PRS-T1654 |
+| Utilities canon fixers | Move: canon fixers | PRS-T1657 |
+| Inbox, SurveyEditor | Move: episode survey inbox | PRS-T1659 |
+| DataRepair (`/data-repair`) | Retired: DataRepairService is gone | none |
+| Utilities script runner | Retired: ScriptRunnerService is gone | none |
+| Logging (`/logging`) | Retired as a page: it is the Observer Logs tab | PRS-T1592 |
+| Settings (`/settings`) | Retired as a page: it is MindAttic Vault through Writer settings | PRS-T1586 |
+| Login, Users, Profile, ChangePassword | Retired: the multi-user Azure-era accounts; the Hub is single-user and local | none |
+
+### 9.3 Existing Hub Razor pages
+| Page | Host | Disposition |
+|---|---|---|
+| `/writer` (WriterShell, BeatNavigator, ProseEditor, FindPanel, DiscussPanel, FindingsPanel, LedgerPanel, IntentStrip, SettingsPanel, MenuBar, ContextMenu and the dialogs) | Prose.WriterUi, shown by Writer.exe | Moves to the Electron Writer window (PRS-T1563); `/writer` and Writer.exe stay until retired |
+| `/read` (ReadShell) | Prose.WriterUi | Moves to Electron read mode (PRS-T1584); `/read` stays |
+| `/repo` (WikiShell), `/texts` (TextsShell) | Prose.WriterUi | Move into the codex window; both routes stay |
+| `/app` (TabShell; Dashboard, Logs, DcmViz, Beats, Repositories, BeatArchive, Graph2D, Graph3D tabs) | Prose.ObserverUi | Move to the Electron Observer window (PRS-T1588) and the codex graphs; `/app` and `/` stay |
+| Launcher.exe (ensures the Hub, starts the other apps) | Prose.Launcher | Moves to the Launcher window (PRS-T1559); Launcher.exe stays |
+
+The old UIs are retired only by an owner call after PRS-T1675 records the parity check.
