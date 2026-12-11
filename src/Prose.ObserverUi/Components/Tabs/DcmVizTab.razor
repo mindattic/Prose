@@ -37,7 +37,7 @@
     private enum Mode { Live, History }
 
     [Inject] private HubApiClient hub { get; set; } = default!;
-    [Inject] private ObserverHttpClient api { get; set; } = default!;
+    [Inject] private IObserverQueries api { get; set; } = default!;
     [Inject] private IJSRuntime js { get; set; } = default!;
 
     private readonly string rootId = "dcmviz-root-" + Guid.NewGuid().ToString("N");

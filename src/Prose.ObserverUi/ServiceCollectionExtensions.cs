@@ -35,7 +35,7 @@ public static class ServiceCollectionExtensions
         // which surfaced as a JsonException out of TryDeserialize and took the whole /app page
         // down with a 500 — every MCP-backed tab (Beats, Repositories, Beat Archive, the
         // Dashboard feeds, Logs history) was dead.
-        services.AddScoped(sp =>
+        services.AddScoped<IObserverQueries>(sp =>
         {
             var http = new HttpClient { BaseAddress = new Uri(hubBaseUrl.TrimEnd('/') + "/") };
             var key = apiKey?.Invoke(sp);

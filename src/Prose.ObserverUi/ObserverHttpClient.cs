@@ -12,7 +12,7 @@ namespace Prose.ObserverUi;
 /// Code and Prose.Cli use, not a parallel read path. Registered alongside
 /// <see cref="HubApiClient"/> by <c>AddProseObserverUi</c>.
 /// </summary>
-public sealed class ObserverHttpClient(HttpClient http)
+public sealed class ObserverHttpClient(HttpClient http) : IObserverQueries
 {
     private static readonly JsonSerializerOptions JsonOpts = new(JsonSerializerDefaults.Web);
 

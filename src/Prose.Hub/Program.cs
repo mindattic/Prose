@@ -318,6 +318,10 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddProseObserverUi(HubHosting.LocalBaseUrl,
     sp => sp.GetRequiredService<SettingsService>().HubApiKey,
     null);
+// PRS-T1546: the Hub's own /app answers observer queries in-process (replaces the HTTP client
+// AddProseObserverUi registered; the endpoints below share the same ObserverQueries code).
+builder.Services.AddScoped<Prose.Hub.ObserverQueries>();
+builder.Services.AddScoped<IObserverQueries>(sp => sp.GetRequiredService<Prose.Hub.ObserverQueries>());
 builder.Services.AddProseWriterUi();
 
 var app = builder.Build();
@@ -807,51 +811,25 @@ app.MapGet("/api/entities/active", (Guid nodeId, EntityContextStack entityStack)
 // Observability plan, Phase 4: initial page load / reconnect catch-up for the live-tail
 // Logs view - RingBufferLoggerProvider already captures every line the Hub logs (see
 // Phase 3); this just snapshots it.
-app.MapGet("/api/logs/recent", (int take, Prose.Hub.Logging.RingBufferLoggerProvider logs) =>
-    Results.Ok(logs.Recent(take <= 0 ? 200 : take)));
+app.MapGet("/api/logs/recent", (int take, Prose.Hub.ObserverQueries q) =>
+    Results.Ok(q.RecentLogs(take)));
 
 // DCM-Viz history mode: list past runs, newest first.
-app.MapGet("/api/dcm/runs", async (IDbContextFactory<ProseDbContext> dbFactory, int? take) =>
-{
-    await using var db = await dbFactory.CreateDbContextAsync();
-    var rows = await db.DcmRuns.AsNoTracking()
-        .OrderByDescending(r => r.StartedAt)
-        .Take(take is > 0 ? take.Value : 50)
-        .ToListAsync();
-    return Results.Ok(rows);
-});
+app.MapGet("/api/dcm/runs", async (Prose.Hub.ObserverQueries q, int? take) =>
+    Results.Ok(await q.DcmRunRowsAsync(take)));
 
 // DCM-Viz history mode: every persisted beat snapshot for one past run, in beat order.
-app.MapGet("/api/dcm/runs/{id:guid}/beats", async (Guid id, IDbContextFactory<ProseDbContext> dbFactory) =>
-{
-    await using var db = await dbFactory.CreateDbContextAsync();
-    var rows = await db.DcmBeatSnapshots.AsNoTracking()
-        .Where(b => b.RunId == id)
-        .OrderBy(b => b.BeatIndex)
-        .ToListAsync();
-    return Results.Ok(rows);
-});
+app.MapGet("/api/dcm/runs/{id:guid}/beats", async (Guid id, Prose.Hub.ObserverQueries q) =>
+    Results.Ok(await q.DcmBeatRowsAsync(id)));
 
 // DCM-Viz history mode: rebuild the SAME payload shape the live SignalR push sends, from
 // persisted DcmBeatSnapshots rows - one JS renderer, no separate history code path.
-app.MapGet("/api/dcm/runs/{id:guid}/payload", async (Guid id, IDbContextFactory<ProseDbContext> dbFactory) =>
+app.MapGet("/api/dcm/runs/{id:guid}/payload", async (Guid id, Prose.Hub.ObserverQueries q) =>
 {
-    await using var db = await dbFactory.CreateDbContextAsync();
-    var run = await db.DcmRuns.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id);
-    if (run == null) return Results.NotFound(new { error = "run_not_found", id });
-
-    var rows = await db.DcmBeatSnapshots.AsNoTracking()
-        .Where(b => b.RunId == id)
-        .OrderBy(b => b.BeatIndex)
-        .ToListAsync();
-    var snapshots = rows.Select(r =>
-    {
-        var docs = JsonSerializer.Deserialize<List<DcmVisualizationService.DocEntry>>(r.FullActiveSetJson ?? r.DocsJson) ?? [];
-        return new DcmVisualizationService.BeatSnapshot(r.BeatIndex, r.BeatTitle, docs);
-    }).ToList();
-
-    var json = DcmVisualizationService.BuildPayloadJson(run.NodeSlug, snapshots);
-    return Results.Text(json, "application/json");
+    var json = await q.DcmPayloadJsonAsync(id);
+    return json == null
+        ? Results.NotFound(new { error = "run_not_found", id })
+        : Results.Text(json, "application/json");
 });
 
 // Stage C: generic CLI command dispatch. Prose.Cli's dispatch blocks forward here instead of

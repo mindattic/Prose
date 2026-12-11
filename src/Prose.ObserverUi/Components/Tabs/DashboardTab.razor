@@ -75,7 +75,7 @@
 
 @code {
     [Inject] private HubApiClient hub { get; set; } = default!;
-    [Inject] private ObserverHttpClient api { get; set; } = default!;
+    [Inject] private IObserverQueries api { get; set; } = default!;
 
     private DcmRunDto? currentRun;
     private int beatCount;

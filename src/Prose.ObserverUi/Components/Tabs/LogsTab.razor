@@ -65,7 +65,7 @@
     private enum Mode { Live, History }
 
     [Inject] private HubApiClient hub { get; set; } = default!;
-    [Inject] private ObserverHttpClient api { get; set; } = default!;
+    [Inject] private IObserverQueries api { get; set; } = default!;
 
     private const int Cap = 2000;
     private readonly List<LogLineDto> lines = [];
