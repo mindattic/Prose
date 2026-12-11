@@ -44,6 +44,283 @@ public sealed record HubStopParams();
 public sealed record HubStopResult(
     [property: JsonPropertyName("stopping")] bool Stopping);
 
+public sealed record WriterBooksParams();
+
+/// <param name="Id">Book node id (GUID).</param>
+public sealed record WriterBook(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("slug")] string Slug,
+    [property: JsonPropertyName("title")] string Title,
+    [property: JsonPropertyName("nodeCode")] string? NodeCode);
+
+public sealed record WriterBooks(
+    [property: JsonPropertyName("books")] IReadOnlyList<WriterBook> Books);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+public sealed record WriterSpineParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId);
+
+/// <param name="BeatId">Beat id (GUID).</param>
+/// <param name="ChapterNodeId">Chapter node id (GUID).</param>
+public sealed record WriterSpineItem(
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("chapterNodeId")] string ChapterNodeId,
+    [property: JsonPropertyName("ordinal")] long Ordinal,
+    [property: JsonPropertyName("label")] string Label,
+    [property: JsonPropertyName("chapterTitle")] string ChapterTitle,
+    [property: JsonPropertyName("summary")] string Summary,
+    [property: JsonPropertyName("words")] long Words,
+    [property: JsonPropertyName("empty")] bool Empty);
+
+public sealed record WriterSpine(
+    [property: JsonPropertyName("beats")] IReadOnlyList<WriterSpineItem> Beats);
+
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record WriterBeatParams(
+    [property: JsonPropertyName("beatId")] string BeatId);
+
+/// <summary>A beat open in the editor (WriterService.OpenBeat).</summary>
+/// <param name="Id">Beat id (GUID).</param>
+/// <param name="ChapterNodeId">Chapter node id (GUID).</param>
+/// <param name="UpdatedAt">The concurrency token writer.save expects back.</param>
+public sealed record WriterOpenBeat(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("chapterNodeId")] string ChapterNodeId,
+    [property: JsonPropertyName("text")] string Text,
+    [property: JsonPropertyName("updatedAt")] string UpdatedAt,
+    [property: JsonPropertyName("version")] long Version,
+    [property: JsonPropertyName("number")] long Number,
+    [property: JsonPropertyName("description")] string? Description,
+    [property: JsonPropertyName("descriptionState")] string? DescriptionState);
+
+public sealed record WriterBeatResult(
+    [property: JsonPropertyName("beat")] WriterOpenBeat? Beat);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+/// <param name="ExpectedUpdatedAt">The beat's updatedAt as it was opened; a newer one is a conflict.</param>
+public sealed record WriterSaveParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("text")] string Text,
+    [property: JsonPropertyName("expectedUpdatedAt")] string ExpectedUpdatedAt,
+    [property: JsonPropertyName("deferAnalysis")] bool DeferAnalysis);
+
+public sealed record WriterMarkupProblem(
+    [property: JsonPropertyName("offset")] long Offset,
+    [property: JsonPropertyName("message")] string Message);
+
+/// <param name="Beat">A beat open in the editor (WriterService.OpenBeat).</param>
+public sealed record WriterSaveResult(
+    [property: JsonPropertyName("changed")] bool Changed,
+    [property: JsonPropertyName("beat")] WriterOpenBeat Beat,
+    [property: JsonPropertyName("tagsAdded")] IReadOnlyList<string> TagsAdded,
+    [property: JsonPropertyName("tagsRemoved")] IReadOnlyList<string> TagsRemoved,
+    [property: JsonPropertyName("problems")] IReadOnlyList<WriterMarkupProblem> Problems);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record WriterSetIntentParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("intent")] string Intent);
+
+/// <summary>A call that returns nothing: ok is true once it is done.</summary>
+public sealed record ProseDone(
+    [property: JsonPropertyName("ok")] bool Ok);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record WriterSaveGateParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId);
+
+/// <summary>A save-gate finding (Mismatch).</summary>
+public sealed record WriterMismatch(
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("headline")] string Headline,
+    [property: JsonPropertyName("detail")] string? Detail,
+    [property: JsonPropertyName("fork")] IReadOnlyList<string> Fork);
+
+public sealed record WriterSaveGateResult(
+    [property: JsonPropertyName("blocking")] IReadOnlyList<WriterMismatch> Blocking,
+    [property: JsonPropertyName("cost")] double Cost,
+    [property: JsonPropertyName("checked")] string Checked);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+public sealed record WriterCheckBookParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("since"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Since = null);
+
+/// <param name="Finding">A save-gate finding (Mismatch).</param>
+public sealed record WriterBookFinding(
+    [property: JsonPropertyName("number")] long Number,
+    [property: JsonPropertyName("finding")] WriterMismatch Finding);
+
+public sealed record WriterBookCheckResult(
+    [property: JsonPropertyName("checked")] long Checked,
+    [property: JsonPropertyName("total")] long Total,
+    [property: JsonPropertyName("findings")] IReadOnlyList<WriterBookFinding> Findings);
+
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record WriterPreviousTextParams(
+    [property: JsonPropertyName("beatId")] string BeatId);
+
+public sealed record WriterPreviousText(
+    [property: JsonPropertyName("text")] string? Text);
+
+/// <param name="BeatId">Beat id (GUID).</param>
+/// <param name="Mismatch">A save-gate finding (Mismatch).</param>
+public sealed record WriterDismissGateFindingParams(
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("mismatch")] WriterMismatch Mismatch,
+    [property: JsonPropertyName("note"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Note = null);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+public sealed record WriterSessionsParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId);
+
+/// <param name="StartedAt">ISO 8601 UTC time.</param>
+public sealed record WriterOtherSession(
+    [property: JsonPropertyName("label")] string Label,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("startedAt")] string StartedAt);
+
+public sealed record WriterSessions(
+    [property: JsonPropertyName("sessions")] IReadOnlyList<WriterOtherSession> Sessions);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="ChapterNodeId">Chapter node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record WriterSplitParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("chapterNodeId")] string ChapterNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("splitPosition"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? SplitPosition = null);
+
+/// <param name="BeatId">New beat id (GUID).</param>
+public sealed record WriterBeatCreated(
+    [property: JsonPropertyName("beatId")] string BeatId);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="ChapterNodeId">Chapter node id (GUID).</param>
+public sealed record WriterInsertParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("chapterNodeId")] string ChapterNodeId,
+    [property: JsonPropertyName("afterBeatId")] string? AfterBeatId);
+
+/// <param name="BeatId">New beat id (GUID).</param>
+public sealed record WriterBeatInserted(
+    [property: JsonPropertyName("beatId")] string BeatId);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="ChapterNodeId">Chapter node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record WriterMoveParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("chapterNodeId")] string ChapterNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("afterBeatId")] string? AfterBeatId);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="ChapterNodeId">Chapter node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record WriterJoinParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("chapterNodeId")] string ChapterNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="ChapterNodeId">Chapter node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record WriterDeleteParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("chapterNodeId")] string ChapterNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record WriterSweepParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId);
+
+public sealed record WriterSweepReport(
+    [property: JsonPropertyName("ran")] bool Ran,
+    [property: JsonPropertyName("beatsChecked")] long BeatsChecked,
+    [property: JsonPropertyName("findings")] long Findings,
+    [property: JsonPropertyName("cost")] double Cost,
+    [property: JsonPropertyName("elapsedMs")] double ElapsedMs,
+    [property: JsonPropertyName("error")] string? Error);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+public sealed record WriterSearchEntitiesParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("query")] string Query,
+    [property: JsonPropertyName("limit"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Limit = null);
+
+/// <param name="Id">Entity id (GUID).</param>
+public sealed record WriterEntityMatch(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("slug")] string Slug,
+    [property: JsonPropertyName("entityType")] string EntityType,
+    [property: JsonPropertyName("originNodeId")] string? OriginNodeId,
+    [property: JsonPropertyName("matchedAlias")] string? MatchedAlias);
+
+public sealed record WriterEntitySearch(
+    [property: JsonPropertyName("matches")] IReadOnlyList<WriterEntityMatch> Matches);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+public sealed record WriterExportParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId);
+
+public sealed record WriterExportResult(
+    [property: JsonPropertyName("directory")] string Directory,
+    [property: JsonPropertyName("files")] IReadOnlyList<string> Files,
+    [property: JsonPropertyName("elapsedMs")] double ElapsedMs);
+
+public sealed record ReadBooksParams();
+
+/// <param name="Id">Book node id (GUID).</param>
+public sealed record ReadBook(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("title")] string Title,
+    [property: JsonPropertyName("slug")] string Slug,
+    [property: JsonPropertyName("beatCount")] long BeatCount);
+
+public sealed record ReadBooks(
+    [property: JsonPropertyName("books")] IReadOnlyList<ReadBook> Books);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+public sealed record ReadPagesParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId);
+
+/// <summary>One page of read mode (ReadService.Page).</summary>
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record ReadPage(
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("number")] long Number,
+    [property: JsonPropertyName("chapterTitle")] string? ChapterTitle,
+    [property: JsonPropertyName("placeName")] string? PlaceName,
+    [property: JsonPropertyName("text")] string Text);
+
+public sealed record ReadPages(
+    [property: JsonPropertyName("pages")] IReadOnlyList<ReadPage> Pages);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="Page">One page of read mode (ReadService.Page).</param>
+public sealed record ReadMarkParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("page")] ReadPage Page);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+public sealed record ReadMarksParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId);
+
+/// <param name="ByBeat">Beat number to read count.</param>
+public sealed record ReadMarks(
+    [property: JsonPropertyName("byBeat")] IReadOnlyDictionary<string, long> ByBeat);
+
 [JsonConverter(typeof(JsonStringEnumConverter<HubStatus>))]
 public enum HubStatus
 {
@@ -68,6 +345,28 @@ public static class ProseMethodNames
     public const string HubHealth = "hub.health";
     public const string HubInfo = "hub.info";
     public const string HubStop = "hub.stop";
+    public const string WriterBooks = "writer.books";
+    public const string WriterSpine = "writer.spine";
+    public const string WriterBeat = "writer.beat";
+    public const string WriterSave = "writer.save";
+    public const string WriterSetIntent = "writer.setIntent";
+    public const string WriterSaveGate = "writer.saveGate";
+    public const string WriterCheckBook = "writer.checkBook";
+    public const string WriterPreviousText = "writer.previousText";
+    public const string WriterDismissGateFinding = "writer.dismissGateFinding";
+    public const string WriterSessions = "writer.sessions";
+    public const string WriterSplit = "writer.split";
+    public const string WriterInsert = "writer.insert";
+    public const string WriterMove = "writer.move";
+    public const string WriterJoin = "writer.join";
+    public const string WriterDelete = "writer.delete";
+    public const string WriterSweep = "writer.sweep";
+    public const string WriterSearchEntities = "writer.searchEntities";
+    public const string WriterExport = "writer.export";
+    public const string ReadBooks = "read.books";
+    public const string ReadPages = "read.pages";
+    public const string ReadMark = "read.mark";
+    public const string ReadMarks = "read.marks";
 }
 
 /// <summary>Each state path.</summary>

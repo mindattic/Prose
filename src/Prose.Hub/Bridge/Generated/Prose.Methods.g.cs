@@ -26,4 +26,92 @@ public interface IProseMethods
     /// <summary>Stops the Hub, as the tray does: the answer goes out first, then every session is closed.</summary>
     [HostMethod(ProseMethodNames.HubStop)]
     Task<HubStopResult> HubStopAsync(HubStopParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The books the Writer can open (WriterService.ListBooksAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterBooks)]
+    Task<WriterBooks> WriterBooksAsync(WriterBooksParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>A book's beats in reading order (WriterService.GetSpineAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterSpine)]
+    Task<WriterSpine> WriterSpineAsync(WriterSpineParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Opens one beat; beat is null when it is gone (WriterService.GetBeatAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterBeat)]
+    Task<WriterBeatResult> WriterBeatAsync(WriterBeatParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Saves a beat with its markup checked and its tags diffed (WriterService.SaveBeatAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterSave)]
+    Task<WriterSaveResult> WriterSaveAsync(WriterSaveParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Sets a beat's intent line (WriterService.SetBeatIntentAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterSetIntent)]
+    Task<ProseDone> WriterSetIntentAsync(WriterSetIntentParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Runs the save gate on a beat (WriterService.RunSaveGateAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterSaveGate)]
+    Task<WriterSaveGateResult> WriterSaveGateAsync(WriterSaveGateParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Runs the save gate over a whole book, or the beats changed since a time (WriterService.CheckBookAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterCheckBook)]
+    Task<WriterBookCheckResult> WriterCheckBookAsync(WriterCheckBookParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The beat's text before its last save (WriterService.PreviousBeatTextAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterPreviousText)]
+    Task<WriterPreviousText> WriterPreviousTextAsync(WriterPreviousTextParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Dismisses one save-gate finding on a beat (WriterService.DismissGateFindingAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterDismissGateFinding)]
+    Task<ProseDone> WriterDismissGateFindingAsync(WriterDismissGateFindingParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Other sessions that have the book open (WriterService.OpenSessionsAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterSessions)]
+    Task<WriterSessions> WriterSessionsAsync(WriterSessionsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Splits a beat in two (WriterService.SplitBeatAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterSplit)]
+    Task<WriterBeatCreated> WriterSplitAsync(WriterSplitParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Inserts an empty beat (WriterService.InsertBeatAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterInsert)]
+    Task<WriterBeatInserted> WriterInsertAsync(WriterInsertParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Moves a beat within its chapter (WriterService.MoveBeatAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterMove)]
+    Task<ProseDone> WriterMoveAsync(WriterMoveParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Joins a beat with the one before it (WriterService.JoinWithPreviousAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterJoin)]
+    Task<ProseDone> WriterJoinAsync(WriterJoinParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Deletes a beat (WriterService.DeleteBeatAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterDelete)]
+    Task<ProseDone> WriterDeleteAsync(WriterDeleteParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Runs the analysis a deferred save skipped (WriterService.RunDeferredAnalysisAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterSweep)]
+    Task<WriterSweepReport> WriterSweepAsync(WriterSweepParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Finds entities by name or alias for the book's universe (WriterService.SearchEntitiesAsync; limit defaults to 20).</summary>
+    [HostMethod(ProseMethodNames.WriterSearchEntities)]
+    Task<WriterEntitySearch> WriterSearchEntitiesAsync(WriterSearchEntitiesParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Exports the book (WriterService.ExportBookAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterExport)]
+    Task<WriterExportResult> WriterExportAsync(WriterExportParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The books read mode can open (ReadService.BooksAsync).</summary>
+    [HostMethod(ProseMethodNames.ReadBooks)]
+    Task<ReadBooks> ReadBooksAsync(ReadBooksParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>A book's pages, one per beat (ReadService.PagesAsync).</summary>
+    [HostMethod(ProseMethodNames.ReadPages)]
+    Task<ReadPages> ReadPagesAsync(ReadPagesParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Marks a page as read (ReadService.MarkAsync).</summary>
+    [HostMethod(ProseMethodNames.ReadMark)]
+    Task<ProseDone> ReadMarkAsync(ReadMarkParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>How often each beat has been read (ReadService.MarksByBeatAsync).</summary>
+    [HostMethod(ProseMethodNames.ReadMarks)]
+    Task<ReadMarks> ReadMarksAsync(ReadMarksParams parameters, CancellationToken cancellationToken);
 }

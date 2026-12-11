@@ -130,6 +130,1357 @@
         ],
         "additionalProperties": false
       }
+    },
+    "writer.books": {
+      "description": "The books the Writer can open (WriterService.ListBooksAsync).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "books": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Book node id (GUID)."
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "nodeCode": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "nodeCode"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "books"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.spine": {
+      "description": "A book's beats in reading order (WriterService.GetSpineAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "beatId": {
+                  "type": "string",
+                  "description": "Beat id (GUID)."
+                },
+                "chapterNodeId": {
+                  "type": "string",
+                  "description": "Chapter node id (GUID)."
+                },
+                "ordinal": {
+                  "type": "integer"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "chapterTitle": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "words": {
+                  "type": "integer"
+                },
+                "empty": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "beatId",
+                "chapterNodeId",
+                "ordinal",
+                "label",
+                "chapterTitle",
+                "summary",
+                "words",
+                "empty"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "beats"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.beat": {
+      "description": "Opens one beat; beat is null when it is gone (WriterService.GetBeatAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          }
+        },
+        "required": [
+          "beatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "beat": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Beat id (GUID)."
+                  },
+                  "chapterNodeId": {
+                    "type": "string",
+                    "description": "Chapter node id (GUID)."
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "description": "The concurrency token writer.save expects back."
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "descriptionState": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "chapterNodeId",
+                  "text",
+                  "updatedAt",
+                  "version",
+                  "number",
+                  "description",
+                  "descriptionState"
+                ],
+                "additionalProperties": false,
+                "description": "A beat open in the editor (WriterService.OpenBeat)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "beat"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.save": {
+      "description": "Saves a beat with its markup checked and its tags diffed (WriterService.SaveBeatAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          },
+          "text": {
+            "type": "string"
+          },
+          "expectedUpdatedAt": {
+            "type": "string",
+            "description": "The beat's updatedAt as it was opened; a newer one is a conflict."
+          },
+          "deferAnalysis": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "beatId",
+          "text",
+          "expectedUpdatedAt",
+          "deferAnalysis"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "type": "boolean"
+          },
+          "beat": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Beat id (GUID)."
+              },
+              "chapterNodeId": {
+                "type": "string",
+                "description": "Chapter node id (GUID)."
+              },
+              "text": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string",
+                "description": "The concurrency token writer.save expects back."
+              },
+              "version": {
+                "type": "integer"
+              },
+              "number": {
+                "type": "integer"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "descriptionState": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "chapterNodeId",
+              "text",
+              "updatedAt",
+              "version",
+              "number",
+              "description",
+              "descriptionState"
+            ],
+            "additionalProperties": false,
+            "description": "A beat open in the editor (WriterService.OpenBeat)."
+          },
+          "tagsAdded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tagsRemoved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "offset": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "offset",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "changed",
+          "beat",
+          "tagsAdded",
+          "tagsRemoved",
+          "problems"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.setIntent": {
+      "description": "Sets a beat's intent line (WriterService.SetBeatIntentAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          },
+          "intent": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "beatId",
+          "intent"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "writer.saveGate": {
+      "description": "Runs the save gate on a beat (WriterService.RunSaveGateAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "beatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "blocking": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "headline": {
+                  "type": "string"
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fork": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "headline",
+                "detail",
+                "fork"
+              ],
+              "additionalProperties": false,
+              "description": "A save-gate finding (Mismatch)."
+            }
+          },
+          "cost": {
+            "type": "number"
+          },
+          "checked": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "blocking",
+          "cost",
+          "checked"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.checkBook": {
+      "description": "Runs the save gate over a whole book, or the beats changed since a time (WriterService.CheckBookAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "ISO 8601 UTC time."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bookNodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "checked": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "integer"
+                },
+                "finding": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "headline": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "fork": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "headline",
+                    "detail",
+                    "fork"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A save-gate finding (Mismatch)."
+                }
+              },
+              "required": [
+                "number",
+                "finding"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "checked",
+          "total",
+          "findings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.previousText": {
+      "description": "The beat's text before its last save (WriterService.PreviousBeatTextAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          }
+        },
+        "required": [
+          "beatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.dismissGateFinding": {
+      "description": "Dismisses one save-gate finding on a beat (WriterService.DismissGateFindingAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          },
+          "mismatch": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "headline": {
+                "type": "string"
+              },
+              "detail": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "fork": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "headline",
+              "detail",
+              "fork"
+            ],
+            "additionalProperties": false,
+            "description": "A save-gate finding (Mismatch)."
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "beatId",
+          "mismatch"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "writer.sessions": {
+      "description": "Other sessions that have the book open (WriterService.OpenSessionsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "startedAt": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                }
+              },
+              "required": [
+                "label",
+                "kind",
+                "startedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sessions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.split": {
+      "description": "Splits a beat in two (WriterService.SplitBeatAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "chapterNodeId": {
+            "type": "string",
+            "description": "Chapter node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          },
+          "splitPosition": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "description": "Character offset; absent splits at the midpoint."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "chapterNodeId",
+          "beatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "beatId": {
+            "type": "string",
+            "description": "New beat id (GUID)."
+          }
+        },
+        "required": [
+          "beatId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.insert": {
+      "description": "Inserts an empty beat (WriterService.InsertBeatAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "chapterNodeId": {
+            "type": "string",
+            "description": "Chapter node id (GUID)."
+          },
+          "afterBeatId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Beat to insert after; null for first id (GUID)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "chapterNodeId",
+          "afterBeatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "beatId": {
+            "type": "string",
+            "description": "New beat id (GUID)."
+          }
+        },
+        "required": [
+          "beatId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.move": {
+      "description": "Moves a beat within its chapter (WriterService.MoveBeatAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "chapterNodeId": {
+            "type": "string",
+            "description": "Chapter node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          },
+          "afterBeatId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Beat to move after; null for first id (GUID)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "chapterNodeId",
+          "beatId",
+          "afterBeatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "writer.join": {
+      "description": "Joins a beat with the one before it (WriterService.JoinWithPreviousAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "chapterNodeId": {
+            "type": "string",
+            "description": "Chapter node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "chapterNodeId",
+          "beatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "writer.delete": {
+      "description": "Deletes a beat (WriterService.DeleteBeatAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "chapterNodeId": {
+            "type": "string",
+            "description": "Chapter node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "chapterNodeId",
+          "beatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "writer.sweep": {
+      "description": "Runs the analysis a deferred save skipped (WriterService.RunDeferredAnalysisAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "beatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ran": {
+            "type": "boolean"
+          },
+          "beatsChecked": {
+            "type": "integer"
+          },
+          "findings": {
+            "type": "integer"
+          },
+          "cost": {
+            "type": "number"
+          },
+          "elapsedMs": {
+            "type": "number"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ran",
+          "beatsChecked",
+          "findings",
+          "cost",
+          "elapsedMs",
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.searchEntities": {
+      "description": "Finds entities by name or alias for the book's universe (WriterService.SearchEntitiesAsync; limit defaults to 20).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Entity id (GUID)."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "entityType": {
+                  "type": "string"
+                },
+                "originNodeId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Origin node id (GUID)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "matchedAlias": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "slug",
+                "entityType",
+                "originNodeId",
+                "matchedAlias"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.export": {
+      "description": "Exports the book (WriterService.ExportBookAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "directory": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "elapsedMs": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "directory",
+          "files",
+          "elapsedMs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "read.books": {
+      "description": "The books read mode can open (ReadService.BooksAsync).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "books": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Book node id (GUID)."
+                },
+                "title": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "beatCount": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "slug",
+                "beatCount"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "books"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "read.pages": {
+      "description": "A book's pages, one per beat (ReadService.PagesAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "beatId": {
+                  "type": "string",
+                  "description": "Beat id (GUID)."
+                },
+                "number": {
+                  "type": "integer"
+                },
+                "chapterTitle": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "placeName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "beatId",
+                "number",
+                "chapterTitle",
+                "placeName",
+                "text"
+              ],
+              "additionalProperties": false,
+              "description": "One page of read mode (ReadService.Page)."
+            }
+          }
+        },
+        "required": [
+          "pages"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "read.mark": {
+      "description": "Marks a page as read (ReadService.MarkAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "page": {
+            "type": "object",
+            "properties": {
+              "beatId": {
+                "type": "string",
+                "description": "Beat id (GUID)."
+              },
+              "number": {
+                "type": "integer"
+              },
+              "chapterTitle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "placeName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "beatId",
+              "number",
+              "chapterTitle",
+              "placeName",
+              "text"
+            ],
+            "additionalProperties": false,
+            "description": "One page of read mode (ReadService.Page)."
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "page"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "read.marks": {
+      "description": "How often each beat has been read (ReadService.MarksByBeatAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "byBeat": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Beat number to read count."
+          }
+        },
+        "required": [
+          "byBeat"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "state": {
