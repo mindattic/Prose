@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Prose.Core.Services;
 
-namespace Prose.WriterUi.Services;
+namespace Prose.Core.Ui;
 
 /// <summary>
 /// Turns raw tagged beat prose into the HTML the editor edits, and back again.

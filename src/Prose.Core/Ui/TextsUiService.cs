@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Prose.Core.Data;
 using Prose.Core.Services;
 
-namespace Prose.WriterUi.Services;
+namespace Prose.Core.Ui;
 
 /// <summary>
 /// RFC 0018 §9 (PRS-T922): the Writer's view of a universe's game texts (<c>prose-text/1</c>) at <c>/texts</c>:

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Prose.Core.Data;
 using Prose.Core.Services;
 
-namespace Prose.WriterUi.Services;
+namespace Prose.Core.Ui;
 
 /// <summary>
 /// Everything the entity wiki needs from the engine. Runs in-process inside Prose.Hub, so it calls

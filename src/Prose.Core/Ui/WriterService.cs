@@ -4,7 +4,7 @@ using Prose.Core.Data.Entities;
 using Prose.Core.Services;
 using Prose.Core.Services.Discussion;
 
-namespace Prose.WriterUi.Services;
+namespace Prose.Core.Ui;
 
 /// <summary>
 /// Everything the editor needs from the engine, in one place. Runs in-process inside Prose.Hub,
