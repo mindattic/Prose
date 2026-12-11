@@ -3,7 +3,7 @@ using Prose.Core.Data;
 using Prose.Core.Services;
 using Prose.Core.Services.Discussion;
 
-namespace Prose.WriterUi.Services;
+namespace Prose.Core.Ui;
 
 /// <summary>
 /// Transcription for the Writer.

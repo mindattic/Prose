@@ -2,7 +2,7 @@ using MindAttic.Vault.Launch;
 using Prose.Core.Services;
 using Prose.Core.Services.Operator;
 
-namespace Prose.WriterUi.Services;
+namespace Prose.Core.Ui;
 
 /// <summary>
 /// What the Writer shows about Prose's settings and keys.

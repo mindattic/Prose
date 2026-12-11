@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Prose.Core.Data;
 using Prose.Core.Services;
 
-namespace Prose.WriterUi.Services;
+namespace Prose.Core.Ui;
 
 /// <summary>
 /// The findings inbox, in the editor.

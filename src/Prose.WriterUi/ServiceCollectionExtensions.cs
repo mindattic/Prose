@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Prose.Core.Ui;
-using Prose.WriterUi.Services;
 
 namespace Prose.WriterUi;
 

@@ -1,6 +1,6 @@
 using Prose.Core.Services.Discussion;
 
-namespace Prose.WriterUi.Services;
+namespace Prose.Core.Ui;
 
 /// <summary>
 /// Read-aloud for the Writer.

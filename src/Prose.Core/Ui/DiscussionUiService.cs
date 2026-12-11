@@ -4,7 +4,7 @@ using Prose.Core.Data.Entities;
 using Prose.Core.Services;
 using Prose.Core.Services.Discussion;
 
-namespace Prose.WriterUi.Services;
+namespace Prose.Core.Ui;
 
 /// <summary>
 /// What the Discuss panel needs, in the shapes it needs them.

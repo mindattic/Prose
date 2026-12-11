@@ -11,7 +11,7 @@ using MindAttic.Vault.Settings;
 using MindAttic.Vault.Settings.Manifest;
 using Prose.Core;
 using Prose.Core.Services;
-using Prose.WriterUi.Services;
+using Prose.Core.Ui;
 
 /// <summary>
 /// PRS-T829 (LAMP): Prose's app-level settings live in MindAttic Vault (<see cref="ProseSettings"/>). One test per
