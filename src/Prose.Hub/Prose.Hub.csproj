@@ -31,6 +31,9 @@
     <!-- Ecosystem-wide shared logging pipeline (see that repo's docs/MIGRATION.md) - a second,
          purely additive Serilog sink alongside the Hub's own file logger, see Program.cs. -->
     <PackageReference Include="MindAttic.Log" Version="4.0.0" />
+    <!-- The Hub is the Electron app's UiHost (PRS-T1548, docs/SPEC.md section 9): Bridge socket, discovery file,
+         state slices and host methods. -->
+    <PackageReference Include="MindAttic.Components.Electron.Host" Version="5.0.0" />
   </ItemGroup>
 
   <ItemGroup>

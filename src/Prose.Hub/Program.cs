@@ -167,6 +167,9 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 });
 
 builder.WebHost.UseUrls(HubHosting.LocalBaseUrl);
+// PRS-T1548: the Hub is the Electron app's UiHost (Bridge socket at /bridge on this same port, discovery
+// file %LOCALAPPDATA%\MindAttic\Prose\uihost.json); see Hosting/HubBridge.cs.
+builder.AddHubBridge();
 // DNS-rebinding guard (2026-09-29): binding to loopback does not stop a web page on a hostile
 // domain that re-resolves to 127.0.0.1 — its requests arrive here with Host: evil.example, and
 // the default AllowedHosts ("*") accepted them, making every unauthenticated route (the Writer's
@@ -418,11 +421,13 @@ app.Lifetime.ApplicationStopping.Register(() =>
 // First in the pipeline so every request (Writer pages, SignalR streams, commands) counts as activity.
 var idleShutdown = app.Services.GetRequiredService<Prose.Hub.HubIdleShutdown>();
 app.Use((context, next) => idleShutdown.TrackAsync(context, next));
-app.UseWebSockets(new WebSocketOptions { AllowedOrigins = { "http://127.0.0.1:5900", "http://localhost:5900" } });
+app.UseWebSockets(new WebSocketOptions { AllowedOrigins = { "http://127.0.0.1:5900", "http://localhost:5900", HubBridge.AppOrigin } });
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseAntiforgery(); // required by MapRazorComponents (Phase 5) - found live via /api/logs/recent
 app.MapHub<Prose.Hub.Hubs.ObservabilityHub>("/hubs/observability");
+// PRS-T1548: the Electron Bridge (hub.health, hub.info, hub.stop and the hub state slice).
+app.MapHubBridge();
 // Observability plan, Phase 5: App.razor declares @page "/app" itself and is the only
 // routable component (TabShell does client-side tab switching, not URL routing) - so this
 // maps exactly one addressable route without needing a Router/Routes indirection. "/"
