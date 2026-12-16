@@ -83,11 +83,12 @@ public static class MaterializeStubsCli
             plans = doc.Select(x => new Plan(
                 Guid.Parse(x!["id"]!.GetValue<string>()), x["type"]!.GetValue<string>(), x["name"]!.GetValue<string>(), [],
                 x["summary"]!.GetValue<string>(), x["species"]?.GetValue<string>())).ToList();
-            // From an explicit list a place (a source's land) or an event (a chain's corruption) may be written too.
-            var bad = plans.Where(p => p.Type is not (EntityTypes.Organization or EntityTypes.Character or EntityTypes.Place or EntityTypes.Event) || Banned(p.Name)).ToList();
+            // From an explicit list a place (a source's land), an event (a chain's corruption) or a lore record (a category
+            // that records which name nothing belong to, author 2026-12-16) may be written too.
+            var bad = plans.Where(p => p.Type is not (EntityTypes.Organization or EntityTypes.Character or EntityTypes.Place or EntityTypes.Event or EntityTypes.Lore) || Banned(p.Name)).ToList();
             if (bad.Count > 0)
             {
-                foreach (var b in bad) Console.Error.WriteLine($"[materialize-stubs] refused: {b.Type} {b.Name} (only organization, character, place or event; no banned names)");
+                foreach (var b in bad) Console.Error.WriteLine($"[materialize-stubs] refused: {b.Type} {b.Name} (only organization, character, place, event or lore; no banned names)");
                 return 1;
             }
             stubs.Clear(); banned.Clear();
