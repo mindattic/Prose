@@ -1060,7 +1060,7 @@ public class UniverseGraphService : IUniverseGraphService
     /// Hub running new builder code rebuilds instead of serving a graph the old code built: staleness otherwise
     /// only looks at data writes, and a deploy changes no data.
     /// </summary>
-    private const int BuilderVersion = 8;
+    private const int BuilderVersion = 12;
 
     public void Save() => Save(GetState());
 
@@ -1314,6 +1314,9 @@ public class UniverseGraphService : IUniverseGraphService
         node.Properties["folded_names"] = string.Join('|', names);
     }
 
+    private static readonly Regex DesignatedName = new(@"^\p{Lu}[\p{L}'’.-]+(?: \p{Lu}[\p{L}'’.-]+){1,3}-\d+$", RegexOptions.Compiled);
+    private static readonly Regex GroupWord = new(@"\b(Coalition|Collective|Syndicate|Union|Group|Society|Alliance|Cooperative|Guild)\b", RegexOptions.Compiled);
+
     private static readonly Regex PersonalName = new(@"^\p{Lu}[\p{L}'’.-]+(?: \p{Lu}[\p{L}'’.-]+){1,3}$", RegexOptions.Compiled);
 
     /// <summary>The names a field holds: a string, a JSON array, or a list written as text ("['a', 'b']").</summary>
@@ -1379,6 +1382,9 @@ public class UniverseGraphService : IUniverseGraphService
         foreach (var n in state.Nodes.Values.Where(n => n.EntityId != null))
         {
             Index(n.Name, n.Id);
+            // A title is often named without its subtitle: "Counters" for "Counters (They Count Everything)".
+            var untitled = Regex.Replace(n.Name, @"\s*\([^)]*\)\s*$", "").Trim();
+            if (untitled.Length >= 6 && untitled != n.Name) Index(untitled, n.Id);
             if (n.Properties.TryGetValue("aliases", out var aliases))
                 foreach (var a in aliases.Split(',', StringSplitOptions.TrimEntries)) Index(a, n.Id);
         }
@@ -1406,6 +1412,9 @@ public class UniverseGraphService : IUniverseGraphService
             if (hit != null) return hit;
             var bare = Regex.Replace(name, @"\s*\([^)]*\)", "").Trim();
             if (bare.Length >= 3 && bare != name && (hit = Unique(bare)) != null) return hit;
+            // "The Lotus Syndicate / Lotus Syndicate": either spelling.
+            foreach (var part in name.Split(" / ", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Skip(name.Contains(" / ") ? 0 : 1))
+                if (part.Length >= 3 && (hit = Unique(part)) != null) return hit;
             if (role == EntityTypes.Organization)
             {
                 // A company named short, shouted or with a trailing word ("ARCTURUS DEFENSE", "Zheng",
@@ -1416,6 +1425,15 @@ public class UniverseGraphService : IUniverseGraphService
                         && x.Name.StartsWith(core, StringComparison.OrdinalIgnoreCase) && x.Name[core.Length] is ' ' or '-')
                     .Select(x => x.Node).Distinct().Take(2).ToList();
                 if (core.Length >= 4 && companies.Count == 1) return companies[0];
+            }
+            // A product named under another maker keeps its model and nickname: "Meridian Munitions Holdout-380
+            // 'Ankle Biter'" is the one record ending "Holdout-380 'Ankle Biter'".
+            var model = Regex.Match(name, @"\S+-\d+\S* ['‘’""][^'‘’""]+['‘’""]$");
+            if (model.Success)
+            {
+                var same = uniqueNames.Where(x => x.Name.EndsWith(model.Value, StringComparison.OrdinalIgnoreCase))
+                    .Select(x => x.Node).Distinct().Take(2).ToList();
+                if (same.Count == 1) return same[0];
             }
             if (name.Length is >= 28 and <= 30)  // ExtractPlaceName's 30-character cut
             {
@@ -1484,6 +1502,13 @@ public class UniverseGraphService : IUniverseGraphService
                 : outs.Any(e => e.RelationType is "wields" or "uses") ? "archetype"
                 : personalName.IsMatch(p.Name.Trim()) ? EntityTypes.Character
                 : ins.Any(e => state.Nodes.TryGetValue(e.Source, out var src) && src.NodeType == EntityTypes.Character) ? "archetype"
+                // A clone or synthetic designation on a person's name ("Elena Vasquez-9").
+                : DesignatedName.IsMatch(p.Name.Trim()) ? EntityTypes.Character
+                : GroupWord.IsMatch(p.Name) ? EntityTypes.Organization
+                // A model designation ("GCE-3", "IBK-0441") names a made thing.
+                : Regex.IsMatch(p.Name, @"\b[A-Z]{2,}-\d+\b") ? EntityTypes.Equipment
+                // A described group of people ("Criminal betting syndicates", "the Gray Zone communities").
+                : p.Name.Split(' ').Count(w => w.Length > 3 && char.IsLower(w[0])) >= 1 ? "archetype"
                 : null;
             if (role == null) continue;
             state.Nodes[p.Id] = p with { NodeType = role, Properties = new(p.Properties) { ["stub"] = "derived" } };
@@ -1716,7 +1741,13 @@ public class UniverseGraphService : IUniverseGraphService
                 var claimed = ordered.FirstOrDefault(e => string.Equals(e.EntityType, existing.NodeType, StringComparison.OrdinalIgnoreCase))
                               ?? ordered[0];
                 if (existing.EntityId == null)
-                    AddNodeQuiet(state, existing with { EntityId = claimed.Id });
+                    // A placeholder from a list field holds no type of its own: the record it turns out to be decides.
+                    AddNodeQuiet(state, existing with
+                    {
+                        EntityId = claimed.Id,
+                        NodeType = existing.NodeType == EntityTypes.Unknown && !string.IsNullOrWhiteSpace(claimed.EntityType)
+                            ? claimed.EntityType : existing.NodeType,
+                    });
                 else
                     state.EntityNodes.TryAdd(claimed.Id, nameSlug);
                 rest = ordered.Where(e => e.Id != claimed.Id).ToList();
@@ -1834,9 +1865,8 @@ public class UniverseGraphService : IUniverseGraphService
     /// dash or hyphen-surrounded-by-spaces) so it doesn't become the literal name of a graph
     /// node. Short, already-clean location strings pass through unchanged.
     /// </summary>
-    internal static string ExtractPlaceName(string location)
+    internal static string ExtractPlaceName(string location, int cleanThreshold = 30)
     {
-        const int cleanThreshold = 30;
         if (location.Length <= cleanThreshold) return location;
 
         var cutIdx = location.IndexOfAny(['—', '–', '(', ';']);
@@ -1918,7 +1948,7 @@ public class UniverseGraphService : IUniverseGraphService
             foreach (var related in d.RelatedEntities)
             {
                 if (string.IsNullOrWhiteSpace(related)) continue;
-                var relName = ExtractPlaceName(related);
+                var relName = ExtractPlaceName(related, 80);  // product names run long; 30 cut them in half
                 var relId = Slugify(relName);
                 if (!state.Nodes.ContainsKey(relId))
                     AddNode(state, new UniverseNode { Id = relId, Name = relName, NodeType = EntityTypes.Unknown });
