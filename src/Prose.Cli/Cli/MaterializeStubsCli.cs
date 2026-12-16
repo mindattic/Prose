@@ -44,8 +44,11 @@ public static class MaterializeStubsCli
         var graph = services.GetRequiredService<UniverseGraphService>();
         graph.EnsureFresh();
         var stubs = graph.AllNodes()
-            .Where(n => n.EntityId == null && n.Properties.GetValueOrDefault("stub") == "derived"
-                        && n.NodeType is EntityTypes.Organization or EntityTypes.Character
+            .Where(n => n.EntityId == null
+                        // A derived placeholder of either kind, or a company any builder left as a name only
+                        // (a weapon's maker read by the weaponry builder): the same thing, a maker with no record.
+                        && ((n.Properties.GetValueOrDefault("stub") == "derived" && n.NodeType is EntityTypes.Organization or EntityTypes.Character)
+                            || (n.NodeType == EntityTypes.Organization && LooksLikeAName(n.Name)))
                         && (only == null || n.NodeType == only)
                         // Markup or a label, not a name: "[[X|id]]", "Collective: Miriam …", a bare "Collective".
                         && n.Name.IndexOfAny(['[', ']', ':']) < 0 && !NotAName.Contains(n.Name.Trim()))
@@ -89,7 +92,10 @@ public static class MaterializeStubsCli
             stubs.Clear(); banned.Clear();
         }
         else
-            plans = stubs.Select(n => new Plan(Guid.CreateVersion7(), n.NodeType, n.Name,
+            // A place's regulars or a work's creator can be a company or group ("Lacuna Genomics", "Canticle Division",
+            // the band "NADIR FLUX"): such a name is written as an organization, never as a person.
+            plans = stubs.Select(n => new Plan(Guid.CreateVersion7(),
+                n.NodeType == EntityTypes.Character && GroupName(n.Name) ? EntityTypes.Organization : n.NodeType, n.Name,
                 (n.Properties.GetValueOrDefault("folded_names") ?? "")
                     .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Where(a => !string.Equals(a, n.Name, StringComparison.OrdinalIgnoreCase)).ToList(),
@@ -171,6 +177,16 @@ public static class MaterializeStubsCli
         Console.WriteLine("  resident graph rebuilt.");
         return 0;
     }
+
+    static bool GroupName(string name) =>
+        (name.Length > 3 && name == name.ToUpperInvariant() && name.Any(char.IsLetter))
+        || System.Text.RegularExpressions.Regex.IsMatch(name, @"\b(Genomics|Solutions|Systems|Labs?|Corp|Corporation|Corponation|Industries|Media|Network|Collective|Group|Holdings|Inc|Company|Consortium|Foundation|Institute|Agency|Authority|Union|Syndicate|Coalition|Society|Division|Department|Bureau|Program|Project|Council|Office|Unit|Works|Records|Studios|Press)\b");
+
+    /// <summary>A company's name, not a note: starts with a capital or digit, no clause punctuation, not "unknown …".</summary>
+    static bool LooksLikeAName(string name) =>
+        name.Length is >= 2 and <= 60 && (char.IsUpper(name[0]) || char.IsDigit(name[0]))
+        && name.IndexOfAny([';', '(', ')', '/', '—']) < 0
+        && !System.Text.RegularExpressions.Regex.IsMatch(name, @"^(unknown|multiple|various|self-made|n/a)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     sealed record Plan(Guid Id, string Type, string Name, List<string> Aliases, string Summary, string? Species);
 
