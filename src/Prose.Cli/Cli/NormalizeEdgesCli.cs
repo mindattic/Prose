@@ -66,6 +66,21 @@ public static class NormalizeEdgesCli
             .OrderBy(e => e.Id)
             .ToListAsync();
 
+        // --list <type>: read only. Every live stored link of that type with both ends' names and types and its wording,
+        // so a single wrong row can be judged on what it says and named by id in the map's "fixes".
+        var listType = Flag(args, "--list");
+        if (!string.IsNullOrWhiteSpace(listType))
+        {
+            var rows = edges.Where(e => e.RelationType == listType).ToList();
+            var ends = rows.SelectMany(e => new[] { e.SourceId, e.TargetId }).Distinct().ToList();
+            var names = await db.Entities.IgnoreQueryFilters().Where(x => ends.Contains(x.Id))
+                .Select(x => new { x.Id, x.Name, x.EntityType }).ToDictionaryAsync(x => x.Id);
+            string End(Guid id) => names.TryGetValue(id, out var n) ? $"{n.Name} [{n.EntityType}] {id}" : $"? {id}";
+            foreach (var e in rows)
+                Console.WriteLine($"{e.Id}\t{End(e.SourceId)}\t{End(e.TargetId)}\t{(e.Description ?? "").ReplaceLineEndings(" ")}");
+            return 0;
+        }
+
         var before = edges.GroupBy(e => e.RelationType).ToDictionary(g => g.Key, g => g.Count());
         var unmapped = new Dictionary<string, int>();
         int relabeled = 0, turned = 0, contextKept = 0;
@@ -111,6 +126,30 @@ public static class NormalizeEdgesCli
             }
         }
         Console.WriteLine($"  company-side product links turned around: {reoriented}");
+
+        // Single-row corrections the author's map names by id: a new source/target/type, or retire (soft delete).
+        int fixedRows = 0, retired = 0;
+        if (doc.RootElement.TryGetProperty("fixes", out var fixes))
+            foreach (var f in fixes.EnumerateArray())
+            {
+                var id = f.GetProperty("id").GetInt64();
+                var e = edges.FirstOrDefault(x => x.Id == id);
+                if (e == null) continue;  // already retired by an earlier run
+                bool changed;
+                if (f.TryGetProperty("retire", out var r) && r.GetBoolean()) { e.InvalidatedAt = DateTime.UtcNow; retired++; changed = true; }
+                else
+                {
+                    var (s0, t0, y0) = (e.SourceId, e.TargetId, e.RelationType);
+                    if (f.TryGetProperty("source", out var src)) e.SourceId = src.GetGuid();
+                    if (f.TryGetProperty("target", out var tgt)) e.TargetId = tgt.GetGuid();
+                    if (f.TryGetProperty("type", out var ty)) e.RelationType = ty.GetString()!;
+                    changed = (s0, t0, y0) != (e.SourceId, e.TargetId, e.RelationType);
+                    if (changed) fixedRows++;
+                }
+                if (changed && f.TryGetProperty("note", out var note) && note.GetString() is { Length: > 0 } why)
+                    e.Description = string.IsNullOrWhiteSpace(e.Description) ? why : $"{e.Description} | {why}";
+            }
+        Console.WriteLine($"  single-row fixes: {fixedRows} changed, {retired} retired");
 
         if (unmapped.Count > 0)
         {
