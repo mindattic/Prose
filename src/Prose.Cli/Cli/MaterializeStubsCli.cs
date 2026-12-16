@@ -14,7 +14,7 @@ namespace Prose.Cli;
 /// <c>prose --universe &lt;slug&gt; --materialize-stubs [--only organization|character] [--from list.json] [--apply]</c>
 ///
 /// --from: write an explicit, author-approved list instead, <c>[{"id","type","name","summary","species"?}]</c>
-/// (organization or character only; a record of that type and name that already exists is reported, not written).
+/// (organization, character, place or event; a record of that type and name that already exists is reported, not written).
 ///
 /// Makes a stub record for every name the graph build found in a record's fields that has no record of its own and
 /// that it typed as a company (a maker, seller, outlet or parent) or a named person (a speaker, reporter, creator):
@@ -83,10 +83,11 @@ public static class MaterializeStubsCli
             plans = doc.Select(x => new Plan(
                 Guid.Parse(x!["id"]!.GetValue<string>()), x["type"]!.GetValue<string>(), x["name"]!.GetValue<string>(), [],
                 x["summary"]!.GetValue<string>(), x["species"]?.GetValue<string>())).ToList();
-            var bad = plans.Where(p => p.Type is not (EntityTypes.Organization or EntityTypes.Character) || Banned(p.Name)).ToList();
+            // From an explicit list a place (a source's land) or an event (a chain's corruption) may be written too.
+            var bad = plans.Where(p => p.Type is not (EntityTypes.Organization or EntityTypes.Character or EntityTypes.Place or EntityTypes.Event) || Banned(p.Name)).ToList();
             if (bad.Count > 0)
             {
-                foreach (var b in bad) Console.Error.WriteLine($"[materialize-stubs] refused: {b.Type} {b.Name} (only organization or character; no banned names)");
+                foreach (var b in bad) Console.Error.WriteLine($"[materialize-stubs] refused: {b.Type} {b.Name} (only organization, character, place or event; no banned names)");
                 return 1;
             }
             stubs.Clear(); banned.Clear();
@@ -152,6 +153,11 @@ public static class MaterializeStubsCli
                     };
                     if (n.Species != null) ch.Species = n.Species;
                     await CharacterMapper.PersistAsync(db, id, ch);
+                }
+                else if (n.Type == EntityTypes.Place)
+                {
+                    await db.SaveChangesAsync();  // the Entities row first: the place row references it
+                    await PlaceMapper.PersistAsync(db, id, new DistrictData { Id = id.ToString("N"), Name = n.Name, Aliases = aliases, Description = summary });
                 }
                 made++;
             }
