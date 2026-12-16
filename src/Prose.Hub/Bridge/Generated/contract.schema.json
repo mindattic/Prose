@@ -1481,6 +1481,4837 @@
         ],
         "additionalProperties": false
       }
+    },
+    "wiki.repositories": {
+      "description": "Every repository (entity type) in the current universe, with counts (WikiService.ListRepositoriesAsync).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "repositories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "type",
+                "name",
+                "category",
+                "icon",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "repositories"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wiki.entities": {
+      "description": "One page of a repository index, optionally filtered; page defaults to 1, pageSize to 50 (WikiService.ListEntitiesAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "search": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Entity id (GUID)."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "slug",
+                "status",
+                "description"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rows",
+          "total"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wiki.resolve": {
+      "description": "Resolves type/slug to an entity id; the ambient universe wins a tie (WikiService.ResolveAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Entity id (GUID)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entityId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wiki.route": {
+      "description": "Where an entity chip's guid points (WikiService.GetRouteAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "description": "Entity id (GUID)."
+          }
+        },
+        "required": [
+          "entityId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "route": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "slug"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "route"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wiki.preview": {
+      "description": "The hover card for an entity chip; null when the entity is gone (WikiService.GetPreviewAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "description": "Entity id (GUID)."
+          }
+        },
+        "required": [
+          "entityId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "preview": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Entity id (GUID)."
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "typeName": {
+                    "type": "string",
+                    "description": "The repository's display name (Character), not its slug."
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "aliases": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "mentions": {
+                    "type": "integer",
+                    "description": "How many beats mention it, across the whole corpus."
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "type",
+                  "typeName",
+                  "status",
+                  "description",
+                  "aliases",
+                  "mentions"
+                ],
+                "additionalProperties": false,
+                "description": "The hover card for an entity chip (WikiService.EntityPreview)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "preview"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wiki.page": {
+      "description": "One wiki page, now or as of a past instant (WikiService.GetPageAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "description": "Entity id (GUID)."
+          },
+          "asOf": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Render the record as it stood then."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entityId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "header": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Entity id (GUID)."
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "grammarNote": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "description": "ISO 8601 UTC time."
+                      },
+                      "modifiedAt": {
+                        "type": "string",
+                        "description": "The concurrency token wiki.save expects back."
+                      },
+                      "universeId": {
+                        "type": "string",
+                        "description": "Universe id (GUID)."
+                      },
+                      "universeSlug": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "type",
+                      "name",
+                      "slug",
+                      "status",
+                      "description",
+                      "grammarNote",
+                      "createdAt",
+                      "modifiedAt",
+                      "universeId",
+                      "universeSlug"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "fields": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "description": "The record flattened to field path and value."
+                  },
+                  "related": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Entity id (GUID)."
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "relation": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "sentiment": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "type",
+                        "slug",
+                        "relation",
+                        "sentiment"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "appearances": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "nodeTitle": {
+                          "type": "string"
+                        },
+                        "nodeSlug": {
+                          "type": "string"
+                        },
+                        "nodeId": {
+                          "type": "string",
+                          "description": "Book node id (GUID)."
+                        },
+                        "beatNumber": {
+                          "type": "integer"
+                        },
+                        "handle": {
+                          "type": "string"
+                        },
+                        "excerpt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nodeTitle",
+                        "nodeSlug",
+                        "nodeId",
+                        "beatNumber",
+                        "handle",
+                        "excerpt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "versions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "sysStart": {
+                          "type": "string",
+                          "description": "ISO 8601 UTC time."
+                        },
+                        "tables": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "sysStart",
+                        "tables"
+                      ],
+                      "additionalProperties": false,
+                      "description": "One instant at which the entity changed, and which tables changed then (EntityVersion)."
+                    }
+                  },
+                  "mentionCount": {
+                    "type": "integer"
+                  },
+                  "recordFound": {
+                    "type": "boolean",
+                    "description": "False when the entity has no stored record, or did not exist at asOf."
+                  }
+                },
+                "required": [
+                  "header",
+                  "fields",
+                  "related",
+                  "appearances",
+                  "versions",
+                  "mentionCount",
+                  "recordFound"
+                ],
+                "additionalProperties": false,
+                "description": "Everything one wiki page shows (WikiService.EntityPage)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wiki.versions": {
+      "description": "An entity's version history (WikiService.GetVersionsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "description": "Entity id (GUID)."
+          }
+        },
+        "required": [
+          "entityId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sysStart": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "tables": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "sysStart",
+                "tables"
+              ],
+              "additionalProperties": false,
+              "description": "One instant at which the entity changed, and which tables changed then (EntityVersion)."
+            }
+          }
+        },
+        "required": [
+          "versions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wiki.diff": {
+      "description": "Field changes between two versions, or a version and now (WikiService.DiffAsync / DiffAgainstCurrentAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "description": "Entity id (GUID)."
+          },
+          "before": {
+            "type": "string",
+            "description": "ISO 8601 UTC time."
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Absent or null diffs against the record as it stands now."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entityId",
+          "before"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "before": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "after": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "added",
+                    "removed",
+                    "changed"
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "before",
+                "after",
+                "kind"
+              ],
+              "additionalProperties": false,
+              "description": "One field-level difference between two versions (FieldChange)."
+            }
+          }
+        },
+        "required": [
+          "changes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wiki.save": {
+      "description": "Saves an entity's description, status and grammar note (WikiService.SaveEntityAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "description": "Entity id (GUID)."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grammarNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expectedModifiedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "The header's modifiedAt as it was loaded; a newer one is a conflict."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entityId",
+          "description",
+          "status",
+          "grammarNote"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "type": "boolean"
+          },
+          "beatsFlagged": {
+            "type": "integer"
+          },
+          "modifiedAt": {
+            "type": "string",
+            "description": "ISO 8601 UTC time."
+          },
+          "conflict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "changed",
+          "beatsFlagged",
+          "modifiedAt",
+          "conflict"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wiki.mentionCount": {
+      "description": "How many beats a contradiction scan would examine; free (WikiService.CountMentioningBeatsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "description": "Entity id (GUID)."
+          }
+        },
+        "required": [
+          "entityId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "beats": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "beats"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "wiki.scanContradictions": {
+      "description": "Runs the paid LLM contradiction scan; only from an explicit author action (WikiService.ScanForContradictionsAsync).",
+      "timeoutMs": 600000,
+      "params": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "description": "Entity id (GUID)."
+          },
+          "maxBeats": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entityId",
+          "maxBeats"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "checked": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "beatId": {
+                  "type": "string",
+                  "description": "Beat id (GUID)."
+                },
+                "beatNumber": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "beatId",
+                "beatNumber",
+                "reason",
+                "snippet"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "costUsd": {
+            "type": "number"
+          },
+          "cancelled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "checked",
+          "skipped",
+          "hits",
+          "costUsd",
+          "cancelled"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts.universes": {
+      "description": "Every universe that has game texts, with counts by status (TextsUiService.ListUniversesAsync).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "universes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer"
+                },
+                "byStatus": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                },
+                "pending": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "slug",
+                "name",
+                "total",
+                "byStatus",
+                "pending"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "universes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts.list": {
+      "description": "A universe's texts at their newest version, filtered (TextsUiService.ListTextsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "all, draft, approved, published or retired."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "universe"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "liveVersion": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "draftVersion": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "title": {
+                  "type": "string"
+                },
+                "about": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "speakers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "place": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "chapter": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "openFindings": {
+                  "type": "integer"
+                },
+                "worstSeverity": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "key",
+                "status",
+                "version",
+                "liveVersion",
+                "draftVersion",
+                "title",
+                "about",
+                "speakers",
+                "place",
+                "order",
+                "chapter",
+                "openFindings",
+                "worstSeverity"
+              ],
+              "additionalProperties": false,
+              "description": "One text in the browse list (TextsUiService.TextRow)."
+            }
+          }
+        },
+        "required": [
+          "texts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts.queue": {
+      "description": "The approval queue: every pending draft, grouped by kind (TextsUiService.QueueAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "universe"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "drafts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Text id (its prose-text key id, not a GUID)."
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "key": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "integer"
+                      },
+                      "liveVersion": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "draftVersion": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "about": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "speakers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "place": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "order": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "chapter": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "openFindings": {
+                        "type": "integer"
+                      },
+                      "worstSeverity": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "kind",
+                      "key",
+                      "status",
+                      "version",
+                      "liveVersion",
+                      "draftVersion",
+                      "title",
+                      "about",
+                      "speakers",
+                      "place",
+                      "order",
+                      "chapter",
+                      "openFindings",
+                      "worstSeverity"
+                    ],
+                    "additionalProperties": false,
+                    "description": "One text in the browse list (TextsUiService.TextRow)."
+                  }
+                },
+                "withFindings": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "drafts",
+                "withFindings"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts.record": {
+      "description": "Every version of one text, oldest first (TextsUiService.GetRecordAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "Text id (its prose-text key id, not a GUID)."
+          }
+        },
+        "required": [
+          "universe",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Text id (its prose-text key id, not a GUID)."
+                  },
+                  "universe": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "retired": {
+                    "type": "boolean"
+                  },
+                  "retiredBy": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "retiredAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "ISO 8601 UTC time."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "versions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "version": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "about": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "speakers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "context": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "place": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "chapter": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "order": {
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "trigger": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "after": {
+                                  "anyOf": [
+                                    {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "place",
+                                "chapter",
+                                "order",
+                                "trigger",
+                                "after"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "payloadJson": {
+                          "type": "string",
+                          "description": "The version's payload as JSON text."
+                        },
+                        "hash": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "description": "ISO 8601 UTC time."
+                        },
+                        "createdBy": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "batch": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "approvedBy": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "approvedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "description": "ISO 8601 UTC time."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "publishedBy": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "publishedAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "description": "ISO 8601 UTC time."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "version",
+                        "status",
+                        "key",
+                        "about",
+                        "speakers",
+                        "context",
+                        "payloadJson",
+                        "hash",
+                        "createdAt",
+                        "createdBy",
+                        "batch",
+                        "approvedBy",
+                        "approvedAt",
+                        "publishedBy",
+                        "publishedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "universe",
+                  "kind",
+                  "retired",
+                  "retiredBy",
+                  "retiredAt",
+                  "versions"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "record"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts.findings": {
+      "description": "Every finding filed on one text, every version and status (TextsUiService.Findings).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "Text id (its prose-text key id, not a GUID)."
+          }
+        },
+        "required": [
+          "universe",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "Finding id."
+                },
+                "textId": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "version": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "category": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "detectedAt": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "resolvedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "textId",
+                "version",
+                "category",
+                "severity",
+                "status",
+                "summary",
+                "snippet",
+                "detectedAt",
+                "resolvedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "findings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts.approve": {
+      "description": "The author approves one version (TextsUiService.ApproveAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "Text id (its prose-text key id, not a GUID)."
+          },
+          "version": {
+            "type": "integer"
+          },
+          "by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "universe",
+          "id",
+          "version",
+          "by"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "textId": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "family": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "textId",
+                "version",
+                "family",
+                "code",
+                "category",
+                "severity",
+                "summary",
+                "snippet"
+              ],
+              "additionalProperties": false,
+              "description": "What a verifier found on one version of a text (ProseTextVerifier.TextFinding)."
+            }
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ids",
+          "errors",
+          "findings",
+          "success"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts.previewBulkApprove": {
+      "description": "What approving every pending draft of one kind would do, changing nothing (TextsUiService.PreviewBulkApproveAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "universe",
+          "kind",
+          "by"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "dryRun": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "hash": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "key",
+                "version",
+                "hash",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "published": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "hash": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "key",
+                "version",
+                "hash",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refused": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "key": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "version",
+                "errors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "textId": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "family": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "textId",
+                "version",
+                "family",
+                "code",
+                "category",
+                "severity",
+                "summary",
+                "snippet"
+              ],
+              "additionalProperties": false,
+              "description": "What a verifier found on one version of a text (ProseTextVerifier.TextFinding)."
+            }
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dryRun",
+          "kind",
+          "approved",
+          "published",
+          "refused",
+          "errors",
+          "findings",
+          "success"
+        ],
+        "additionalProperties": false,
+        "description": "The result of a bulk approve, or of its preview (ProseTextService.BulkResult)."
+      }
+    },
+    "texts.bulkApprove": {
+      "description": "The author approves every pending draft of one kind, after a preview (TextsUiService.BulkApproveAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "universe",
+          "kind",
+          "by"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "dryRun": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "approved": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "hash": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "key",
+                "version",
+                "hash",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "published": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "hash": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "key",
+                "version",
+                "hash",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "refused": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "key": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "version",
+                "errors"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "textId": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "family": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "textId",
+                "version",
+                "family",
+                "code",
+                "category",
+                "severity",
+                "summary",
+                "snippet"
+              ],
+              "additionalProperties": false,
+              "description": "What a verifier found on one version of a text (ProseTextVerifier.TextFinding)."
+            }
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dryRun",
+          "kind",
+          "approved",
+          "published",
+          "refused",
+          "errors",
+          "findings",
+          "success"
+        ],
+        "additionalProperties": false,
+        "description": "The result of a bulk approve, or of its preview (ProseTextService.BulkResult)."
+      }
+    },
+    "texts.verify": {
+      "description": "Runs the verifiers and files what they find; writes findings only (TextsUiService.VerifyAsync).",
+      "timeoutMs": 300000,
+      "params": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Absent or null verifies the whole universe."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "universe"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string"
+          },
+          "textsChecked": {
+            "type": "integer"
+          },
+          "versionsChecked": {
+            "type": "integer"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "textId": {
+                  "type": "string",
+                  "description": "Text id (its prose-text key id, not a GUID)."
+                },
+                "version": {
+                  "type": "integer"
+                },
+                "family": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "textId",
+                "version",
+                "family",
+                "code",
+                "category",
+                "severity",
+                "summary",
+                "snippet"
+              ],
+              "additionalProperties": false,
+              "description": "What a verifier found on one version of a text (ProseTextVerifier.TextFinding)."
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "universe",
+          "textsChecked",
+          "versionsChecked",
+          "findings",
+          "errors",
+          "success"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "texts.triage": {
+      "description": "Marks a text finding triaged (TextsUiService.Triage).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "findingId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "findingId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "texts.dismiss": {
+      "description": "Dismisses a text finding (TextsUiService.Dismiss).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "findingId": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "findingId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "discuss.forBeat": {
+      "description": "Every thread on a beat, re-anchored against the beat as it stands now (DiscussionUiService.ForBeatAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "beatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "threads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "thread": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Thread id (GUID)."
+                    },
+                    "bookNodeId": {
+                      "type": "string",
+                      "description": "Book node id (GUID)."
+                    },
+                    "targetKind": {
+                      "type": "string"
+                    },
+                    "targetId": {
+                      "type": "string",
+                      "description": "Target id (GUID)."
+                    },
+                    "targetField": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "beatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "anchorQuote": {
+                      "type": "string"
+                    },
+                    "anchorPrefix": {
+                      "type": "string"
+                    },
+                    "anchorSuffix": {
+                      "type": "string"
+                    },
+                    "anchorStart": {
+                      "type": "integer"
+                    },
+                    "anchorEnd": {
+                      "type": "integer"
+                    },
+                    "state": {
+                      "type": "string",
+                      "description": "live, detached or resolved."
+                    },
+                    "title": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "bookNodeId",
+                    "targetKind",
+                    "targetId",
+                    "targetField",
+                    "beatId",
+                    "anchorQuote",
+                    "anchorPrefix",
+                    "anchorSuffix",
+                    "anchorStart",
+                    "anchorEnd",
+                    "state",
+                    "title"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A discussion thread (DiscussionThread)."
+                },
+                "anchor": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "type": "string",
+                      "description": "How the anchor was found again (AnchorOutcome), e.g. exact or detached."
+                    },
+                    "start": {
+                      "type": "integer"
+                    },
+                    "end": {
+                      "type": "integer"
+                    },
+                    "found": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "outcome",
+                    "start",
+                    "end",
+                    "found"
+                  ],
+                  "additionalProperties": false
+                },
+                "turnCount": {
+                  "type": "integer"
+                },
+                "lastLine": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "thread",
+                "anchor",
+                "turnCount",
+                "lastLine"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "threads"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "discuss.turns": {
+      "description": "A thread's turns, oldest first (DiscussionUiService.TurnsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "Thread id (GUID)."
+          }
+        },
+        "required": [
+          "threadId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "turns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "blocks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "quote",
+                          "choice",
+                          "proposal",
+                          "confirm",
+                          "table",
+                          "chart"
+                        ]
+                      },
+                      "markdown": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "text"
+                      },
+                      "beatId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "description": "Beat id (GUID)."
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "quote"
+                      },
+                      "excerpt": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "quote"
+                      },
+                      "label": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "quote"
+                      },
+                      "question": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "choice"
+                      },
+                      "options": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string"
+                                },
+                                "detail": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "detail"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "choice"
+                      },
+                      "multiSelect": {
+                        "anyOf": [
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "choice"
+                      },
+                      "proposalId": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "description": "Proposal id (GUID)."
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "proposal"
+                      },
+                      "restatement": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "confirm"
+                      },
+                      "steps": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "confirm"
+                      },
+                      "caution": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "confirm"
+                      },
+                      "columns": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "table"
+                      },
+                      "rows": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "table"
+                      },
+                      "caption": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "table"
+                      },
+                      "title": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "chart"
+                      },
+                      "bars": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "value"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "chart"
+                      },
+                      "unit": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "description": "chart"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "additionalProperties": false,
+                    "description": "One block of a turn (DiscussionBlock); type says which of the optional fields are set."
+                  }
+                },
+                "at": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "cost": {
+                  "type": "number"
+                },
+                "spoken": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "role",
+                "blocks",
+                "at",
+                "cost",
+                "spoken"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "turns"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "discuss.start": {
+      "description": "Opens a thread on a selected passage and answers its first question; thread is null when the selection is no longer in the beat. Fails when no API key is configured (DiscussionUiService.StartAsync).",
+      "timeoutMs": 300000,
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          },
+          "span": {
+            "type": "object",
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "prefix": {
+                "type": "string"
+              },
+              "suffix": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "quote",
+              "prefix",
+              "suffix"
+            ],
+            "additionalProperties": false,
+            "description": "The selection, in beat markup."
+          },
+          "question": {
+            "type": "string"
+          },
+          "intent": {
+            "type": "string"
+          },
+          "inputMode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "typed (default) or voice."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audioPath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requestId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When set, the answer streams as discuss.delta events carrying this id."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "beatId",
+          "span",
+          "question",
+          "intent"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "thread": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Thread id (GUID)."
+                  },
+                  "bookNodeId": {
+                    "type": "string",
+                    "description": "Book node id (GUID)."
+                  },
+                  "targetKind": {
+                    "type": "string"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "description": "Target id (GUID)."
+                  },
+                  "targetField": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "beatId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "Beat id (GUID)."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "anchorQuote": {
+                    "type": "string"
+                  },
+                  "anchorPrefix": {
+                    "type": "string"
+                  },
+                  "anchorSuffix": {
+                    "type": "string"
+                  },
+                  "anchorStart": {
+                    "type": "integer"
+                  },
+                  "anchorEnd": {
+                    "type": "integer"
+                  },
+                  "state": {
+                    "type": "string",
+                    "description": "live, detached or resolved."
+                  },
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "bookNodeId",
+                  "targetKind",
+                  "targetId",
+                  "targetField",
+                  "beatId",
+                  "anchorQuote",
+                  "anchorPrefix",
+                  "anchorSuffix",
+                  "anchorStart",
+                  "anchorEnd",
+                  "state",
+                  "title"
+                ],
+                "additionalProperties": false,
+                "description": "A discussion thread (DiscussionThread)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "thread"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "discuss.ask": {
+      "description": "Asks a follow-up on a thread. Fails when no API key is configured (DiscussionUiService.AskAsync).",
+      "timeoutMs": 300000,
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread id (GUID)."
+          },
+          "question": {
+            "type": "string"
+          },
+          "intent": {
+            "type": "string"
+          },
+          "inputMode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "typed (default) or voice."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "audioPath": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requestId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "When set, the answer streams as discuss.delta events carrying this id."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "beatId",
+          "threadId",
+          "question",
+          "intent"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "discuss.proposal": {
+      "description": "One proposal, with whether it was applied (DiscussionUiService.ProposalAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "proposalId": {
+            "type": "string",
+            "description": "Proposal id (GUID)."
+          }
+        },
+        "required": [
+          "proposalId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "proposal": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Proposal id (GUID)."
+                  },
+                  "replacement": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "applied": {
+                    "type": "boolean"
+                  },
+                  "blocker": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "replacement",
+                  "status",
+                  "applied",
+                  "blocker"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "proposal"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "discuss.approve": {
+      "description": "Writes an approved proposal and reviews what it left disagreeing (DiscussionUiService.ApproveAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread id (GUID)."
+          },
+          "proposalId": {
+            "type": "string",
+            "description": "Proposal id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "beatId",
+          "threadId",
+          "proposalId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "boolean"
+          },
+          "newText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "refusal": {
+            "type": "string"
+          },
+          "removedText": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "applied",
+          "newText",
+          "reason",
+          "refusal",
+          "removedText"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "discuss.reject": {
+      "description": "Rejects a proposal (DiscussionUiService.RejectProposalAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "proposalId": {
+            "type": "string",
+            "description": "Proposal id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "proposalId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "discuss.export": {
+      "description": "The whole conversation as markdown; null when the thread is gone (DiscussionUiService.ExportThreadAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "threadId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "markdown": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "markdown"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "discuss.resolve": {
+      "description": "Marks a thread resolved (DiscussionUiService.ResolveAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "Thread id (GUID)."
+          }
+        },
+        "required": [
+          "threadId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "discuss.reopen": {
+      "description": "Reopens a resolved thread (DiscussionUiService.ReopenAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "threadId": {
+            "type": "string",
+            "description": "Thread id (GUID)."
+          }
+        },
+        "required": [
+          "threadId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "findings.forBook": {
+      "description": "The open book's untriaged findings, most severe first (FindingsUiService.ForBookAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "includeTriaged": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bookNodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "Finding id."
+                },
+                "category": {
+                  "type": "string"
+                },
+                "severity": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "snippet": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "detectedAt": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "beatId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Beat id (GUID)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "beatNumber": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "category",
+                "severity",
+                "summary",
+                "snippet",
+                "detectedAt",
+                "beatId",
+                "beatNumber"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "findings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "findings.triage": {
+      "description": "Marks a finding triaged (FindingsUiService.Triage).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Finding id."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "findings.dismiss": {
+      "description": "Dismisses a finding (FindingsUiService.Dismiss).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Finding id."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "ledger.load": {
+      "description": "A book's trial balance, its obligations and their shapes (LedgerUiService.LoadAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "balance": {
+            "type": "object",
+            "properties": {
+              "nodeId": {
+                "type": "string",
+                "description": "Book node id (GUID)."
+              },
+              "chapterOrdinal": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "chapterCount": {
+                "type": "integer"
+              },
+              "totalBeats": {
+                "type": "integer"
+              },
+              "scannedBeats": {
+                "type": "integer"
+              },
+              "opened": {
+                "type": "integer"
+              },
+              "advanced": {
+                "type": "integer"
+              },
+              "closed": {
+                "type": "integer"
+              },
+              "dropped": {
+                "type": "integer"
+              },
+              "deferred": {
+                "type": "integer"
+              },
+              "withdrawn": {
+                "type": "integer"
+              },
+              "carriedForward": {
+                "type": "integer"
+              },
+              "overdueWithoutDecision": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Obligation id (GUID)."
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "provenance": {
+                      "type": "string"
+                    },
+                    "originChapter": {
+                      "type": "integer"
+                    },
+                    "originBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originTrust": {
+                      "type": "string"
+                    },
+                    "closingChapter": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "due": {
+                      "type": "string"
+                    },
+                    "overdue": {
+                      "type": "boolean"
+                    },
+                    "authorLocked": {
+                      "type": "boolean"
+                    },
+                    "entityName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "trigger": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "authorNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "droppedReason": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "description",
+                    "state",
+                    "provenance",
+                    "originChapter",
+                    "originBeatId",
+                    "originQuote",
+                    "originTrust",
+                    "closingChapter",
+                    "closingBeatId",
+                    "closingQuote",
+                    "due",
+                    "overdue",
+                    "authorLocked",
+                    "entityName",
+                    "trigger",
+                    "authorNote",
+                    "droppedReason",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false,
+                  "description": "One narrative obligation (NarrativeObligationService.ObligationView)."
+                }
+              },
+              "openedHere": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Obligation id (GUID)."
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "provenance": {
+                      "type": "string"
+                    },
+                    "originChapter": {
+                      "type": "integer"
+                    },
+                    "originBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originTrust": {
+                      "type": "string"
+                    },
+                    "closingChapter": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "due": {
+                      "type": "string"
+                    },
+                    "overdue": {
+                      "type": "boolean"
+                    },
+                    "authorLocked": {
+                      "type": "boolean"
+                    },
+                    "entityName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "trigger": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "authorNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "droppedReason": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "description",
+                    "state",
+                    "provenance",
+                    "originChapter",
+                    "originBeatId",
+                    "originQuote",
+                    "originTrust",
+                    "closingChapter",
+                    "closingBeatId",
+                    "closingQuote",
+                    "due",
+                    "overdue",
+                    "authorLocked",
+                    "entityName",
+                    "trigger",
+                    "authorNote",
+                    "droppedReason",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false,
+                  "description": "One narrative obligation (NarrativeObligationService.ObligationView)."
+                }
+              },
+              "closedHere": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Obligation id (GUID)."
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "provenance": {
+                      "type": "string"
+                    },
+                    "originChapter": {
+                      "type": "integer"
+                    },
+                    "originBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originTrust": {
+                      "type": "string"
+                    },
+                    "closingChapter": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "due": {
+                      "type": "string"
+                    },
+                    "overdue": {
+                      "type": "boolean"
+                    },
+                    "authorLocked": {
+                      "type": "boolean"
+                    },
+                    "entityName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "trigger": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "authorNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "droppedReason": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "description",
+                    "state",
+                    "provenance",
+                    "originChapter",
+                    "originBeatId",
+                    "originQuote",
+                    "originTrust",
+                    "closingChapter",
+                    "closingBeatId",
+                    "closingQuote",
+                    "due",
+                    "overdue",
+                    "authorLocked",
+                    "entityName",
+                    "trigger",
+                    "authorNote",
+                    "droppedReason",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false,
+                  "description": "One narrative obligation (NarrativeObligationService.ObligationView)."
+                }
+              },
+              "staleClosures": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Obligation id (GUID)."
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "provenance": {
+                      "type": "string"
+                    },
+                    "originChapter": {
+                      "type": "integer"
+                    },
+                    "originBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originTrust": {
+                      "type": "string"
+                    },
+                    "closingChapter": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "due": {
+                      "type": "string"
+                    },
+                    "overdue": {
+                      "type": "boolean"
+                    },
+                    "authorLocked": {
+                      "type": "boolean"
+                    },
+                    "entityName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "trigger": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "authorNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "droppedReason": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "description",
+                    "state",
+                    "provenance",
+                    "originChapter",
+                    "originBeatId",
+                    "originQuote",
+                    "originTrust",
+                    "closingChapter",
+                    "closingBeatId",
+                    "closingQuote",
+                    "due",
+                    "overdue",
+                    "authorLocked",
+                    "entityName",
+                    "trigger",
+                    "authorNote",
+                    "droppedReason",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false,
+                  "description": "One narrative obligation (NarrativeObligationService.ObligationView)."
+                }
+              },
+              "danglingOrigins": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Obligation id (GUID)."
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "provenance": {
+                      "type": "string"
+                    },
+                    "originChapter": {
+                      "type": "integer"
+                    },
+                    "originBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originTrust": {
+                      "type": "string"
+                    },
+                    "closingChapter": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "due": {
+                      "type": "string"
+                    },
+                    "overdue": {
+                      "type": "boolean"
+                    },
+                    "authorLocked": {
+                      "type": "boolean"
+                    },
+                    "entityName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "trigger": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "authorNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "droppedReason": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "description",
+                    "state",
+                    "provenance",
+                    "originChapter",
+                    "originBeatId",
+                    "originQuote",
+                    "originTrust",
+                    "closingChapter",
+                    "closingBeatId",
+                    "closingQuote",
+                    "due",
+                    "overdue",
+                    "authorLocked",
+                    "entityName",
+                    "trigger",
+                    "authorNote",
+                    "droppedReason",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false,
+                  "description": "One narrative obligation (NarrativeObligationService.ObligationView)."
+                }
+              },
+              "balanced": {
+                "type": "boolean"
+              },
+              "couldNotLook": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "nodeId",
+              "chapterOrdinal",
+              "chapterCount",
+              "totalBeats",
+              "scannedBeats",
+              "opened",
+              "advanced",
+              "closed",
+              "dropped",
+              "deferred",
+              "withdrawn",
+              "carriedForward",
+              "overdueWithoutDecision",
+              "openedHere",
+              "closedHere",
+              "staleClosures",
+              "danglingOrigins",
+              "balanced",
+              "couldNotLook"
+            ],
+            "additionalProperties": false
+          },
+          "all": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Obligation id (GUID)."
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "provenance": {
+                  "type": "string"
+                },
+                "originChapter": {
+                  "type": "integer"
+                },
+                "originBeatId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Beat id (GUID)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "originQuote": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "originTrust": {
+                  "type": "string"
+                },
+                "closingChapter": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "closingBeatId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Beat id (GUID)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "closingQuote": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "due": {
+                  "type": "string"
+                },
+                "overdue": {
+                  "type": "boolean"
+                },
+                "authorLocked": {
+                  "type": "boolean"
+                },
+                "entityName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "trigger": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "authorNote": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "droppedReason": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "description",
+                "state",
+                "provenance",
+                "originChapter",
+                "originBeatId",
+                "originQuote",
+                "originTrust",
+                "closingChapter",
+                "closingBeatId",
+                "closingQuote",
+                "due",
+                "overdue",
+                "authorLocked",
+                "entityName",
+                "trigger",
+                "authorNote",
+                "droppedReason",
+                "createdAt"
+              ],
+              "additionalProperties": false,
+              "description": "One narrative obligation (NarrativeObligationService.ObligationView)."
+            }
+          },
+          "shapes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "obligation": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Obligation id (GUID)."
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "provenance": {
+                      "type": "string"
+                    },
+                    "originChapter": {
+                      "type": "integer"
+                    },
+                    "originBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "originTrust": {
+                      "type": "string"
+                    },
+                    "closingChapter": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingBeatId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "closingQuote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "due": {
+                      "type": "string"
+                    },
+                    "overdue": {
+                      "type": "boolean"
+                    },
+                    "authorLocked": {
+                      "type": "boolean"
+                    },
+                    "entityName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "trigger": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "authorNote": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "droppedReason": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "description",
+                    "state",
+                    "provenance",
+                    "originChapter",
+                    "originBeatId",
+                    "originQuote",
+                    "originTrust",
+                    "closingChapter",
+                    "closingBeatId",
+                    "closingQuote",
+                    "due",
+                    "overdue",
+                    "authorLocked",
+                    "entityName",
+                    "trigger",
+                    "authorNote",
+                    "droppedReason",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false,
+                  "description": "One narrative obligation (NarrativeObligationService.ObligationView)."
+                },
+                "plantedAt": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "paidAt": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "span": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "open": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "obligation",
+                "plantedAt",
+                "paidAt",
+                "span",
+                "open"
+              ],
+              "additionalProperties": false,
+              "description": "How far the book held a promise open, in beats."
+            }
+          }
+        },
+        "required": [
+          "balance",
+          "all",
+          "shapes"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "state": {
@@ -1580,5 +6411,24 @@
       "description": "The hub slice: whether the Hub is starting, running or stopping, which process and build it is, and the last health check."
     }
   },
-  "events": {}
+  "events": {
+    "discuss.delta": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "The requestId the discuss.start or discuss.ask call sent."
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "requestId",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "A piece of a discussion answer as it is generated."
+    }
+  }
 }

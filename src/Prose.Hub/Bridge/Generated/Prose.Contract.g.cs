@@ -321,6 +321,708 @@ public sealed record ReadMarksParams(
 public sealed record ReadMarks(
     [property: JsonPropertyName("byBeat")] IReadOnlyDictionary<string, long> ByBeat);
 
+public sealed record WikiRepositoriesParams();
+
+public sealed record WikiRepository(
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("category")] string Category,
+    [property: JsonPropertyName("icon")] string Icon,
+    [property: JsonPropertyName("count")] long Count);
+
+public sealed record WikiRepositories(
+    [property: JsonPropertyName("repositories")] IReadOnlyList<WikiRepository> Repositories);
+
+public sealed record WikiEntitiesParams(
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("search"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Search = null,
+    [property: JsonPropertyName("page"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Page = null,
+    [property: JsonPropertyName("pageSize"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? PageSize = null);
+
+/// <param name="Id">Entity id (GUID).</param>
+public sealed record WikiEntityListItem(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("slug")] string Slug,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("description")] string? Description);
+
+public sealed record WikiEntityList(
+    [property: JsonPropertyName("rows")] IReadOnlyList<WikiEntityListItem> Rows,
+    [property: JsonPropertyName("total")] long Total);
+
+public sealed record WikiResolveParams(
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("slug")] string Slug);
+
+public sealed record WikiResolveResult(
+    [property: JsonPropertyName("entityId")] string? EntityId);
+
+/// <param name="EntityId">Entity id (GUID).</param>
+public sealed record WikiRouteParams(
+    [property: JsonPropertyName("entityId")] string EntityId);
+
+public sealed record WikiRoute(
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("slug")] string Slug);
+
+public sealed record WikiRouteResult(
+    [property: JsonPropertyName("route")] WikiRoute? Route);
+
+/// <param name="EntityId">Entity id (GUID).</param>
+public sealed record WikiPreviewParams(
+    [property: JsonPropertyName("entityId")] string EntityId);
+
+/// <summary>The hover card for an entity chip (WikiService.EntityPreview).</summary>
+/// <param name="Id">Entity id (GUID).</param>
+/// <param name="TypeName">The repository's display name (Character), not its slug.</param>
+/// <param name="Mentions">How many beats mention it, across the whole corpus.</param>
+public sealed record WikiEntityPreview(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("typeName")] string TypeName,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("description")] string? Description,
+    [property: JsonPropertyName("aliases")] IReadOnlyList<string> Aliases,
+    [property: JsonPropertyName("mentions")] long Mentions);
+
+public sealed record WikiPreviewResult(
+    [property: JsonPropertyName("preview")] WikiEntityPreview? Preview);
+
+/// <param name="EntityId">Entity id (GUID).</param>
+public sealed record WikiPageParams(
+    [property: JsonPropertyName("entityId")] string EntityId,
+    [property: JsonPropertyName("asOf"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AsOf = null);
+
+/// <param name="Id">Entity id (GUID).</param>
+/// <param name="CreatedAt">ISO 8601 UTC time.</param>
+/// <param name="ModifiedAt">The concurrency token wiki.save expects back.</param>
+/// <param name="UniverseId">Universe id (GUID).</param>
+public sealed record WikiEntityHeader(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("slug")] string Slug,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("description")] string? Description,
+    [property: JsonPropertyName("grammarNote")] string? GrammarNote,
+    [property: JsonPropertyName("createdAt")] string CreatedAt,
+    [property: JsonPropertyName("modifiedAt")] string ModifiedAt,
+    [property: JsonPropertyName("universeId")] string UniverseId,
+    [property: JsonPropertyName("universeSlug")] string UniverseSlug);
+
+/// <param name="Id">Entity id (GUID).</param>
+public sealed record WikiRelatedEntity(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("slug")] string Slug,
+    [property: JsonPropertyName("relation")] string? Relation,
+    [property: JsonPropertyName("sentiment")] string Sentiment);
+
+/// <param name="NodeId">Book node id (GUID).</param>
+public sealed record WikiBeatMention(
+    [property: JsonPropertyName("nodeTitle")] string NodeTitle,
+    [property: JsonPropertyName("nodeSlug")] string NodeSlug,
+    [property: JsonPropertyName("nodeId")] string NodeId,
+    [property: JsonPropertyName("beatNumber")] long BeatNumber,
+    [property: JsonPropertyName("handle")] string Handle,
+    [property: JsonPropertyName("excerpt")] string Excerpt);
+
+/// <summary>One instant at which the entity changed, and which tables changed then (EntityVersion).</summary>
+/// <param name="SysStart">ISO 8601 UTC time.</param>
+public sealed record WikiEntityVersion(
+    [property: JsonPropertyName("sysStart")] string SysStart,
+    [property: JsonPropertyName("tables")] IReadOnlyList<string> Tables);
+
+/// <summary>Everything one wiki page shows (WikiService.EntityPage).</summary>
+/// <param name="Fields">The record flattened to field path and value.</param>
+/// <param name="RecordFound">False when the entity has no stored record, or did not exist at asOf.</param>
+public sealed record WikiEntityPage(
+    [property: JsonPropertyName("header")] WikiEntityHeader Header,
+    [property: JsonPropertyName("fields")] IReadOnlyDictionary<string, string?> Fields,
+    [property: JsonPropertyName("related")] IReadOnlyList<WikiRelatedEntity> Related,
+    [property: JsonPropertyName("appearances")] IReadOnlyList<WikiBeatMention> Appearances,
+    [property: JsonPropertyName("versions")] IReadOnlyList<WikiEntityVersion> Versions,
+    [property: JsonPropertyName("mentionCount")] long MentionCount,
+    [property: JsonPropertyName("recordFound")] bool RecordFound);
+
+public sealed record WikiPageResult(
+    [property: JsonPropertyName("page")] WikiEntityPage? Page);
+
+/// <param name="EntityId">Entity id (GUID).</param>
+public sealed record WikiVersionsParams(
+    [property: JsonPropertyName("entityId")] string EntityId);
+
+public sealed record WikiVersions(
+    [property: JsonPropertyName("versions")] IReadOnlyList<WikiEntityVersion> Versions);
+
+/// <param name="EntityId">Entity id (GUID).</param>
+/// <param name="Before">ISO 8601 UTC time.</param>
+public sealed record WikiDiffParams(
+    [property: JsonPropertyName("entityId")] string EntityId,
+    [property: JsonPropertyName("before")] string Before,
+    [property: JsonPropertyName("after"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? After = null);
+
+[JsonConverter(typeof(JsonStringEnumConverter<WikiFieldChangeKind>))]
+public enum WikiFieldChangeKind
+{
+    [JsonStringEnumMemberName("added")] Added,
+    [JsonStringEnumMemberName("removed")] Removed,
+    [JsonStringEnumMemberName("changed")] Changed,
+}
+
+/// <summary>One field-level difference between two versions (FieldChange).</summary>
+public sealed record WikiFieldChange(
+    [property: JsonPropertyName("field")] string Field,
+    [property: JsonPropertyName("before")] string? Before,
+    [property: JsonPropertyName("after")] string? After,
+    [property: JsonPropertyName("kind")] WikiFieldChangeKind Kind);
+
+public sealed record WikiDiff(
+    [property: JsonPropertyName("changes")] IReadOnlyList<WikiFieldChange> Changes);
+
+/// <param name="EntityId">Entity id (GUID).</param>
+public sealed record WikiSaveParams(
+    [property: JsonPropertyName("entityId")] string EntityId,
+    [property: JsonPropertyName("description")] string? Description,
+    [property: JsonPropertyName("status")] string? Status,
+    [property: JsonPropertyName("grammarNote")] string? GrammarNote,
+    [property: JsonPropertyName("expectedModifiedAt"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ExpectedModifiedAt = null);
+
+/// <param name="ModifiedAt">ISO 8601 UTC time.</param>
+public sealed record WikiSaveOutcome(
+    [property: JsonPropertyName("changed")] bool Changed,
+    [property: JsonPropertyName("beatsFlagged")] long BeatsFlagged,
+    [property: JsonPropertyName("modifiedAt")] string ModifiedAt,
+    [property: JsonPropertyName("conflict")] string? Conflict);
+
+/// <param name="EntityId">Entity id (GUID).</param>
+public sealed record WikiMentionCountParams(
+    [property: JsonPropertyName("entityId")] string EntityId);
+
+public sealed record WikiMentionCount(
+    [property: JsonPropertyName("beats")] long Beats);
+
+/// <param name="EntityId">Entity id (GUID).</param>
+public sealed record WikiScanContradictionsParams(
+    [property: JsonPropertyName("entityId")] string EntityId,
+    [property: JsonPropertyName("maxBeats")] long MaxBeats);
+
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record WikiContradictionHit(
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("beatNumber")] long BeatNumber,
+    [property: JsonPropertyName("reason")] string Reason,
+    [property: JsonPropertyName("snippet")] string Snippet);
+
+public sealed record WikiContradictionScan(
+    [property: JsonPropertyName("checked")] long Checked,
+    [property: JsonPropertyName("skipped")] long Skipped,
+    [property: JsonPropertyName("hits")] IReadOnlyList<WikiContradictionHit> Hits,
+    [property: JsonPropertyName("costUsd")] double CostUsd,
+    [property: JsonPropertyName("cancelled")] bool Cancelled);
+
+public sealed record TextsUniversesParams();
+
+public sealed record TextsUniverse(
+    [property: JsonPropertyName("slug")] string Slug,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("total")] long Total,
+    [property: JsonPropertyName("byStatus")] IReadOnlyDictionary<string, long> ByStatus,
+    [property: JsonPropertyName("pending")] long Pending);
+
+public sealed record TextsUniverses(
+    [property: JsonPropertyName("universes")] IReadOnlyList<TextsUniverse> Universes);
+
+public sealed record TextsListParams(
+    [property: JsonPropertyName("universe")] string Universe,
+    [property: JsonPropertyName("kind"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Kind = null,
+    [property: JsonPropertyName("key"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Key = null,
+    [property: JsonPropertyName("entity"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Entity = null,
+    [property: JsonPropertyName("status"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Status = null);
+
+/// <summary>One text in the browse list (TextsUiService.TextRow).</summary>
+/// <param name="Id">Text id (its prose-text key id, not a GUID).</param>
+public sealed record TextsRow(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("key")] string Key,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("version")] long Version,
+    [property: JsonPropertyName("liveVersion")] long? LiveVersion,
+    [property: JsonPropertyName("draftVersion")] long? DraftVersion,
+    [property: JsonPropertyName("title")] string Title,
+    [property: JsonPropertyName("about")] IReadOnlyList<string> About,
+    [property: JsonPropertyName("speakers")] IReadOnlyList<string> Speakers,
+    [property: JsonPropertyName("place")] string? Place,
+    [property: JsonPropertyName("order")] double? Order,
+    [property: JsonPropertyName("chapter")] string? Chapter,
+    [property: JsonPropertyName("openFindings")] long OpenFindings,
+    [property: JsonPropertyName("worstSeverity")] string? WorstSeverity);
+
+public sealed record TextsList(
+    [property: JsonPropertyName("texts")] IReadOnlyList<TextsRow> Texts);
+
+public sealed record TextsQueueParams(
+    [property: JsonPropertyName("universe")] string Universe);
+
+public sealed record TextsQueueGroup(
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("drafts")] IReadOnlyList<TextsRow> Drafts,
+    [property: JsonPropertyName("withFindings")] long WithFindings);
+
+public sealed record TextsQueue(
+    [property: JsonPropertyName("groups")] IReadOnlyList<TextsQueueGroup> Groups);
+
+/// <param name="Id">Text id (its prose-text key id, not a GUID).</param>
+public sealed record TextsRecordParams(
+    [property: JsonPropertyName("universe")] string Universe,
+    [property: JsonPropertyName("id")] string Id);
+
+public sealed record TextsContext(
+    [property: JsonPropertyName("place")] string? Place,
+    [property: JsonPropertyName("chapter")] string? Chapter,
+    [property: JsonPropertyName("order")] double? Order,
+    [property: JsonPropertyName("trigger")] string? Trigger,
+    [property: JsonPropertyName("after")] IReadOnlyList<string>? After);
+
+/// <param name="PayloadJson">The version's payload as JSON text.</param>
+/// <param name="CreatedAt">ISO 8601 UTC time.</param>
+public sealed record TextsVersion(
+    [property: JsonPropertyName("version")] long Version,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("key")] string Key,
+    [property: JsonPropertyName("about")] IReadOnlyList<string> About,
+    [property: JsonPropertyName("speakers")] IReadOnlyList<string> Speakers,
+    [property: JsonPropertyName("context")] TextsContext? Context,
+    [property: JsonPropertyName("payloadJson")] string PayloadJson,
+    [property: JsonPropertyName("hash")] string Hash,
+    [property: JsonPropertyName("createdAt")] string CreatedAt,
+    [property: JsonPropertyName("createdBy")] string? CreatedBy,
+    [property: JsonPropertyName("batch")] string? Batch,
+    [property: JsonPropertyName("approvedBy")] string? ApprovedBy,
+    [property: JsonPropertyName("approvedAt")] string? ApprovedAt,
+    [property: JsonPropertyName("publishedBy")] string? PublishedBy,
+    [property: JsonPropertyName("publishedAt")] string? PublishedAt);
+
+/// <param name="Id">Text id (its prose-text key id, not a GUID).</param>
+public sealed record TextsRecord(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("universe")] string Universe,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("retired")] bool Retired,
+    [property: JsonPropertyName("retiredBy")] string? RetiredBy,
+    [property: JsonPropertyName("retiredAt")] string? RetiredAt,
+    [property: JsonPropertyName("versions")] IReadOnlyList<TextsVersion> Versions);
+
+public sealed record TextsRecordResult(
+    [property: JsonPropertyName("record")] TextsRecord? Record);
+
+/// <param name="Id">Text id (its prose-text key id, not a GUID).</param>
+public sealed record TextsFindingsParams(
+    [property: JsonPropertyName("universe")] string Universe,
+    [property: JsonPropertyName("id")] string Id);
+
+/// <param name="Id">Finding id.</param>
+/// <param name="TextId">Text id (its prose-text key id, not a GUID).</param>
+/// <param name="DetectedAt">ISO 8601 UTC time.</param>
+public sealed record TextsFindingRow(
+    [property: JsonPropertyName("id")] long Id,
+    [property: JsonPropertyName("textId")] string TextId,
+    [property: JsonPropertyName("version")] long? Version,
+    [property: JsonPropertyName("category")] string Category,
+    [property: JsonPropertyName("severity")] string Severity,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("summary")] string Summary,
+    [property: JsonPropertyName("snippet")] string? Snippet,
+    [property: JsonPropertyName("detectedAt")] string DetectedAt,
+    [property: JsonPropertyName("resolvedAt")] string? ResolvedAt);
+
+public sealed record TextsFindings(
+    [property: JsonPropertyName("findings")] IReadOnlyList<TextsFindingRow> Findings);
+
+/// <param name="Id">Text id (its prose-text key id, not a GUID).</param>
+public sealed record TextsApproveParams(
+    [property: JsonPropertyName("universe")] string Universe,
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("version")] long Version,
+    [property: JsonPropertyName("by")] string By);
+
+/// <summary>What a verifier found on one version of a text (ProseTextVerifier.TextFinding).</summary>
+/// <param name="TextId">Text id (its prose-text key id, not a GUID).</param>
+public sealed record TextsFinding(
+    [property: JsonPropertyName("textId")] string TextId,
+    [property: JsonPropertyName("version")] long Version,
+    [property: JsonPropertyName("family")] string Family,
+    [property: JsonPropertyName("code")] string Code,
+    [property: JsonPropertyName("category")] string Category,
+    [property: JsonPropertyName("severity")] string Severity,
+    [property: JsonPropertyName("summary")] string Summary,
+    [property: JsonPropertyName("snippet")] string? Snippet);
+
+public sealed record TextsActionResult(
+    [property: JsonPropertyName("ids")] IReadOnlyList<string> Ids,
+    [property: JsonPropertyName("errors")] IReadOnlyList<string> Errors,
+    [property: JsonPropertyName("findings")] IReadOnlyList<TextsFinding> Findings,
+    [property: JsonPropertyName("success")] bool Success);
+
+public sealed record TextsPreviewBulkApproveParams(
+    [property: JsonPropertyName("universe")] string Universe,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("by")] string By);
+
+/// <param name="Id">Text id (its prose-text key id, not a GUID).</param>
+public sealed record TextsBulkItem(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("key")] string Key,
+    [property: JsonPropertyName("version")] long Version,
+    [property: JsonPropertyName("hash")] string Hash,
+    [property: JsonPropertyName("from")] string From,
+    [property: JsonPropertyName("to")] string To);
+
+/// <param name="Id">Text id (its prose-text key id, not a GUID).</param>
+public sealed record TextsBulkRefusal(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("key")] string Key,
+    [property: JsonPropertyName("version")] long Version,
+    [property: JsonPropertyName("errors")] IReadOnlyList<string> Errors);
+
+/// <summary>The result of a bulk approve, or of its preview (ProseTextService.BulkResult).</summary>
+public sealed record TextsBulkResult(
+    [property: JsonPropertyName("dryRun")] bool DryRun,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("approved")] IReadOnlyList<TextsBulkItem> Approved,
+    [property: JsonPropertyName("published")] IReadOnlyList<TextsBulkItem> Published,
+    [property: JsonPropertyName("refused")] IReadOnlyList<TextsBulkRefusal> Refused,
+    [property: JsonPropertyName("errors")] IReadOnlyList<string> Errors,
+    [property: JsonPropertyName("findings")] IReadOnlyList<TextsFinding> Findings,
+    [property: JsonPropertyName("success")] bool Success);
+
+public sealed record TextsBulkApproveParams(
+    [property: JsonPropertyName("universe")] string Universe,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("by")] string By);
+
+public sealed record TextsVerifyParams(
+    [property: JsonPropertyName("universe")] string Universe,
+    [property: JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Id = null);
+
+public sealed record TextsVerifyResult(
+    [property: JsonPropertyName("universe")] string Universe,
+    [property: JsonPropertyName("textsChecked")] long TextsChecked,
+    [property: JsonPropertyName("versionsChecked")] long VersionsChecked,
+    [property: JsonPropertyName("findings")] IReadOnlyList<TextsFinding> Findings,
+    [property: JsonPropertyName("errors")] IReadOnlyList<string> Errors,
+    [property: JsonPropertyName("success")] bool Success);
+
+public sealed record TextsTriageParams(
+    [property: JsonPropertyName("findingId")] long FindingId);
+
+public sealed record TextsDismissParams(
+    [property: JsonPropertyName("findingId")] long FindingId);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record DiscussForBeatParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId);
+
+/// <summary>A discussion thread (DiscussionThread).</summary>
+/// <param name="Id">Thread id (GUID).</param>
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="TargetId">Target id (GUID).</param>
+/// <param name="State">live, detached or resolved.</param>
+public sealed record DiscussThread(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("targetKind")] string TargetKind,
+    [property: JsonPropertyName("targetId")] string TargetId,
+    [property: JsonPropertyName("targetField")] string? TargetField,
+    [property: JsonPropertyName("beatId")] string? BeatId,
+    [property: JsonPropertyName("anchorQuote")] string AnchorQuote,
+    [property: JsonPropertyName("anchorPrefix")] string AnchorPrefix,
+    [property: JsonPropertyName("anchorSuffix")] string AnchorSuffix,
+    [property: JsonPropertyName("anchorStart")] long AnchorStart,
+    [property: JsonPropertyName("anchorEnd")] long AnchorEnd,
+    [property: JsonPropertyName("state")] string State,
+    [property: JsonPropertyName("title")] string? Title);
+
+/// <param name="Outcome">How the anchor was found again (AnchorOutcome), e.g. exact or detached.</param>
+public sealed record DiscussAnchor(
+    [property: JsonPropertyName("outcome")] string Outcome,
+    [property: JsonPropertyName("start")] long Start,
+    [property: JsonPropertyName("end")] long End,
+    [property: JsonPropertyName("found")] bool Found);
+
+/// <param name="Thread">A discussion thread (DiscussionThread).</param>
+public sealed record DiscussThreadRow(
+    [property: JsonPropertyName("thread")] DiscussThread Thread,
+    [property: JsonPropertyName("anchor")] DiscussAnchor Anchor,
+    [property: JsonPropertyName("turnCount")] long TurnCount,
+    [property: JsonPropertyName("lastLine")] string? LastLine);
+
+public sealed record DiscussThreads(
+    [property: JsonPropertyName("threads")] IReadOnlyList<DiscussThreadRow> Threads);
+
+/// <param name="ThreadId">Thread id (GUID).</param>
+public sealed record DiscussTurnsParams(
+    [property: JsonPropertyName("threadId")] string ThreadId);
+
+[JsonConverter(typeof(JsonStringEnumConverter<DiscussBlockType>))]
+public enum DiscussBlockType
+{
+    [JsonStringEnumMemberName("text")] Text,
+    [JsonStringEnumMemberName("quote")] Quote,
+    [JsonStringEnumMemberName("choice")] Choice,
+    [JsonStringEnumMemberName("proposal")] Proposal,
+    [JsonStringEnumMemberName("confirm")] Confirm,
+    [JsonStringEnumMemberName("table")] Table,
+    [JsonStringEnumMemberName("chart")] Chart,
+}
+
+public sealed record DiscussChoiceOption(
+    [property: JsonPropertyName("label")] string Label,
+    [property: JsonPropertyName("detail")] string? Detail);
+
+public sealed record DiscussChartBar(
+    [property: JsonPropertyName("label")] string Label,
+    [property: JsonPropertyName("value")] double Value);
+
+/// <summary>One block of a turn (DiscussionBlock); type says which of the optional fields are set.</summary>
+/// <param name="Markdown">text</param>
+/// <param name="BeatId">quote</param>
+/// <param name="Excerpt">quote</param>
+/// <param name="Label">quote</param>
+/// <param name="Question">choice</param>
+/// <param name="Options">choice</param>
+/// <param name="MultiSelect">choice</param>
+/// <param name="ProposalId">proposal</param>
+/// <param name="Restatement">confirm</param>
+/// <param name="Steps">confirm</param>
+/// <param name="Caution">confirm</param>
+/// <param name="Columns">table</param>
+/// <param name="Rows">table</param>
+/// <param name="Caption">table</param>
+/// <param name="Title">chart</param>
+/// <param name="Bars">chart</param>
+/// <param name="Unit">chart</param>
+public sealed record DiscussBlock(
+    [property: JsonPropertyName("type")] DiscussBlockType Type,
+    [property: JsonPropertyName("markdown"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Markdown = null,
+    [property: JsonPropertyName("beatId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? BeatId = null,
+    [property: JsonPropertyName("excerpt"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Excerpt = null,
+    [property: JsonPropertyName("label"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Label = null,
+    [property: JsonPropertyName("question"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Question = null,
+    [property: JsonPropertyName("options"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<DiscussChoiceOption>? Options = null,
+    [property: JsonPropertyName("multiSelect"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? MultiSelect = null,
+    [property: JsonPropertyName("proposalId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ProposalId = null,
+    [property: JsonPropertyName("restatement"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Restatement = null,
+    [property: JsonPropertyName("steps"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Steps = null,
+    [property: JsonPropertyName("caution"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Caution = null,
+    [property: JsonPropertyName("columns"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Columns = null,
+    [property: JsonPropertyName("rows"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<IReadOnlyList<string>>? Rows = null,
+    [property: JsonPropertyName("caption"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Caption = null,
+    [property: JsonPropertyName("title"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Title = null,
+    [property: JsonPropertyName("bars"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<DiscussChartBar>? Bars = null,
+    [property: JsonPropertyName("unit"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Unit = null);
+
+/// <param name="At">ISO 8601 UTC time.</param>
+public sealed record DiscussTurn(
+    [property: JsonPropertyName("role")] string Role,
+    [property: JsonPropertyName("blocks")] IReadOnlyList<DiscussBlock> Blocks,
+    [property: JsonPropertyName("at")] string At,
+    [property: JsonPropertyName("cost")] double Cost,
+    [property: JsonPropertyName("spoken")] bool Spoken);
+
+public sealed record DiscussTurns(
+    [property: JsonPropertyName("turns")] IReadOnlyList<DiscussTurn> Turns);
+
+/// <summary>The selection, in beat markup.</summary>
+public sealed record DiscussSpan(
+    [property: JsonPropertyName("quote")] string Quote,
+    [property: JsonPropertyName("prefix")] string Prefix,
+    [property: JsonPropertyName("suffix")] string Suffix);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+/// <param name="Span">The selection, in beat markup.</param>
+public sealed record DiscussStartParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("span")] DiscussSpan Span,
+    [property: JsonPropertyName("question")] string Question,
+    [property: JsonPropertyName("intent")] string Intent,
+    [property: JsonPropertyName("inputMode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? InputMode = null,
+    [property: JsonPropertyName("audioPath"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AudioPath = null,
+    [property: JsonPropertyName("requestId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? RequestId = null);
+
+public sealed record DiscussStartResult(
+    [property: JsonPropertyName("thread")] DiscussThread? Thread);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+/// <param name="ThreadId">Thread id (GUID).</param>
+public sealed record DiscussAskParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("threadId")] string ThreadId,
+    [property: JsonPropertyName("question")] string Question,
+    [property: JsonPropertyName("intent")] string Intent,
+    [property: JsonPropertyName("inputMode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? InputMode = null,
+    [property: JsonPropertyName("audioPath"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AudioPath = null,
+    [property: JsonPropertyName("requestId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? RequestId = null);
+
+/// <param name="ProposalId">Proposal id (GUID).</param>
+public sealed record DiscussProposalParams(
+    [property: JsonPropertyName("proposalId")] string ProposalId);
+
+/// <param name="Id">Proposal id (GUID).</param>
+public sealed record DiscussProposal(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("replacement")] string Replacement,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("applied")] bool Applied,
+    [property: JsonPropertyName("blocker")] string? Blocker);
+
+public sealed record DiscussProposalResult(
+    [property: JsonPropertyName("proposal")] DiscussProposal? Proposal);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="BeatId">Beat id (GUID).</param>
+/// <param name="ThreadId">Thread id (GUID).</param>
+/// <param name="ProposalId">Proposal id (GUID).</param>
+public sealed record DiscussApproveParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("threadId")] string ThreadId,
+    [property: JsonPropertyName("proposalId")] string ProposalId);
+
+public sealed record DiscussSpanWriteOutcome(
+    [property: JsonPropertyName("applied")] bool Applied,
+    [property: JsonPropertyName("newText")] string? NewText,
+    [property: JsonPropertyName("reason")] string Reason,
+    [property: JsonPropertyName("refusal")] string Refusal,
+    [property: JsonPropertyName("removedText")] string? RemovedText);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="ProposalId">Proposal id (GUID).</param>
+public sealed record DiscussRejectParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("proposalId")] string ProposalId);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="ThreadId">Thread id (GUID).</param>
+public sealed record DiscussExportParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("threadId")] string ThreadId);
+
+public sealed record DiscussExport(
+    [property: JsonPropertyName("markdown")] string? Markdown);
+
+/// <param name="ThreadId">Thread id (GUID).</param>
+public sealed record DiscussResolveParams(
+    [property: JsonPropertyName("threadId")] string ThreadId);
+
+/// <param name="ThreadId">Thread id (GUID).</param>
+public sealed record DiscussReopenParams(
+    [property: JsonPropertyName("threadId")] string ThreadId);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+public sealed record FindingsForBookParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("includeTriaged"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? IncludeTriaged = null);
+
+/// <param name="Id">Finding id.</param>
+/// <param name="DetectedAt">ISO 8601 UTC time.</param>
+public sealed record FindingsRow(
+    [property: JsonPropertyName("id")] long Id,
+    [property: JsonPropertyName("category")] string Category,
+    [property: JsonPropertyName("severity")] string Severity,
+    [property: JsonPropertyName("summary")] string Summary,
+    [property: JsonPropertyName("snippet")] string? Snippet,
+    [property: JsonPropertyName("detectedAt")] string DetectedAt,
+    [property: JsonPropertyName("beatId")] string? BeatId,
+    [property: JsonPropertyName("beatNumber")] long? BeatNumber);
+
+public sealed record FindingsList(
+    [property: JsonPropertyName("findings")] IReadOnlyList<FindingsRow> Findings);
+
+/// <param name="Id">Finding id.</param>
+public sealed record FindingsTriageParams(
+    [property: JsonPropertyName("id")] long Id);
+
+/// <param name="Id">Finding id.</param>
+public sealed record FindingsDismissParams(
+    [property: JsonPropertyName("id")] long Id);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+public sealed record LedgerLoadParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId);
+
+/// <summary>One narrative obligation (NarrativeObligationService.ObligationView).</summary>
+/// <param name="Id">Obligation id (GUID).</param>
+/// <param name="CreatedAt">ISO 8601 UTC time.</param>
+public sealed record LedgerObligation(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("description")] string Description,
+    [property: JsonPropertyName("state")] string State,
+    [property: JsonPropertyName("provenance")] string Provenance,
+    [property: JsonPropertyName("originChapter")] long OriginChapter,
+    [property: JsonPropertyName("originBeatId")] string? OriginBeatId,
+    [property: JsonPropertyName("originQuote")] string? OriginQuote,
+    [property: JsonPropertyName("originTrust")] string OriginTrust,
+    [property: JsonPropertyName("closingChapter")] long? ClosingChapter,
+    [property: JsonPropertyName("closingBeatId")] string? ClosingBeatId,
+    [property: JsonPropertyName("closingQuote")] string? ClosingQuote,
+    [property: JsonPropertyName("due")] string Due,
+    [property: JsonPropertyName("overdue")] bool Overdue,
+    [property: JsonPropertyName("authorLocked")] bool AuthorLocked,
+    [property: JsonPropertyName("entityName")] string? EntityName,
+    [property: JsonPropertyName("trigger")] string? Trigger,
+    [property: JsonPropertyName("authorNote")] string? AuthorNote,
+    [property: JsonPropertyName("droppedReason")] string? DroppedReason,
+    [property: JsonPropertyName("createdAt")] string CreatedAt);
+
+/// <param name="NodeId">Book node id (GUID).</param>
+public sealed record LedgerTrialBalance(
+    [property: JsonPropertyName("nodeId")] string NodeId,
+    [property: JsonPropertyName("chapterOrdinal")] long? ChapterOrdinal,
+    [property: JsonPropertyName("chapterCount")] long ChapterCount,
+    [property: JsonPropertyName("totalBeats")] long TotalBeats,
+    [property: JsonPropertyName("scannedBeats")] long ScannedBeats,
+    [property: JsonPropertyName("opened")] long Opened,
+    [property: JsonPropertyName("advanced")] long Advanced,
+    [property: JsonPropertyName("closed")] long Closed,
+    [property: JsonPropertyName("dropped")] long Dropped,
+    [property: JsonPropertyName("deferred")] long Deferred,
+    [property: JsonPropertyName("withdrawn")] long Withdrawn,
+    [property: JsonPropertyName("carriedForward")] long CarriedForward,
+    [property: JsonPropertyName("overdueWithoutDecision")] IReadOnlyList<LedgerObligation> OverdueWithoutDecision,
+    [property: JsonPropertyName("openedHere")] IReadOnlyList<LedgerObligation> OpenedHere,
+    [property: JsonPropertyName("closedHere")] IReadOnlyList<LedgerObligation> ClosedHere,
+    [property: JsonPropertyName("staleClosures")] IReadOnlyList<LedgerObligation> StaleClosures,
+    [property: JsonPropertyName("danglingOrigins")] IReadOnlyList<LedgerObligation> DanglingOrigins,
+    [property: JsonPropertyName("balanced")] bool Balanced,
+    [property: JsonPropertyName("couldNotLook")] bool CouldNotLook);
+
+/// <summary>How far the book held a promise open, in beats.</summary>
+/// <param name="Obligation">One narrative obligation (NarrativeObligationService.ObligationView).</param>
+public sealed record LedgerShape(
+    [property: JsonPropertyName("obligation")] LedgerObligation Obligation,
+    [property: JsonPropertyName("plantedAt")] long? PlantedAt,
+    [property: JsonPropertyName("paidAt")] long? PaidAt,
+    [property: JsonPropertyName("span")] long? Span,
+    [property: JsonPropertyName("open")] bool Open);
+
+public sealed record LedgerLoad(
+    [property: JsonPropertyName("balance")] LedgerTrialBalance Balance,
+    [property: JsonPropertyName("all")] IReadOnlyList<LedgerObligation> All,
+    [property: JsonPropertyName("shapes")] IReadOnlyList<LedgerShape> Shapes);
+
 [JsonConverter(typeof(JsonStringEnumConverter<HubStatus>))]
 public enum HubStatus
 {
@@ -338,6 +1040,12 @@ public sealed record HubState(
     [property: JsonPropertyName("startedAt")] string StartedAt,
     [property: JsonPropertyName("baseUrl")] string BaseUrl,
     [property: JsonPropertyName("health")] HubHealth? Health);
+
+/// <summary>A piece of a discussion answer as it is generated.</summary>
+/// <param name="RequestId">The requestId the discuss.start or discuss.ask call sent.</param>
+public sealed record DiscussDeltaEvent(
+    [property: JsonPropertyName("requestId")] string RequestId,
+    [property: JsonPropertyName("text")] string Text);
 
 /// <summary>The wire name of each method.</summary>
 public static class ProseMethodNames
@@ -367,6 +1075,42 @@ public static class ProseMethodNames
     public const string ReadPages = "read.pages";
     public const string ReadMark = "read.mark";
     public const string ReadMarks = "read.marks";
+    public const string WikiRepositories = "wiki.repositories";
+    public const string WikiEntities = "wiki.entities";
+    public const string WikiResolve = "wiki.resolve";
+    public const string WikiRoute = "wiki.route";
+    public const string WikiPreview = "wiki.preview";
+    public const string WikiPage = "wiki.page";
+    public const string WikiVersions = "wiki.versions";
+    public const string WikiDiff = "wiki.diff";
+    public const string WikiSave = "wiki.save";
+    public const string WikiMentionCount = "wiki.mentionCount";
+    public const string WikiScanContradictions = "wiki.scanContradictions";
+    public const string TextsUniverses = "texts.universes";
+    public const string TextsList = "texts.list";
+    public const string TextsQueue = "texts.queue";
+    public const string TextsRecord = "texts.record";
+    public const string TextsFindings = "texts.findings";
+    public const string TextsApprove = "texts.approve";
+    public const string TextsPreviewBulkApprove = "texts.previewBulkApprove";
+    public const string TextsBulkApprove = "texts.bulkApprove";
+    public const string TextsVerify = "texts.verify";
+    public const string TextsTriage = "texts.triage";
+    public const string TextsDismiss = "texts.dismiss";
+    public const string DiscussForBeat = "discuss.forBeat";
+    public const string DiscussTurns = "discuss.turns";
+    public const string DiscussStart = "discuss.start";
+    public const string DiscussAsk = "discuss.ask";
+    public const string DiscussProposal = "discuss.proposal";
+    public const string DiscussApprove = "discuss.approve";
+    public const string DiscussReject = "discuss.reject";
+    public const string DiscussExport = "discuss.export";
+    public const string DiscussResolve = "discuss.resolve";
+    public const string DiscussReopen = "discuss.reopen";
+    public const string FindingsForBook = "findings.forBook";
+    public const string FindingsTriage = "findings.triage";
+    public const string FindingsDismiss = "findings.dismiss";
+    public const string LedgerLoad = "ledger.load";
 }
 
 /// <summary>Each state path.</summary>
@@ -378,4 +1122,5 @@ public static class ProseStatePaths
 /// <summary>Each event name, without the event. prefix (ElectronEvents.Publish takes it so).</summary>
 public static class ProseEventNames
 {
+    public const string DiscussDelta = "discuss.delta";
 }

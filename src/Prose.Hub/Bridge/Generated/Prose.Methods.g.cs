@@ -114,4 +114,148 @@ public interface IProseMethods
     /// <summary>How often each beat has been read (ReadService.MarksByBeatAsync).</summary>
     [HostMethod(ProseMethodNames.ReadMarks)]
     Task<ReadMarks> ReadMarksAsync(ReadMarksParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Every repository (entity type) in the current universe, with counts (WikiService.ListRepositoriesAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiRepositories)]
+    Task<WikiRepositories> WikiRepositoriesAsync(WikiRepositoriesParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>One page of a repository index, optionally filtered; page defaults to 1, pageSize to 50 (WikiService.ListEntitiesAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiEntities)]
+    Task<WikiEntityList> WikiEntitiesAsync(WikiEntitiesParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Resolves type/slug to an entity id; the ambient universe wins a tie (WikiService.ResolveAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiResolve)]
+    Task<WikiResolveResult> WikiResolveAsync(WikiResolveParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Where an entity chip's guid points (WikiService.GetRouteAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiRoute)]
+    Task<WikiRouteResult> WikiRouteAsync(WikiRouteParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The hover card for an entity chip; null when the entity is gone (WikiService.GetPreviewAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiPreview)]
+    Task<WikiPreviewResult> WikiPreviewAsync(WikiPreviewParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>One wiki page, now or as of a past instant (WikiService.GetPageAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiPage)]
+    Task<WikiPageResult> WikiPageAsync(WikiPageParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>An entity's version history (WikiService.GetVersionsAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiVersions)]
+    Task<WikiVersions> WikiVersionsAsync(WikiVersionsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Field changes between two versions, or a version and now (WikiService.DiffAsync / DiffAgainstCurrentAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiDiff)]
+    Task<WikiDiff> WikiDiffAsync(WikiDiffParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Saves an entity's description, status and grammar note (WikiService.SaveEntityAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiSave)]
+    Task<WikiSaveOutcome> WikiSaveAsync(WikiSaveParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>How many beats a contradiction scan would examine; free (WikiService.CountMentioningBeatsAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiMentionCount)]
+    Task<WikiMentionCount> WikiMentionCountAsync(WikiMentionCountParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Runs the paid LLM contradiction scan; only from an explicit author action (WikiService.ScanForContradictionsAsync).</summary>
+    [HostMethod(ProseMethodNames.WikiScanContradictions)]
+    Task<WikiContradictionScan> WikiScanContradictionsAsync(WikiScanContradictionsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Every universe that has game texts, with counts by status (TextsUiService.ListUniversesAsync).</summary>
+    [HostMethod(ProseMethodNames.TextsUniverses)]
+    Task<TextsUniverses> TextsUniversesAsync(TextsUniversesParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>A universe's texts at their newest version, filtered (TextsUiService.ListTextsAsync).</summary>
+    [HostMethod(ProseMethodNames.TextsList)]
+    Task<TextsList> TextsListAsync(TextsListParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The approval queue: every pending draft, grouped by kind (TextsUiService.QueueAsync).</summary>
+    [HostMethod(ProseMethodNames.TextsQueue)]
+    Task<TextsQueue> TextsQueueAsync(TextsQueueParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Every version of one text, oldest first (TextsUiService.GetRecordAsync).</summary>
+    [HostMethod(ProseMethodNames.TextsRecord)]
+    Task<TextsRecordResult> TextsRecordAsync(TextsRecordParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Every finding filed on one text, every version and status (TextsUiService.Findings).</summary>
+    [HostMethod(ProseMethodNames.TextsFindings)]
+    Task<TextsFindings> TextsFindingsAsync(TextsFindingsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The author approves one version (TextsUiService.ApproveAsync).</summary>
+    [HostMethod(ProseMethodNames.TextsApprove)]
+    Task<TextsActionResult> TextsApproveAsync(TextsApproveParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>What approving every pending draft of one kind would do, changing nothing (TextsUiService.PreviewBulkApproveAsync).</summary>
+    [HostMethod(ProseMethodNames.TextsPreviewBulkApprove)]
+    Task<TextsBulkResult> TextsPreviewBulkApproveAsync(TextsPreviewBulkApproveParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The author approves every pending draft of one kind, after a preview (TextsUiService.BulkApproveAsync).</summary>
+    [HostMethod(ProseMethodNames.TextsBulkApprove)]
+    Task<TextsBulkResult> TextsBulkApproveAsync(TextsBulkApproveParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Runs the verifiers and files what they find; writes findings only (TextsUiService.VerifyAsync).</summary>
+    [HostMethod(ProseMethodNames.TextsVerify)]
+    Task<TextsVerifyResult> TextsVerifyAsync(TextsVerifyParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Marks a text finding triaged (TextsUiService.Triage).</summary>
+    [HostMethod(ProseMethodNames.TextsTriage)]
+    Task<ProseDone> TextsTriageAsync(TextsTriageParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Dismisses a text finding (TextsUiService.Dismiss).</summary>
+    [HostMethod(ProseMethodNames.TextsDismiss)]
+    Task<ProseDone> TextsDismissAsync(TextsDismissParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Every thread on a beat, re-anchored against the beat as it stands now (DiscussionUiService.ForBeatAsync).</summary>
+    [HostMethod(ProseMethodNames.DiscussForBeat)]
+    Task<DiscussThreads> DiscussForBeatAsync(DiscussForBeatParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>A thread's turns, oldest first (DiscussionUiService.TurnsAsync).</summary>
+    [HostMethod(ProseMethodNames.DiscussTurns)]
+    Task<DiscussTurns> DiscussTurnsAsync(DiscussTurnsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Opens a thread on a selected passage and answers its first question; thread is null when the selection is no longer in the beat. Fails when no API key is configured (DiscussionUiService.StartAsync).</summary>
+    [HostMethod(ProseMethodNames.DiscussStart)]
+    Task<DiscussStartResult> DiscussStartAsync(DiscussStartParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Asks a follow-up on a thread. Fails when no API key is configured (DiscussionUiService.AskAsync).</summary>
+    [HostMethod(ProseMethodNames.DiscussAsk)]
+    Task<ProseDone> DiscussAskAsync(DiscussAskParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>One proposal, with whether it was applied (DiscussionUiService.ProposalAsync).</summary>
+    [HostMethod(ProseMethodNames.DiscussProposal)]
+    Task<DiscussProposalResult> DiscussProposalAsync(DiscussProposalParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Writes an approved proposal and reviews what it left disagreeing (DiscussionUiService.ApproveAsync).</summary>
+    [HostMethod(ProseMethodNames.DiscussApprove)]
+    Task<DiscussSpanWriteOutcome> DiscussApproveAsync(DiscussApproveParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Rejects a proposal (DiscussionUiService.RejectProposalAsync).</summary>
+    [HostMethod(ProseMethodNames.DiscussReject)]
+    Task<ProseDone> DiscussRejectAsync(DiscussRejectParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The whole conversation as markdown; null when the thread is gone (DiscussionUiService.ExportThreadAsync).</summary>
+    [HostMethod(ProseMethodNames.DiscussExport)]
+    Task<DiscussExport> DiscussExportAsync(DiscussExportParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Marks a thread resolved (DiscussionUiService.ResolveAsync).</summary>
+    [HostMethod(ProseMethodNames.DiscussResolve)]
+    Task<ProseDone> DiscussResolveAsync(DiscussResolveParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Reopens a resolved thread (DiscussionUiService.ReopenAsync).</summary>
+    [HostMethod(ProseMethodNames.DiscussReopen)]
+    Task<ProseDone> DiscussReopenAsync(DiscussReopenParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The open book's untriaged findings, most severe first (FindingsUiService.ForBookAsync).</summary>
+    [HostMethod(ProseMethodNames.FindingsForBook)]
+    Task<FindingsList> FindingsForBookAsync(FindingsForBookParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Marks a finding triaged (FindingsUiService.Triage).</summary>
+    [HostMethod(ProseMethodNames.FindingsTriage)]
+    Task<ProseDone> FindingsTriageAsync(FindingsTriageParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Dismisses a finding (FindingsUiService.Dismiss).</summary>
+    [HostMethod(ProseMethodNames.FindingsDismiss)]
+    Task<ProseDone> FindingsDismissAsync(FindingsDismissParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>A book's trial balance, its obligations and their shapes (LedgerUiService.LoadAsync).</summary>
+    [HostMethod(ProseMethodNames.LedgerLoad)]
+    Task<LedgerLoad> LedgerLoadAsync(LedgerLoadParams parameters, CancellationToken cancellationToken);
 }
