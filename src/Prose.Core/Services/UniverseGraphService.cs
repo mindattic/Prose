@@ -805,6 +805,7 @@ public class UniverseGraphService : IUniverseGraphService
     private void AddEdge(GraphState state, UniverseEdge edge)
     {
         if (string.IsNullOrWhiteSpace(edge.Source) || string.IsNullOrWhiteSpace(edge.Target)) return;
+        if (edge.Source == edge.Target) return;  // a thing is never linked to itself (PRS-T1688)
         if (!state.Graph.ContainsVertex(edge.Source)) state.Graph.AddVertex(edge.Source);
         if (!state.Graph.ContainsVertex(edge.Target)) state.Graph.AddVertex(edge.Target);
         state.Graph.AddEdge(edge);
@@ -1059,7 +1060,7 @@ public class UniverseGraphService : IUniverseGraphService
     /// Hub running new builder code rebuilds instead of serving a graph the old code built: staleness otherwise
     /// only looks at data writes, and a deploy changes no data.
     /// </summary>
-    private const int BuilderVersion = 6;
+    private const int BuilderVersion = 7;
 
     public void Save() => Save(GetState());
 

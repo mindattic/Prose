@@ -94,6 +94,24 @@ public static class NormalizeEdgesCli
             }
             if (e.RelationType != target) { e.RelationType = target; relabeled++; }
         }
+        // A product-to-company link stored from the company's side ("Arcturus Defense Solutions manufactured_by
+        // its rifle") is the same fact backwards: turn it around (PRS-T1688 contradiction rules).
+        var companyTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "organization", "corponation", "subsidiary", "faction" };
+        var endIds = edges.SelectMany(e => new[] { e.SourceId, e.TargetId }).Distinct().ToList();
+        var typeOf = await db.Entities.IgnoreQueryFilters().Where(x => endIds.Contains(x.Id))
+            .Select(x => new { x.Id, x.EntityType }).ToDictionaryAsync(x => x.Id, x => x.EntityType);
+        int reoriented = 0;
+        foreach (var e in edges.Where(e => e.RelationType is "manufactured_by" or "distributed_by" or "published_by"))
+        {
+            if (companyTypes.Contains(typeOf.GetValueOrDefault(e.SourceId) ?? "")
+                && typeOf.GetValueOrDefault(e.TargetId) is { } t && !companyTypes.Contains(t))
+            {
+                (e.SourceId, e.TargetId) = (e.TargetId, e.SourceId);
+                reoriented++;
+            }
+        }
+        Console.WriteLine($"  company-side product links turned around: {reoriented}");
+
         if (unmapped.Count > 0)
         {
             Console.Error.WriteLine($"[normalize-edges] {unmapped.Count} wording(s) have no mapping; add them to the map first:");
