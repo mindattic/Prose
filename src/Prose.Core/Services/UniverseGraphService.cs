@@ -1060,7 +1060,7 @@ public class UniverseGraphService : IUniverseGraphService
     /// Hub running new builder code rebuilds instead of serving a graph the old code built: staleness otherwise
     /// only looks at data writes, and a deploy changes no data.
     /// </summary>
-    private const int BuilderVersion = 7;
+    private const int BuilderVersion = 8;
 
     public void Save() => Save(GetState());
 
@@ -1216,6 +1216,9 @@ public class UniverseGraphService : IUniverseGraphService
         new("entities_involved", "mentioned_in", true, ""),
     ];
 
+    /// <summary>Node of the "Unattributed" record: every quote, joke or saying with no speaker on record.</summary>
+    private const string UnattributedNode = "unattributed";
+
     /// <summary>The record types the bespoke Build* methods do not model, each with its typed load-all.</summary>
     private static readonly (string Type, Func<ProseDbContext, System.Collections.IEnumerable> LoadAll)[] ReferenceRecordLoaders =
     [
@@ -1266,6 +1269,10 @@ public class UniverseGraphService : IUniverseGraphService
             if (!state.EntityNodes.TryGetValue(row.EntityId, out var self)) continue;
             {
                 var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                // A quote nobody is on record as saying belongs to the one blanket speaker (author 2026-12-16).
+                if (entityType == "quote" && state.Nodes.ContainsKey(UnattributedNode)
+                    && !(root.TryGetProperty("attribution", out var said) && FieldNames(said).Any(n => CleanReference(n) != null)))
+                    AddEdge(state, new UniverseEdge { Source = self, Target = UnattributedNode, RelationType = "attributed_to" });
                 foreach (var field in ReferenceFields)
                 {
                     if (field.OnlyTypes != null && !field.OnlyTypes.Contains(row.EntityType, StringComparer.OrdinalIgnoreCase)) continue;
