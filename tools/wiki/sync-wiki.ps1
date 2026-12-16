@@ -244,7 +244,7 @@ if ($Retag -or -not (Test-Path $tagged)) {
 }
 
 # ---- build and push ------------------------------------------------------------------------------------------------
-$py = @('-I', '-u', (Join-Path $PSScriptRoot 'prose2wiki.py'), '--universe', $DisplayName, '--export-zip', $zip,
+$py = @('-E', '-P', '-u', (Join-Path $PSScriptRoot 'prose2wiki.py'), '--universe', $DisplayName, '--export-zip', $zip,
         '--interchange', $interchange, '--beats-dir', (Join-Path $state 'beats'), '--book-titles', $books,
         '--tagged', $tagged, '--out', (Join-Path $state 'out'), '--phase', 'all', '--theme', $Theme,
         '--cred', $cred, '--workers', $Workers, '--books-dir', $booksDir, '--site-dir', $Site)

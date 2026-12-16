@@ -62,7 +62,7 @@ function Test-SyncRunning {
     catch [IO.IOException] { return $true }
 }
 function Invoke-Reconcile([string[]]$Extra) {
-    & python -I -u $py check --universe $Universe @Extra 2>&1 | ForEach-Object { Add-Content -Path $log -Value "  $_" -Encoding utf8 }
+    & python -E -P -u $py check --universe $Universe @Extra 2>&1 | ForEach-Object { Add-Content -Path $log -Value "  $_" -Encoding utf8 }
 }
 
 # One look at both sides; syncs and reconciles when something is pending. Returns the sync's exit code (0 = fine).
@@ -88,7 +88,7 @@ function Invoke-Tick([bool]$PollWiki = $true) {
     # The wiki: edits by people since the last check
     $wikiPending = $false
     if ($PollWiki) {
-        & python -I $py poll --universe $Universe 2>&1 | Out-Null
+        & python -E -P $py poll --universe $Universe 2>&1 | Out-Null
         $wikiPending = $LASTEXITCODE -eq 10
     }
 

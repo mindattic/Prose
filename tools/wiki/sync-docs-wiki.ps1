@@ -144,7 +144,7 @@ try {
     }
 
     # ---- build, scan, push --------------------------------------------------------------------------------------
-    $py = @('-I', '-u', (Join-Path $PSScriptRoot 'md2wiki.py'), '--source', $tree, '--out', $out)
+    $py = @('-E', '-P', '-u', (Join-Path $PSScriptRoot 'md2wiki.py'), '--source', $tree, '--out', $out)
     if (-not $NoPush) { $py += @('--push', '--llms') }
     $ErrorActionPreference = 'Continue'
     & python @py 2>&1 | ForEach-Object { "$_" }
