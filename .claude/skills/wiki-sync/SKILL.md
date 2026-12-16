@@ -1,6 +1,6 @@
 ---
 name: wiki-sync
-description: Sync a Prose universe into its MediaWiki (GLMZ -> https://mindattic.com/glmz/) - every entity, relationship and canon book (readable chapter by chapter, with covers and downloads) - by running tools/wiki/sync-wiki.ps1. Runs nightly at 00:30 as the Scheduler job Prose.GLMZ.Wiki.Sync. Usage /wiki-sync [universe] [--retag] [--no-push].
+description: Sync a Prose universe into its MediaWiki (GLMZ -> https://mindattic.com/wiki/glmz/) - every entity, relationship and canon book (readable chapter by chapter, with covers and downloads) - by running tools/wiki/sync-wiki.ps1. Runs nightly at 00:30 as the Scheduler job Prose.GLMZ.Wiki.Sync. Usage /wiki-sync [universe] [--retag] [--no-push].
 ---
 
 # Wiki sync

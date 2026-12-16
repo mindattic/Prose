@@ -16,7 +16,7 @@ takes books through the Novel Factory's gates, plus the canon of its universes; 
 - **Milestone:** MS-22, "Prose 1.0: GLMZ Season 1 pressed on a local engine"
 - **Published means:** an internal tool deployed by `/release` (the shared run menu) to one flat Release copy at
   `<Release folder>\Prose\` (Hub, Writer, Launcher) on the local `Prose` database; its output is the GLMZ Season 1 books, exported in every
-  format and readable on the GLMZ wiki (<https://mindattic.com/glmz/>, site repo `Prose.Wiki.GLMZ`), with KDP
+  format and readable on the GLMZ wiki (<https://mindattic.com/wiki/glmz/>, site repo `Prose.Wiki.GLMZ`), with KDP
   publishing at the author's choice.
 - **The natural stopping point:** the engine runs entirely on the local machine with no Azure left in it, deploys
   like every other MindAttic app, and has proved itself by carrying the whole GLMZ canon catalog through the
