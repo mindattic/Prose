@@ -1060,7 +1060,7 @@ public class UniverseGraphService : IUniverseGraphService
     /// Hub running new builder code rebuilds instead of serving a graph the old code built: staleness otherwise
     /// only looks at data writes, and a deploy changes no data.
     /// </summary>
-    private const int BuilderVersion = 21;
+    private const int BuilderVersion = 22;
 
     public void Save() => Save(GetState());
 
@@ -1220,6 +1220,12 @@ public class UniverseGraphService : IUniverseGraphService
         new("worn_by", "wears", true, ""),
         new("known_users", "uses", true, "", ["cyberware"]),
         new("entities_involved", "mentioned_in", true, ""),
+        // An archetype names its near and opposite kinds; a slang term the dialect it comes from ("Harbor Patois —
+        // from the dangerous water conditions"); a synthetic mind where it lives. Only what exists is linked.
+        new("similar_to[].archetype", "associated_with", false, "", ["archetype"]),
+        new("opposite_of", "associated_with", false, "", ["archetype"]),
+        new("origin", "part_of", false, "", ["vocabulary"]),
+        new("habitat", "located_at", false, "", ["synthetic"]),
     ];
 
     /// <summary>
@@ -1293,6 +1299,7 @@ public class UniverseGraphService : IUniverseGraphService
         ("synthetic", db => SyntheticMapper.LoadAll(db)),
         ("automaton", db => AutomatonMapper.LoadAll(db)),
         ("archetype", db => ArchetypeMapper.LoadAll(db)),
+        ("vocabulary", db => VocabularyMapper.LoadAll(db)),
     ];
 
     /// <summary>Values that say there is no single named thing ("various", "self-released").</summary>
@@ -1330,7 +1337,7 @@ public class UniverseGraphService : IUniverseGraphService
                 foreach (var field in ReferenceFields)
                 {
                     if (field.OnlyTypes != null && !field.OnlyTypes.Contains(row.EntityType, StringComparer.OrdinalIgnoreCase)) continue;
-                    if (!root.TryGetProperty(field.Key, out var value)) continue;
+                    foreach (var value in FieldValues(root, field.Key))
                     foreach (var raw in FieldNames(value))
                     {
                         var name = CleanReference(raw);
@@ -1396,6 +1403,22 @@ public class UniverseGraphService : IUniverseGraphService
     private static readonly Regex PersonalName = new(@"^\p{Lu}[\p{L}'’.-]+(?: \p{Lu}[\p{L}'’.-]+){1,3}$", RegexOptions.Compiled);
 
     /// <summary>The names a field holds: a string, a JSON array, or a list written as text ("['a', 'b']").</summary>
+    /// <summary>The values at a field path: "a" is a top field, "a.b" a field inside it, "a[].b" that field in each
+    /// object of a list ("similar_to[].archetype").</summary>
+    private static IEnumerable<JsonElement> FieldValues(JsonElement root, string key)
+    {
+        IEnumerable<JsonElement> cur = [root];
+        foreach (var step in key.Split('.'))
+        {
+            var each = step.EndsWith("[]");
+            var name = each ? step[..^2] : step;
+            cur = cur.SelectMany(e => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v)
+                ? each && v.ValueKind == JsonValueKind.Array ? v.EnumerateArray().ToList() : [v]
+                : (IEnumerable<JsonElement>)[]).ToList();
+        }
+        return cur;
+    }
+
     private static IEnumerable<string> FieldNames(JsonElement value)
     {
         if (value.ValueKind == JsonValueKind.Array)
@@ -1938,6 +1961,18 @@ public class UniverseGraphService : IUniverseGraphService
                 AddEdge(state, new UniverseEdge { Source = id, Target = affId, RelationType = "member_of",
                     Description = $"{c.Name} is affiliated with {c.Affiliation}" });
             }
+
+            // Home turf (operating territory) is where a person is found: linked when it names a place on record.
+            if (c.Territory.HomeTurf is { Length: > 0 } turf && Slugify(ExtractPlaceName(turf)) is var turfId
+                && turfId != id && state.Nodes.TryGetValue(turfId, out var turfNode) && turfNode.NodeType == EntityTypes.Place)
+                AddEdge(state, new UniverseEdge { Source = id, Target = turfId, RelationType = "frequents",
+                    Description = $"home turf: {turf}" });
+            // The archetypes a person scores high on are the behavior patterns they show (0.6 and over).
+            foreach (var (arch, score) in c.Archetypes)
+                if (score >= 0.6 && Slugify(arch) is var archId && state.Nodes.TryGetValue(archId, out var archNode)
+                    && archNode.NodeType == "archetype")
+                    AddEdge(state, new UniverseEdge { Source = id, Target = archId, RelationType = "associated_with",
+                        Description = $"shows the {arch} archetype ({score:0.##})" });
 
             if (c.Location.Length > 0)
             {
