@@ -3114,6 +3114,10 @@ if (args.Contains("--validate-chapters"))
 // prose --universe <slug> --normalize-edges --map <map.json> [--apply] [--register-aliases]
 // Puts every live Edge on the standard relation vocabulary in one verified transaction; dry run by default.
 // See NormalizeEdgesCli (PRS-T1688).
+// prose --universe <u> --materialize-stubs [--apply]: a stub record for every company or named person a record names
+// that has no record of its own (PRS-T1688). Dry run unless --apply; one transaction.
+if (args.Contains("--materialize-stubs")) { Environment.ExitCode = await HubCliClient.ForwardAsync("MaterializeStubsCli", args); return; }
+
 if (args.Contains("--normalize-edges"))
 {
     Environment.ExitCode = await HubCliClient.ForwardAsync("NormalizeEdgesCli", args);
