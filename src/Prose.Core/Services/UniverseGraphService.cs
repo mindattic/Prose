@@ -1060,7 +1060,7 @@ public class UniverseGraphService : IUniverseGraphService
     /// Hub running new builder code rebuilds instead of serving a graph the old code built: staleness otherwise
     /// only looks at data writes, and a deploy changes no data.
     /// </summary>
-    private const int BuilderVersion = 12;
+    private const int BuilderVersion = 17;
 
     public void Save() => Save(GetState());
 
@@ -1083,7 +1083,13 @@ public class UniverseGraphService : IUniverseGraphService
             try
             {
                 var json = JsonSerializer.Serialize(snapshot, JsonDefaults.Indented);
-                File.WriteAllText(Path.Combine(paths.GraphDir, GraphFileName(state)), json);
+                var name = GraphFileName(state);
+                File.WriteAllText(Path.Combine(paths.GraphDir, name), json);
+                // Caches an older builder wrote for this universe are dead weight (about 40 MB each for GLMZ).
+                var prefix = name[..name.IndexOf("_v", StringComparison.Ordinal)] + "_v";
+                foreach (var old in Directory.GetFiles(paths.GraphDir, prefix + "*_universe_graph.json"))
+                    if (!string.Equals(Path.GetFileName(old), name, StringComparison.OrdinalIgnoreCase))
+                        try { File.Delete(old); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             }
             catch (Exception ex) { error = ex; }
         }, maxStackSize: 16 * 1024 * 1024);
@@ -1215,6 +1221,54 @@ public class UniverseGraphService : IUniverseGraphService
         new("known_users", "uses", true, "", ["cyberware"]),
         new("entities_involved", "mentioned_in", true, ""),
     ];
+
+    /// <summary>
+    /// The entity tags in the books are the world's hyperlinks (author 2026-12-16): every record tagged in a canon
+    /// book's prose (its inline entity tags) is linked to that book ("mentioned_in"), so two things that share a story reach each other through
+    /// it. One node per book on the timeline (id <c>book~{nodeId:N}</c>, type "book"); drafts and archived books are left out.
+    /// </summary>
+    private void BuildBookAppearances(GraphState state)
+    {
+        if (sql == null) return;
+        using var ctx = sql.CreateDbContext();
+        var nodes = ctx.Nodes.IgnoreQueryFilters().AsNoTracking()
+            .Where(n => state.UniverseId == Guid.Empty || n.UniverseId == state.UniverseId)
+            .Select(n => new { n.Id, n.ParentNodeId, IsBook = n is Prose.Core.Data.Entities.BookNode,
+                n.Title, n.Timeline, n.IsArchived }).ToList();
+        var byId = nodes.ToDictionary(n => n.Id);
+        // The node type is the structure; Kind is only a display label (Node.cs). A book is part of the world when it
+        // has a place on the universe's timeline; drafts have none (a draft can sit in a series, so that is no test).
+        // IsCanon is the author's voice gold-standard flag, not this.
+        var books = nodes.Where(n => n.IsBook && !n.IsArchived && n.Timeline != null).ToDictionary(n => n.Id);
+        if (books.Count == 0) return;
+        var bookOf = new Dictionary<Guid, Guid?>();
+        Guid? BookOf(Guid id)
+        {
+            if (bookOf.TryGetValue(id, out var known)) return known;
+            Guid? found = null;
+            var cur = id;
+            for (var depth = 0; depth < 32 && byId.TryGetValue(cur, out var n); depth++)
+            {
+                if (books.ContainsKey(n.Id)) { found = n.Id; break; }
+                if (n.ParentNodeId is not Guid parent) break;
+                cur = parent;
+            }
+            return bookOf[id] = found;
+        }
+        // The tags are inline in the beat text (<entity guid="…">); BeatMarkup reads them as every writer does.
+        var inBooks = nodes.Where(n => BookOf(n.Id) != null).Select(n => n.Id).ToList();
+        var pairs = new HashSet<(Guid Entity, Guid Book)>();
+        foreach (var chunk in inBooks.Chunk(500))
+            foreach (var bn in ctx.BeatNodes.AsNoTracking().Where(b => chunk.Contains(b.NodeId))
+                         .Select(b => new { b.NodeId, b.Beat!.Text }).ToList())
+                if (BookOf(bn.NodeId) is Guid book)
+                    foreach (var entity in BeatMarkup.ExtractEntityGuids(bn.Text)) pairs.Add((entity, book));
+        foreach (var book in pairs.Select(p => p.Book).Distinct())
+            AddNode(state, new UniverseNode { Id = $"book~{book:N}", Name = books[book].Title, NodeType = "book" });
+        foreach (var (entity, book) in pairs)
+            if (state.EntityNodes.TryGetValue(entity, out var node))
+                AddEdge(state, new UniverseEdge { Source = node, Target = $"book~{book:N}", RelationType = "mentioned_in", Weight = 0.3 });
+    }
 
     /// <summary>Node of the "Unattributed" record: every quote, joke or saying with no speaker on record.</summary>
     private const string UnattributedNode = "unattributed";
@@ -1581,6 +1635,7 @@ public class UniverseGraphService : IUniverseGraphService
         LinkDistrictFrequentedBy(state);
         BuildRemainingEntities(state);
         BuildReferenceFields(state);
+        BuildBookAppearances(state);
         BuildEdgesFromSqlTable(state);
     }
 
