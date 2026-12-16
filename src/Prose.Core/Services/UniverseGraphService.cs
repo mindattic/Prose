@@ -1051,8 +1051,15 @@ public class UniverseGraphService : IUniverseGraphService
             .FirstOrDefault(u => u.Id == state.UniverseId)?.Slug;
         if (string.IsNullOrWhiteSpace(slug))
             slug = state.UniverseId == Guid.Empty ? "world" : "u-" + state.UniverseId.ToString("N")[..8];
-        return $"{slug}_universe_graph.json";
+        return $"{slug}_v{BuilderVersion}_universe_graph.json";
     }
+
+    /// <summary>
+    /// Bump whenever the Build* code changes what a graph contains (PRS-T1688). The cache file name carries it, so a
+    /// Hub running new builder code rebuilds instead of serving a graph the old code built: staleness otherwise
+    /// only looks at data writes, and a deploy changes no data.
+    /// </summary>
+    private const int BuilderVersion = 6;
 
     public void Save() => Save(GetState());
 
@@ -1182,6 +1189,164 @@ public class UniverseGraphService : IUniverseGraphService
         }
     }
 
+    // ── Reference fields of every other record type (PRS-T1688) ─────────
+
+    /// <summary>A reference field of a record type the bespoke builders do not model: the link it makes, whether the
+    /// link points from the named thing to the record (Reversed), and the type of a node made for a name that matches
+    /// no record ("character?" = a character when it reads as a personal name, else a group).</summary>
+    private sealed record ReferenceField(string Key, string Relation, bool Reversed, string NewNodeType, string[]? OnlyTypes = null);
+
+    private static readonly ReferenceField[] ReferenceFields =
+    [
+        new("manufacturer", "manufactured_by", false, EntityTypes.Organization),
+        new("developers", "manufactured_by", false, EntityTypes.Organization),
+        new("distributor", "distributed_by", false, EntityTypes.Organization),
+        new("parent_corponation", "subsidiary_of", false, EntityTypes.Organization),
+        new("owner", "owned_by", false, "character?"),
+        new("source", "published_by", false, EntityTypes.Organization, ["news"]),
+        new("reporter", "attributed_to", false, "character?", ["news"]),
+        new("attribution", "attributed_to", false, "character?", ["quote"]),
+        new("creator", "attributed_to", false, "character?", ["entertainment", "document"]),
+        // Audience, place and user lists are free text ("dock workers", "All Tier 1 zones"): they link only what exists.
+        new("location", "located_at", false, ""),
+        new("locations", "located_at", false, ""),
+        new("worn_by", "wears", true, ""),
+        new("known_users", "uses", true, "", ["cyberware"]),
+        new("entities_involved", "mentioned_in", true, ""),
+    ];
+
+    /// <summary>The record types the bespoke Build* methods do not model, each with its typed load-all.</summary>
+    private static readonly (string Type, Func<ProseDbContext, System.Collections.IEnumerable> LoadAll)[] ReferenceRecordLoaders =
+    [
+        ("apparel", db => ApparelMapper.LoadAll(db)),
+        ("consumer_good", db => ConsumerGoodMapper.LoadAll(db)),
+        ("cyberware", db => CyberwareMapper.LoadAll(db)),
+        ("pharmaceutical", db => PharmaceuticalMapper.LoadAll(db)),
+        ("genemod", db => GenemodMapper.LoadAll(db)),
+        ("transportation", db => TransportationMapper.LoadAll(db)),
+        ("ammunition", db => AmmunitionMapper.LoadAll(db)),
+        ("material", db => MaterialMapper.LoadAll(db)),
+        ("subsidiary", db => SubsidiaryMapper.LoadAll(db)),
+        ("news", db => NewsMapper.LoadAll(db)),
+        ("quote", db => QuoteMapper.LoadAll(db)),
+        ("entertainment", db => EntertainmentMapper.LoadAll(db)),
+        ("document", db => DocumentMapper.LoadAll(db)),
+        ("contract", db => ContractMapper.LoadAll(db)),
+        ("synthetic", db => SyntheticMapper.LoadAll(db)),
+        ("automaton", db => AutomatonMapper.LoadAll(db)),
+        ("archetype", db => ArchetypeMapper.LoadAll(db)),
+    ];
+
+    /// <summary>Values that say there is no single named thing ("various", "self-released").</summary>
+    private static readonly Regex NoNamedThing = new(@"^(various|unknown|n/?a|none|self[- ]\w+|fully self[- ]\w+|widespread|multiple|street[ -]custom|custom|assembled|no label|unbranded|homemade|hand-?made|shrine-made|issued by\b.*|pirate[_ ]feed|anonymous|unattributed|classified|varies|\?)\b",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    /// <summary>
+    /// Every record type the bespoke builders skip (apparel, consumer goods, cyberware, news, quotes, contracts,
+    /// entertainment, subsidiaries, materials ...) names other things in its fields: who makes it, who sells it,
+    /// its parent company, the outlet a story ran in, who said a quote, where it is. Those fields become standard
+    /// links. A name that is not yet a node becomes an Unknown node with a "role" hint; ResolvePlaceholders then folds
+    /// it into the record it names (alias, old name ...) or types it by that hint. "entities_involved" only links
+    /// names that already exist: a story naming a corporation does not make one.
+    /// </summary>
+    private void BuildReferenceFields(GraphState state)
+    {
+        if (sql == null) return;
+        using var ctx = sql.CreateDbContext();
+        // The typed tables are the record (Records.Json is a stale relic for these types): each type's own LoadAll,
+        // the same projection CanonRecordLoader serves one record from.
+        foreach (var (entityType, loadAll) in ReferenceRecordLoaders)
+        foreach (var record in loadAll(ctx))
+        {
+            var root = JsonSerializer.SerializeToElement(record, record.GetType());
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("id", out var idEl)
+                || !Guid.TryParse(idEl.GetString(), out var entityId)) continue;
+            var row = (EntityId: entityId, EntityType: entityType);
+            if (!state.EntityNodes.TryGetValue(row.EntityId, out var self)) continue;
+            {
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var field in ReferenceFields)
+                {
+                    if (field.OnlyTypes != null && !field.OnlyTypes.Contains(row.EntityType, StringComparer.OrdinalIgnoreCase)) continue;
+                    if (!root.TryGetProperty(field.Key, out var value)) continue;
+                    foreach (var raw in FieldNames(value))
+                    {
+                        var name = CleanReference(raw);
+                        if (name == null || !seen.Add(field.Relation + "|" + name)) continue;
+                        var nodeId = Slugify(name);
+                        if (nodeId.Length == 0 || nodeId == self) continue;
+                        if (!state.Nodes.ContainsKey(nodeId))
+                        {
+                            // A missing maker, seller, outlet or parent becomes a stub; a speaker only when it is a person's name.
+                            if (field.NewNodeType.Length == 0 || (field.NewNodeType == "character?" && !PersonalName.IsMatch(name))) continue;
+                            var props = new Dictionary<string, string> { ["role"] = field.NewNodeType == "character?" ? EntityTypes.Character : field.NewNodeType };
+                            AddNode(state, new UniverseNode { Id = nodeId, Name = name, NodeType = EntityTypes.Unknown, Properties = props });
+                        }
+                        AddEdge(state, new UniverseEdge
+                        {
+                            Source = field.Reversed ? nodeId : self,
+                            Target = field.Reversed ? self : nodeId,
+                            RelationType = field.Relation,
+                            Description = name == raw.Trim() ? "" : raw.Trim(),
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Records on the folded-into node each placeholder name folded into it ("folded_names", '|'-separated),
+    /// so the merge can be reviewed and its spellings made aliases.</summary>
+    private static void NoteFold(GraphState state, string target, string name)
+    {
+        if (!state.Nodes.TryGetValue(target, out var node) || string.Equals(node.Name, name, StringComparison.OrdinalIgnoreCase)) return;
+        var names = (node.Properties.GetValueOrDefault("folded_names") ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries).ToList();
+        if (names.Contains(name, StringComparer.OrdinalIgnoreCase)) return;
+        names.Add(name.Trim());
+        node.Properties["folded_names"] = string.Join('|', names);
+    }
+
+    private static readonly Regex PersonalName = new(@"^\p{Lu}[\p{L}'’.-]+(?: \p{Lu}[\p{L}'’.-]+){1,3}$", RegexOptions.Compiled);
+
+    /// <summary>The names a field holds: a string, a JSON array, or a list written as text ("['a', 'b']").</summary>
+    private static IEnumerable<string> FieldNames(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in value.EnumerateArray())
+                if (item.ValueKind == JsonValueKind.String && item.GetString() is { Length: > 0 } s) yield return s;
+            yield break;
+        }
+        if (value.ValueKind != JsonValueKind.String || value.GetString() is not { Length: > 0 } text) yield break;
+        var t = text.Trim();
+        if (t.StartsWith('[') && t.EndsWith(']'))
+        {
+            foreach (var part in t[1..^1].Split(',', StringSplitOptions.TrimEntries))
+                if (part.Trim('\'', '"', ' ') is { Length: > 0 } p) yield return p;
+            yield break;
+        }
+        yield return t;
+    }
+
+    /// <summary>The thing a reference value names, or null for filler and prose: the text before a parenthesis,
+    /// dash, slash, semicolon or comma, at most 60 characters.</summary>
+    private static string? CleanReference(string raw)
+    {
+        var v = raw.Trim().Trim('\'', '"');
+        if (v.Length < 2 || NoNamedThing.IsMatch(v)) return null;
+        var cut = v.IndexOfAny(['(', ';', '—', '–']);
+        foreach (var sep in new[] { " / ", " - ", ", " })
+        {
+            var i = v.IndexOf(sep, StringComparison.Ordinal);
+            if (i > 0 && (cut < 0 || i < cut)) cut = i;
+        }
+        if (cut > 0) v = v[..cut].Trim();
+        // A sentence, not a name: two or more lowercase words ("Base suit is surplus Crucible industrial workwear").
+        var lower = v.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Count(w => char.IsLower(w[0]) && w is not ("and" or "of" or "the" or "de" or "la" or "du" or "von" or "van" or "da"));
+        return v.Length is >= 2 and <= 60 && lower < 2 && !NoNamedThing.IsMatch(v) ? v : null;
+    }
+
     // ── Placeholders and the standard vocabulary (PRS-T1688) ─────────────
 
     /// <summary>
@@ -1223,7 +1388,9 @@ public class UniverseGraphService : IUniverseGraphService
         }
         var uniqueNames = owners.Where(kv => kv.Value.Count == 1).Select(kv => (Name: kv.Key, Node: kv.Value.First())).ToList();
         string? Unique(string name) => owners.TryGetValue(name.Trim(), out var s) && s.Count == 1 ? s.First() : null;
-        string? Resolve(string name)
+        var companyNodes = state.Nodes.Values.Where(n => n.EntityId != null && n.NodeType is EntityTypes.Organization
+            or EntityTypes.Faction or "corponation" or "subsidiary").Select(n => n.Id).ToHashSet();
+        string? Resolve(string name, string? role = null)
         {
             // A field that holds an entity id instead of a name ("lives at 01a13706-...").
             if (Guid.TryParse(name.Trim(), out var named) && state.EntityNodes.TryGetValue(named, out var byId)) return byId;
@@ -1231,6 +1398,17 @@ public class UniverseGraphService : IUniverseGraphService
             if (hit != null) return hit;
             var bare = Regex.Replace(name, @"\s*\([^)]*\)", "").Trim();
             if (bare.Length >= 3 && bare != name && (hit = Unique(bare)) != null) return hit;
+            if (role == EntityTypes.Organization)
+            {
+                // A company named short, shouted or with a trailing word ("ARCTURUS DEFENSE", "Zheng",
+                // "Vantablack Media subsidiary") is the one company whose name it begins.
+                var core = Regex.Replace(bare, @"\s+(subsidiary|division|corp\.?|corporation|inc\.?|ltd\.?|llc|co\.?)$", "", RegexOptions.IgnoreCase).Trim();
+                if (core.Length >= 3 && core != bare && (hit = Unique(core)) != null) return hit;
+                var companies = uniqueNames.Where(x => companyNodes.Contains(x.Node) && x.Name.Length > core.Length
+                        && x.Name.StartsWith(core, StringComparison.OrdinalIgnoreCase) && x.Name[core.Length] is ' ' or '-')
+                    .Select(x => x.Node).Distinct().Take(2).ToList();
+                if (core.Length >= 4 && companies.Count == 1) return companies[0];
+            }
             if (name.Length is >= 28 and <= 30)  // ExtractPlaceName's 30-character cut
             {
                 var prefixed = uniqueNames.Where(x => x.Name.Length > name.Length && x.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase))
@@ -1245,10 +1423,11 @@ public class UniverseGraphService : IUniverseGraphService
         foreach (var p in state.Nodes.Values.Where(n => n.EntityId == null
                      && (n.NodeType == EntityTypes.Unknown || Guid.TryParse(n.Name.Trim(), out _))).ToList())
         {
-            var target = Resolve(p.Name);
+            var target = Resolve(p.Name, p.Properties.GetValueOrDefault("role"));
             if (target == null || target == p.Id || !state.Nodes.ContainsKey(target)) continue;
             var outs = state.Graph.TryGetOutEdges(p.Id, out var o) ? o.ToList() : [];
             var ins = incoming.GetValueOrDefault(p.Id) ?? [];
+            NoteFold(state, target, p.Name);
             state.Nodes.Remove(p.Id);
             state.Graph.RemoveVertex(p.Id);
             foreach (var e in outs)
@@ -1258,13 +1437,43 @@ public class UniverseGraphService : IUniverseGraphService
             folded++;
         }
 
-        var personalName = new Regex(@"^\p{Lu}[\p{L}'’.-]+(?: \p{Lu}[\p{L}'’.-]+){1,3}$");
+        // Company stubs that are one maker spelled several ways ("SynapTech", "SYNAPTECH SENSORY SYSTEMS",
+        // "VoltCloud Inc."): fold a stub into the one other stub whose name it begins or equals without a suffix.
+        static string CompanyCore(string n) => Regex.Replace(n.Trim(), @"[\s,]+(subsidiary|division|corp\.?|corporation|inc\.?|ltd\.?|llc|co\.?)$", "", RegexOptions.IgnoreCase).Trim();
+        var stubs = state.Nodes.Values.Where(n => n.EntityId == null && n.NodeType == EntityTypes.Unknown
+                && n.Properties.GetValueOrDefault("role") == EntityTypes.Organization)
+            .Select(n => (Node: n, Core: CompanyCore(n.Name))).ToList();
+        incoming = state.Graph.Edges.GroupBy(e => e.Target).ToDictionary(g => g.Key, g => g.ToList());
+        foreach (var (stub, core) in stubs.OrderBy(x => x.Core.Length))
+        {
+            if (core.Length < 4 || !state.Nodes.ContainsKey(stub.Id)) continue;
+            var into = stubs.Where(x => x.Node.Id != stub.Id && state.Nodes.ContainsKey(x.Node.Id)
+                    && (string.Equals(x.Core, core, StringComparison.OrdinalIgnoreCase) && x.Node.Name.Length < stub.Name.Length
+                        || x.Core.Length > core.Length && x.Core.StartsWith(core, StringComparison.OrdinalIgnoreCase) && x.Core[core.Length] is ' ' or '-'))
+                .Select(x => x.Node.Id).Distinct().Take(2).ToList();
+            if (into.Count != 1) continue;
+            var target = into[0];
+            var outs = state.Graph.TryGetOutEdges(stub.Id, out var o) ? o.ToList() : [];
+            var ins = incoming.GetValueOrDefault(stub.Id) ?? [];
+            NoteFold(state, target, stub.Name);
+            foreach (var earlier in (stub.Properties.GetValueOrDefault("folded_names") ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries))
+                NoteFold(state, target, earlier);
+            state.Nodes.Remove(stub.Id);
+            state.Graph.RemoveVertex(stub.Id);
+            foreach (var e in outs) if (e.Target != target && state.Nodes.ContainsKey(e.Target)) AddEdge(state, e with { Source = target });
+            foreach (var e in ins) if (e.Source != target && state.Nodes.ContainsKey(e.Source)) AddEdge(state, e with { Target = target });
+            incoming = state.Graph.Edges.GroupBy(e => e.Target).ToDictionary(g => g.Key, g => g.ToList());
+            folded++;
+        }
+
+        var personalName = PersonalName;
         incoming = state.Graph.Edges.GroupBy(e => e.Target).ToDictionary(g => g.Key, g => g.ToList());
         foreach (var p in state.Nodes.Values.Where(n => n.EntityId == null && n.NodeType == EntityTypes.Unknown).ToList())
         {
             var outs = state.Graph.TryGetOutEdges(p.Id, out var o) ? o.ToList() : [];
             var ins = incoming.GetValueOrDefault(p.Id) ?? [];
-            string? role = outs.Any(e => e.RelationType is "wields" or "uses") ? "archetype"
+            string? role = p.Properties.TryGetValue("role", out var hinted) ? hinted
+                : outs.Any(e => e.RelationType is "wields" or "uses") ? "archetype"
                 : personalName.IsMatch(p.Name.Trim()) ? EntityTypes.Character
                 : ins.Any(e => state.Nodes.TryGetValue(e.Source, out var src) && src.NodeType == EntityTypes.Character) ? "archetype"
                 : null;
@@ -1338,6 +1547,7 @@ public class UniverseGraphService : IUniverseGraphService
         BuildTechnology(state);
         LinkDistrictFrequentedBy(state);
         BuildRemainingEntities(state);
+        BuildReferenceFields(state);
         BuildEdgesFromSqlTable(state);
     }
 
