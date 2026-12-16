@@ -1060,7 +1060,7 @@ public class UniverseGraphService : IUniverseGraphService
     /// Hub running new builder code rebuilds instead of serving a graph the old code built: staleness otherwise
     /// only looks at data writes, and a deploy changes no data.
     /// </summary>
-    private const int BuilderVersion = 17;
+    private const int BuilderVersion = 20;
 
     public void Save() => Save(GetState());
 
@@ -1340,8 +1340,13 @@ public class UniverseGraphService : IUniverseGraphService
                         if (!state.Nodes.ContainsKey(nodeId))
                         {
                             // A missing maker, seller, outlet or parent becomes a stub; a speaker only when it is a person's name.
-                            if (field.NewNodeType.Length == 0 || (field.NewNodeType == "character?" && !PersonalName.IsMatch(name))) continue;
-                            var props = new Dictionary<string, string> { ["role"] = field.NewNodeType == "character?" ? EntityTypes.Character : field.NewNodeType };
+                            if (field.NewNodeType.Length == 0) continue;
+                            var role = field.NewNodeType;
+                            if (role == "character?")
+                                role = CompanyWord.IsMatch(name) ? EntityTypes.Organization
+                                    : PersonalName.IsMatch(name) ? EntityTypes.Character : "";
+                            if (role.Length == 0) continue;
+                            var props = new Dictionary<string, string> { ["role"] = role };
                             AddNode(state, new UniverseNode { Id = nodeId, Name = name, NodeType = EntityTypes.Unknown, Properties = props });
                         }
                         AddEdge(state, new UniverseEdge
@@ -1368,6 +1373,17 @@ public class UniverseGraphService : IUniverseGraphService
         node.Properties["folded_names"] = string.Join('|', names);
     }
 
+    private static bool RoleFits(string? role, string targetType) => role switch
+    {
+        null => true,
+        EntityTypes.Organization => targetType is EntityTypes.Organization or EntityTypes.Faction or "corponation" or "subsidiary",
+        EntityTypes.Character => targetType is EntityTypes.Character or "synthetic" or "archetype",
+        _ => true,
+    };
+
+    /// <summary>A word that makes a name a company or a group, not a person ("Axiom Corponation", "Ghost Frequency Network").</summary>
+    private static readonly Regex CompanyWord = new(@"\b(Corponation|Corporation|Corp|Inc|Industries|Systems|Media|Network|Networks|Labs|Group|Consortium|Collective|Foundation|Holdings|Solutions|Press|News|Broadcasting|Radio|Times|Journal|Review|Gazette|Signal|Wire|Monitor|Studios|Records|Society|Institute|University|Council|Authority|Agency|Syndicate|Coalition|Union)\b", RegexOptions.Compiled);
+
     private static readonly Regex DesignatedName = new(@"^\p{Lu}[\p{L}'’.-]+(?: \p{Lu}[\p{L}'’.-]+){1,3}-\d+$", RegexOptions.Compiled);
     private static readonly Regex GroupWord = new(@"\b(Coalition|Collective|Syndicate|Union|Group|Society|Alliance|Cooperative|Guild)\b", RegexOptions.Compiled);
 
@@ -1390,7 +1406,9 @@ public class UniverseGraphService : IUniverseGraphService
                 if (part.Trim('\'', '"', ' ') is { Length: > 0 } p) yield return p;
             yield break;
         }
-        yield return t;
+        // "Goretek (trousers); Sable Freight (henley); Dockmaster (boots)": one maker per part.
+        foreach (var part in t.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+            yield return part;
     }
 
     /// <summary>The thing a reference value names, or null for filler and prose: the text before a parenthesis,
@@ -1398,7 +1416,15 @@ public class UniverseGraphService : IUniverseGraphService
     private static string? CleanReference(string raw)
     {
         var v = raw.Trim().Trim('\'', '"');
+        // Wiki markup that leaked into a field: "[[NeoCortex Industries|5d2d…]]" names NeoCortex Industries.
+        var wiki = Regex.Match(v, @"^\[\[([^|\]]+)(?:\|[^\]]*)?\]\]$");
+        if (wiki.Success) v = wiki.Groups[1].Value.Trim();
+        v = Regex.Replace(v, @"^(probably|possibly|likely|allegedly)\s+", "", RegexOptions.IgnoreCase);
         if (v.Length < 2 || NoNamedThing.IsMatch(v)) return null;
+        // A field code ("oral_tradition", "underground_only"), or a description ending in a lowercase word
+        // ("the Gray Zone chemist") rather than a name.
+        if (v.Contains('_') && !v.Contains(' ')) return null;
+        if (v.StartsWith("Unnamed ", StringComparison.OrdinalIgnoreCase)) return null;
         var cut = v.IndexOfAny(['(', ';', '—', '–']);
         foreach (var sep in new[] { " / ", " - ", ", " })
         {
@@ -1409,6 +1435,9 @@ public class UniverseGraphService : IUniverseGraphService
         // A sentence, not a name: two or more lowercase words ("Base suit is surplus Crucible industrial workwear").
         var lower = v.Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Count(w => char.IsLower(w[0]) && w is not ("and" or "of" or "the" or "de" or "la" or "du" or "von" or "van" or "da"));
+        if (v.Length == 0) return null;
+        var last = v.Split(' ', StringSplitOptions.RemoveEmptyEntries)[^1];
+        if (char.IsLower(last[0]) && !Regex.IsMatch(last, @"^(corponation|inc\.?|co\.?|ltd\.?|llc)$")) return null;
         return v.Length is >= 2 and <= 60 && lower < 2 && !NoNamedThing.IsMatch(v) ? v : null;
     }
 
@@ -1503,8 +1532,12 @@ public class UniverseGraphService : IUniverseGraphService
         foreach (var p in state.Nodes.Values.Where(n => n.EntityId == null
                      && (n.NodeType == EntityTypes.Unknown || Guid.TryParse(n.Name.Trim(), out _))).ToList())
         {
-            var target = Resolve(p.Name, p.Properties.GetValueOrDefault("role"));
+            var role = p.Properties.GetValueOrDefault("role");
+            var target = Resolve(p.Name, role);
             if (target == null || target == p.Id || !state.Nodes.ContainsKey(target)) continue;
+            // A role says what kind of thing the name is: a maker never folds into a TV show, a person never into a
+            // company ("Chef Bastian Olusegun-Vreeland" is not his show; "Stratum" the maker is not the anthology).
+            if (!RoleFits(role, state.Nodes[target].NodeType)) continue;
             var outs = state.Graph.TryGetOutEdges(p.Id, out var o) ? o.ToList() : [];
             var ins = incoming.GetValueOrDefault(p.Id) ?? [];
             NoteFold(state, target, p.Name);
