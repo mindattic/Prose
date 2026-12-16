@@ -1166,6 +1166,8 @@ public class UniverseGraphService : IUniverseGraphService
 
             BuildFromDatabase(state);
             InferCorpRelationships(state);
+            ResolvePlaceholders(state);
+            StandardizeRelations(state);
 
             // Optimize: deduplicate edges and rebuild indexes
             var deduped = DeduplicateEdges(state);
@@ -1179,6 +1181,149 @@ public class UniverseGraphService : IUniverseGraphService
           finally { state.Rebuilding = false; state.Loading = wasLoading; }
         }
     }
+
+    // ── Placeholders and the standard vocabulary (PRS-T1688) ─────────────
+
+    /// <summary>
+    /// A name typed into another record's list field (a place's related list, a weapon's known users, a character's
+    /// relationships) became its own Unknown node whenever its spelling missed the record it names: an alias ("Kyle"),
+    /// an old name from a rename (DeprecatedEntityNames), a parenthetical ("Hansei BioSystems (sabbatical funder)"),
+    /// or a name ExtractPlaceName cut at 30 characters. A placeholder that names exactly one record that way is
+    /// folded into it: its links move over and the placeholder goes. One that names nothing keeps its node and takes
+    /// a type from its role: a group that carries or uses a thing is an archetype, a personal name a character.
+    /// </summary>
+    private void ResolvePlaceholders(GraphState state)
+    {
+        var owners = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        void Index(string? name, string nodeId)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return;
+            var k = name.Trim();
+            if (k.Length < 3) return;
+            if (!owners.TryGetValue(k, out var set)) owners[k] = set = [];
+            set.Add(nodeId);
+        }
+        foreach (var n in state.Nodes.Values.Where(n => n.EntityId != null))
+        {
+            Index(n.Name, n.Id);
+            if (n.Properties.TryGetValue("aliases", out var aliases))
+                foreach (var a in aliases.Split(',', StringSplitOptions.TrimEntries)) Index(a, n.Id);
+        }
+        if (sql != null)
+        {
+            using var ctx = sql.CreateDbContext();
+            var renamed = ctx.DeprecatedEntityNames.AsNoTracking();
+            if (state.UniverseId != Guid.Empty) renamed = renamed.Where(d => d.UniverseId == state.UniverseId);
+            foreach (var d in renamed.Select(d => new { d.DeprecatedName, d.CanonicalName, d.EntityId }).ToList())
+            {
+                var target = d.EntityId is Guid g && state.EntityNodes.TryGetValue(g, out var byEntity) ? byEntity
+                    : owners.TryGetValue(d.CanonicalName.Trim(), out var s) && s.Count == 1 ? s.First() : null;
+                if (target != null) Index(d.DeprecatedName, target);
+            }
+        }
+        var uniqueNames = owners.Where(kv => kv.Value.Count == 1).Select(kv => (Name: kv.Key, Node: kv.Value.First())).ToList();
+        string? Unique(string name) => owners.TryGetValue(name.Trim(), out var s) && s.Count == 1 ? s.First() : null;
+        string? Resolve(string name)
+        {
+            // A field that holds an entity id instead of a name ("lives at 01a13706-...").
+            if (Guid.TryParse(name.Trim(), out var named) && state.EntityNodes.TryGetValue(named, out var byId)) return byId;
+            var hit = Unique(name);
+            if (hit != null) return hit;
+            var bare = Regex.Replace(name, @"\s*\([^)]*\)", "").Trim();
+            if (bare.Length >= 3 && bare != name && (hit = Unique(bare)) != null) return hit;
+            if (name.Length is >= 28 and <= 30)  // ExtractPlaceName's 30-character cut
+            {
+                var prefixed = uniqueNames.Where(x => x.Name.Length > name.Length && x.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase))
+                    .Select(x => x.Node).Distinct().Take(2).ToList();
+                if (prefixed.Count == 1) return prefixed[0];
+            }
+            return null;
+        }
+
+        var incoming = state.Graph.Edges.GroupBy(e => e.Target).ToDictionary(g => g.Key, g => g.ToList());
+        int folded = 0, typed = 0;
+        foreach (var p in state.Nodes.Values.Where(n => n.EntityId == null
+                     && (n.NodeType == EntityTypes.Unknown || Guid.TryParse(n.Name.Trim(), out _))).ToList())
+        {
+            var target = Resolve(p.Name);
+            if (target == null || target == p.Id || !state.Nodes.ContainsKey(target)) continue;
+            var outs = state.Graph.TryGetOutEdges(p.Id, out var o) ? o.ToList() : [];
+            var ins = incoming.GetValueOrDefault(p.Id) ?? [];
+            state.Nodes.Remove(p.Id);
+            state.Graph.RemoveVertex(p.Id);
+            foreach (var e in outs)
+                if (e.Target != target && state.Nodes.ContainsKey(e.Target)) AddEdge(state, e with { Source = target });
+            foreach (var e in ins)
+                if (e.Source != target && state.Nodes.ContainsKey(e.Source)) AddEdge(state, e with { Target = target });
+            folded++;
+        }
+
+        var personalName = new Regex(@"^\p{Lu}[\p{L}'’.-]+(?: \p{Lu}[\p{L}'’.-]+){1,3}$");
+        incoming = state.Graph.Edges.GroupBy(e => e.Target).ToDictionary(g => g.Key, g => g.ToList());
+        foreach (var p in state.Nodes.Values.Where(n => n.EntityId == null && n.NodeType == EntityTypes.Unknown).ToList())
+        {
+            var outs = state.Graph.TryGetOutEdges(p.Id, out var o) ? o.ToList() : [];
+            var ins = incoming.GetValueOrDefault(p.Id) ?? [];
+            string? role = outs.Any(e => e.RelationType is "wields" or "uses") ? "archetype"
+                : personalName.IsMatch(p.Name.Trim()) ? EntityTypes.Character
+                : ins.Any(e => state.Nodes.TryGetValue(e.Source, out var src) && src.NodeType == EntityTypes.Character) ? "archetype"
+                : null;
+            if (role == null) continue;
+            state.Nodes[p.Id] = p with { NodeType = role, Properties = new(p.Properties) { ["stub"] = "derived" } };
+            typed++;
+        }
+        System.Diagnostics.Debug.WriteLine($"[WorldGraph] placeholders: {folded} folded into the records they name, {typed} typed by role");
+    }
+
+    /// <summary>
+    /// Puts every link on the standard vocabulary (<see cref="RelationVocabulary"/>), as prose --normalize-edges does
+    /// for the Edges table: a wording resolves through the RelationTypeAliases registry, an inverse name turns the link
+    /// around, and a hand-written wording stays as the description. A place's "related" list says what kind of tie it
+    /// is by what it names: a product is available there, a person frequents it, an organization is located there, a
+    /// material is what it is made of, another place adjoins it.
+    /// </summary>
+    private void StandardizeRelations(GraphState state)
+    {
+        var aliases = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (sql != null)
+        {
+            using var ctx = sql.CreateDbContext();
+            foreach (var a in ctx.RelationTypeAliases.AsNoTracking().Select(a => new { a.Alias, a.CanonicalRelationType }).ToList())
+                aliases[RelationVocabulary.Normalize(a.Alias)] = RelationVocabulary.Normalize(a.CanonicalRelationType);
+        }
+        foreach (var e in state.Graph.Edges.ToList())
+        {
+            (string Type, bool Reversed)? std =
+                RelationVocabulary.Normalize(e.RelationType) == "related_to"
+                && state.Nodes.TryGetValue(e.Source, out var from) && from.NodeType == EntityTypes.Place
+                && state.Nodes.TryGetValue(e.Target, out var to)
+                    ? PlaceTie(to.NodeType)
+                    : RelationVocabulary.Resolve(e.RelationType, aliases);
+            if (std is not { } s || (s.Type == e.RelationType && !s.Reversed)) continue;
+            var description = RelationVocabulary.IsHandWritten(e.RelationType) && !e.Description.Contains(e.RelationType, StringComparison.OrdinalIgnoreCase)
+                ? (e.Description.Length == 0 ? e.RelationType : $"{e.RelationType}: {e.Description}")
+                : e.Description;
+            state.Graph.RemoveEdge(e);
+            AddEdge(state, e with
+            {
+                Source = s.Reversed ? e.Target : e.Source,
+                Target = s.Reversed ? e.Source : e.Target,
+                RelationType = s.Type,
+                Description = description,
+            });
+        }
+    }
+
+    static (string Type, bool Reversed) PlaceTie(string namedType) => namedType switch
+    {
+        EntityTypes.Weapon or EntityTypes.Equipment or "apparel" or "consumer_good" or "cyberware" or "pharmaceutical"
+            or "transportation" or "genemod" or "ammunition" => ("available_at", true),
+        "material" => ("made_of", false),
+        EntityTypes.Character or "archetype" => ("frequents", true),
+        EntityTypes.Faction or EntityTypes.Organization or "corponation" or "subsidiary" => ("located_at", true),
+        EntityTypes.Place => ("adjacent_to", false),
+        _ => ("associated_with", false),
+    };
 
     // ── Graph Builders (from canon.json) ────────────────────
 
@@ -1437,7 +1582,7 @@ public class UniverseGraphService : IUniverseGraphService
             if (c.Affiliation.Length > 0)
             {
                 var affId = Slugify(c.Affiliation);
-                AddEdge(state, new UniverseEdge { Source = id, Target = affId, RelationType = "affiliated_with",
+                AddEdge(state, new UniverseEdge { Source = id, Target = affId, RelationType = "member_of",
                     Description = $"{c.Name} is affiliated with {c.Affiliation}" });
             }
 
@@ -1458,7 +1603,8 @@ public class UniverseGraphService : IUniverseGraphService
                 var locId = Slugify(placeName);
                 if (!state.Nodes.ContainsKey(locId))
                     AddNode(state, new UniverseNode { Id = locId, Name = placeName, NodeType = EntityTypes.Place });
-                AddEdge(state, new UniverseEdge { Source = id, Target = locId, RelationType = "located_in",
+                // A character's Location is their home turf (PRS-T1688: people get homes).
+                AddEdge(state, new UniverseEdge { Source = id, Target = locId, RelationType = "lives_at",
                     Description = placeName == c.Location ? "" : c.Location });
             }
         }

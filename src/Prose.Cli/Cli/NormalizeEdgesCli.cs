@@ -26,7 +26,7 @@ namespace Prose.Cli;
 /// Dry run by default: prints the before/after counts and changes nothing. --apply does it all in ONE transaction,
 /// re-counts the live edges inside it, and rolls back whole unless the counts match the plan exactly; then rebuilds
 /// the Hub's resident graph. --register-aliases also records each same-direction wording in RelationTypeAliases so
-/// future writes converge (inverse wordings cannot be aliases: an alias never turns an edge around).
+/// future writes converge; an inverse wording is registered against the inverse name, which readers turn around.
 /// Deterministic; no LLM.
 /// </summary>
 public static class NormalizeEdgesCli
@@ -130,19 +130,35 @@ public static class NormalizeEdgesCli
         {
             if (registerAliases)
             {
-                var existing = (await db.Set<RelationTypeAlias>().Select(a => a.Alias.ToLower()).ToListAsync()).ToHashSet();
+                // Keyed by the registry's normal form; an alias the map now sends elsewhere is corrected in place.
+                var existing = (await db.Set<RelationTypeAlias>().ToListAsync())
+                    .GroupBy(a => a.Alias.Trim().ToLowerInvariant()).ToDictionary(g => g.Key, g => g.First());
+                int added = 0, corrected = 0;
                 foreach (var (wording, target) in map)
                 {
                     var alias = wording.Trim().ToLowerInvariant().Replace(' ', '_');
-                    if (!canonical.ContainsKey(target) || alias == target || canonical.ContainsKey(alias) || inverseOf.ContainsKey(alias)
-                        || !existing.Add(alias)) continue;
-                    db.Set<RelationTypeAlias>().Add(new RelationTypeAlias
+                    // An inverse target is allowed: readers resolve it and turn the link around (RelationVocabulary.Resolve).
+                    if (!(canonical.ContainsKey(target) || inverseOf.ContainsKey(target)) || alias == target
+                        || canonical.ContainsKey(alias) || inverseOf.ContainsKey(alias)) continue;
+                    if (existing.TryGetValue(alias, out var row))
+                    {
+                        if (row.CanonicalRelationType == target) continue;
+                        row.CanonicalRelationType = target;
+                        row.Notes = $"{row.Notes} Corrected by prose --normalize-edges {DateTime.UtcNow:yyyy-MM-dd}.".Trim();
+                        corrected++;
+                        continue;
+                    }
+                    var added_ = new RelationTypeAlias
                     {
                         Alias = alias,
                         CanonicalRelationType = target,
                         Notes = "Registered by prose --normalize-edges (PRS-T1688 standard vocabulary).",
-                    });
+                    };
+                    db.Set<RelationTypeAlias>().Add(added_);
+                    existing[alias] = added_;
+                    added++;
                 }
+                Console.WriteLine($"  aliases: {added} added, {corrected} corrected");
             }
             await db.SaveChangesAsync();
             var recount = await db.Edges.IgnoreQueryFilters()
