@@ -3111,6 +3111,15 @@ if (args.Contains("--validate-chapters"))
     return;
 }
 
+// prose --universe <slug> --normalize-edges --map <map.json> [--apply] [--register-aliases]
+// Puts every live Edge on the standard relation vocabulary in one verified transaction; dry run by default.
+// See NormalizeEdgesCli (PRS-T1688).
+if (args.Contains("--normalize-edges"))
+{
+    Environment.ExitCode = await HubCliClient.ForwardAsync("NormalizeEdgesCli", args);
+    return;
+}
+
 // prose --scan-edge-duplicates --universe <slug> [--json]
 // Report-only: flags (Source, Target) pairs with more than one live RelationType wording
 // (link_entities free-text drift, e.g. "owns" vs "has"). See ScanEdgeDuplicatesCli.
