@@ -11,7 +11,10 @@ using Prose.Core.Models.Graph;
 namespace Prose.Cli;
 
 /// <summary>
-/// <c>prose --universe &lt;slug&gt; --materialize-stubs [--only organization|character] [--apply]</c>
+/// <c>prose --universe &lt;slug&gt; --materialize-stubs [--only organization|character] [--from list.json] [--apply]</c>
+///
+/// --from: write an explicit, author-approved list instead, <c>[{"id","type","name","summary","species"?}]</c>
+/// (organization or character only; a record of that type and name that already exists is reported, not written).
 ///
 /// Makes a stub record for every name the graph build found in a record's fields that has no record of its own and
 /// that it typed as a company (a maker, seller, outlet or parent) or a named person (a speaker, reporter, creator):
@@ -67,12 +70,37 @@ public static class MaterializeStubsCli
         var banned = stubs.Where(n => Banned(n.Name)).ToList();
         stubs = stubs.Except(banned).ToList();
 
+        // What to write: the graph's derived placeholders, or (--from) an explicit list the author approved, with ids
+        // assigned up front so the links to them can be prepared in the same review.
+        List<Plan> plans;
+        var from = Flag(args, "--from");
+        if (from != null)
+        {
+            var doc = JsonNode.Parse(await File.ReadAllTextAsync(from))!.AsArray();
+            plans = doc.Select(x => new Plan(
+                Guid.Parse(x!["id"]!.GetValue<string>()), x["type"]!.GetValue<string>(), x["name"]!.GetValue<string>(), [],
+                x["summary"]!.GetValue<string>(), x["species"]?.GetValue<string>())).ToList();
+            var bad = plans.Where(p => p.Type is not (EntityTypes.Organization or EntityTypes.Character) || Banned(p.Name)).ToList();
+            if (bad.Count > 0)
+            {
+                foreach (var b in bad) Console.Error.WriteLine($"[materialize-stubs] refused: {b.Type} {b.Name} (only organization or character; no banned names)");
+                return 1;
+            }
+            stubs.Clear(); banned.Clear();
+        }
+        else
+            plans = stubs.Select(n => new Plan(Guid.CreateVersion7(), n.NodeType, n.Name,
+                (n.Properties.GetValueOrDefault("folded_names") ?? "")
+                    .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Where(a => !string.Equals(a, n.Name, StringComparison.OrdinalIgnoreCase)).ToList(),
+                Named(n), null)).ToList();
+
         Console.WriteLine($"Materialize stubs: {universeSlug} ({(apply ? "APPLY" : "dry run")})");
-        foreach (var g in stubs.GroupBy(n => n.NodeType)) Console.WriteLine($"  {g.Count(),5}  {g.Key}");
+        foreach (var g in plans.GroupBy(n => n.Type)) Console.WriteLine($"  {g.Count(),5}  {g.Key}");
         foreach (var n in banned) Console.WriteLine($"  skipped (banned name, needs a rename in the record that names it): {n.NodeType} {n.Name}");
         if (!apply)
         {
-            foreach (var n in stubs) Console.WriteLine($"  {n.NodeType}\t{n.Name}\t{n.Properties.GetValueOrDefault("folded_names")}");
+            foreach (var n in plans) Console.WriteLine($"  {n.Type}\t{n.Name}\t{string.Join("|", n.Aliases)}");
             Console.WriteLine("  (dry run: nothing written; pass --apply)");
             return 0;
         }
@@ -88,32 +116,36 @@ public static class MaterializeStubsCli
         {
             var now = DateTime.UtcNow;
             var made = 0;
-            foreach (var n in stubs)
+            foreach (var n in plans)
             {
-                var id = Guid.CreateVersion7();
+                var id = n.Id;
                 var slug = UniverseGraphService.Slugify(n.Name);
                 if (slug.Length == 0) continue;
-                if (!taken.Add(n.NodeType + "|" + slug)) slug = $"{slug}-{id:N}";
-                var aliases = (n.Properties.GetValueOrDefault("folded_names") ?? "")
-                    .Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                    .Where(a => !string.Equals(a, n.Name, StringComparison.OrdinalIgnoreCase)).ToList();
-                var summary = Named(n);
+                if (!taken.Add(n.Type + "|" + slug))
+                {
+                    if (from != null) { Console.WriteLine($"  exists already, not written: {n.Type} {n.Name}"); continue; }
+                    slug = $"{slug}-{id:N}";
+                }
+                var aliases = n.Aliases;
+                var summary = n.Summary;
                 db.Entities.Add(new Entity
                 {
-                    Id = id, UniverseId = universeId.Value, EntityType = n.NodeType, Name = n.Name, Slug = slug,
+                    Id = id, UniverseId = universeId.Value, EntityType = n.Type, Name = n.Name, Slug = slug,
                     Status = "stub", Description = summary, Provenance = ClaimProvenance.Inferred,
                     CreatedAt = now, ModifiedAt = now,
                 });
-                var record = new JsonObject { ["id"] = id.ToString("N"), ["name"] = n.Name, ["type"] = n.NodeType, ["description"] = summary };
+                var record = new JsonObject { ["id"] = id.ToString("N"), ["name"] = n.Name, ["type"] = n.Type, ["description"] = summary };
                 if (aliases.Count > 0) record["aliases"] = new JsonArray(aliases.Select(a => (JsonNode)JsonValue.Create(a)!).ToArray());
                 db.Records.Add(new Record { EntityId = id, Json = record.ToJsonString(), UpdatedAt = now });
-                if (n.NodeType == EntityTypes.Character)
+                if (n.Type == EntityTypes.Character)
                 {
                     await db.SaveChangesAsync();  // the Entities row first: the character row references it
-                    await CharacterMapper.PersistAsync(db, id, new CharacterData
+                    var ch = new CharacterData
                     {
                         Id = id.ToString("N"), Name = n.Name, Aliases = aliases, Status = "unknown", Description = summary,
-                    });
+                    };
+                    if (n.Species != null) ch.Species = n.Species;
+                    await CharacterMapper.PersistAsync(db, id, ch);
                 }
                 made++;
             }
@@ -139,6 +171,8 @@ public static class MaterializeStubsCli
         Console.WriteLine("  resident graph rebuilt.");
         return 0;
     }
+
+    sealed record Plan(Guid Id, string Type, string Name, List<string> Aliases, string Summary, string? Species);
 
     static readonly HashSet<string> NotAName = new(StringComparer.OrdinalIgnoreCase)
         { "Collective", "Independent", "Assembled", "Various", "Unknown", "Local" };
