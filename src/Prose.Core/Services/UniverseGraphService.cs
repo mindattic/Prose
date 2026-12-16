@@ -1060,7 +1060,7 @@ public class UniverseGraphService : IUniverseGraphService
     /// Hub running new builder code rebuilds instead of serving a graph the old code built: staleness otherwise
     /// only looks at data writes, and a deploy changes no data.
     /// </summary>
-    private const int BuilderVersion = 20;
+    private const int BuilderVersion = 21;
 
     public void Save() => Save(GetState());
 
@@ -1373,6 +1373,12 @@ public class UniverseGraphService : IUniverseGraphService
         node.Properties["folded_names"] = string.Join('|', names);
     }
 
+    private static string Compact(string name)
+    {
+        var k = new string(name.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+        return k.EndsWith('s') ? k[..^1] : k;
+    }
+
     private static bool RoleFits(string? role, string targetType) => role switch
     {
         null => true,
@@ -1508,6 +1514,15 @@ public class UniverseGraphService : IUniverseGraphService
                         && x.Name.StartsWith(core, StringComparison.OrdinalIgnoreCase) && x.Name[core.Length] is ' ' or '-')
                     .Select(x => x.Node).Distinct().Take(2).ToList();
                 if (core.Length >= 4 && companies.Count == 1) return companies[0];
+                // Spelled without the hyphen or the plural ("ZHENGDAO BIOELECTRIC", "LAZARUS PHARMACEUTICAL"): the one
+                // company whose letters are the same.
+                var key = Compact(core);
+                if (key.Length >= 6)
+                {
+                    var twins = uniqueNames.Where(x => companyNodes.Contains(x.Node) && Compact(x.Name) == key)
+                        .Select(x => x.Node).Distinct().Take(2).ToList();
+                    if (twins.Count == 1) return twins[0];
+                }
             }
             // A product named under another maker keeps its model and nickname: "Meridian Munitions Holdout-380
             // 'Ankle Biter'" is the one record ending "Holdout-380 'Ankle Biter'".
@@ -1530,9 +1545,10 @@ public class UniverseGraphService : IUniverseGraphService
         var incoming = state.Graph.Edges.GroupBy(e => e.Target).ToDictionary(g => g.Key, g => g.ToList());
         int folded = 0, typed = 0;
         foreach (var p in state.Nodes.Values.Where(n => n.EntityId == null
-                     && (n.NodeType == EntityTypes.Unknown || Guid.TryParse(n.Name.Trim(), out _))).ToList())
+                     && (n.NodeType is EntityTypes.Unknown or EntityTypes.Organization || Guid.TryParse(n.Name.Trim(), out _))).ToList())
         {
-            var role = p.Properties.GetValueOrDefault("role");
+            // A company another builder left as a name (a weapon's maker) folds by the same company rules.
+            var role = p.Properties.GetValueOrDefault("role") ?? (p.NodeType == EntityTypes.Organization ? EntityTypes.Organization : null);
             var target = Resolve(p.Name, role);
             if (target == null || target == p.Id || !state.Nodes.ContainsKey(target)) continue;
             // A role says what kind of thing the name is: a maker never folds into a TV show, a person never into a
