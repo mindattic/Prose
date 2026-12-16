@@ -100,7 +100,8 @@ public sealed partial class ProseBridgeMethods(
     IElectronHostInfo info,
     IElectronHostLifetime lifetime,
     IHostCallContextAccessor call,
-    ILogger<ProseBridgeMethods> logger) : IProseMethods
+    ILogger<ProseBridgeMethods> logger,
+    IServiceProvider services) : IProseMethods
 {
     /// <summary>Checks the database the way <c>/api/health</c> does and records the result in the <c>hub</c> slice.</summary>
     public async Task<HubHealth> HubHealthAsync(HubHealthParams parameters, CancellationToken cancellationToken)

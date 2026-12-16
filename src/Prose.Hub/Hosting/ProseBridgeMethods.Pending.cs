@@ -12,14 +12,8 @@ namespace Prose.Hub.Hosting;
 /// </summary>
 public sealed partial class ProseBridgeMethods
 {
-    public Task<WriterBooks> WriterBooksAsync(WriterBooksParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WriterBooks>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterBooks));
 
-    public Task<WriterSpine> WriterSpineAsync(WriterSpineParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WriterSpine>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterSpine));
 
-    public Task<WriterBeatResult> WriterBeatAsync(WriterBeatParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WriterBeatResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterBeat));
 
     public Task<WriterSaveResult> WriterSaveAsync(WriterSaveParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<WriterSaveResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterSave));
@@ -33,14 +27,10 @@ public sealed partial class ProseBridgeMethods
     public Task<WriterBookCheckResult> WriterCheckBookAsync(WriterCheckBookParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<WriterBookCheckResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterCheckBook));
 
-    public Task<WriterPreviousText> WriterPreviousTextAsync(WriterPreviousTextParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WriterPreviousText>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterPreviousText));
 
     public Task<ProseDone> WriterDismissGateFindingAsync(WriterDismissGateFindingParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterDismissGateFinding));
 
-    public Task<WriterSessions> WriterSessionsAsync(WriterSessionsParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WriterSessions>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterSessions));
 
     public Task<WriterBeatCreated> WriterSplitAsync(WriterSplitParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<WriterBeatCreated>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterSplit));
