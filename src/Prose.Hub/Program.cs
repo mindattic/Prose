@@ -684,6 +684,7 @@ app.MapGet("/api/universes/{slug}/neighbors/{id}", (string slug, string id, int?
     if (uid == null) return Results.NotFound(new { error = "unknown_universe", slug });
     uc.SetFlowUniverse(uid);
     var d = depth is > 0 ? depth.Value : 1;
+    id = graph.NodeIdFor(id); // any id form: GUID, either slug spelling, name (PRS-T1697)
     var nodes = graph.GetNeighbors(id, d);
     var ids = new HashSet<string>(nodes.Select(n => n.Id)) { id };
     var edges = ids.SelectMany(graph.GetAllEdges)

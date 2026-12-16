@@ -277,7 +277,24 @@ public class UniverseGraphService : IUniverseGraphService
     {
         var state = GetState();
         EnsureLoaded(state);
-        return state.Nodes.GetValueOrDefault(id);
+        return state.Nodes.GetValueOrDefault(NodeIdFor(id));
+    }
+
+    /// <summary>
+    /// Any id a caller holds -> the graph's node id (PRS-T1697): the node id itself, an Entities GUID (as
+    /// find_entities and path_between hand out), a slug in either spelling (kyle_ellen_corbin or
+    /// kyle-ellen-corbin), or a name or alias. Unknown input comes back unchanged, so callers keep their
+    /// "no such node" behaviour. The exact node id is checked first, so graph-internal ids cost one lookup.
+    /// </summary>
+    public string NodeIdFor(string idOrName)
+    {
+        if (string.IsNullOrWhiteSpace(idOrName)) return idOrName;
+        var state = GetState();
+        EnsureLoaded(state);
+        if (state.Nodes.ContainsKey(idOrName)) return idOrName;
+        var s = idOrName.Trim();
+        if (Guid.TryParse(s, out var entityId) && state.EntityNodes.TryGetValue(entityId, out var byEntity)) return byEntity;
+        return ResolveId(s) ?? idOrName;
     }
 
     /// <summary>The node id of an Entities row, or null when the graph has no node for it.</summary>
@@ -328,6 +345,7 @@ public class UniverseGraphService : IUniverseGraphService
     {
         var state = GetState();
         EnsureLoaded(state);
+        nodeId = NodeIdFor(nodeId);
         return state.Graph.TryGetOutEdges(nodeId, out var edges)
             ? edges.Where(e => e.IsCurrent).ToList()
             : [];
@@ -337,6 +355,7 @@ public class UniverseGraphService : IUniverseGraphService
     {
         var state = GetState();
         EnsureLoaded(state);
+        nodeId = NodeIdFor(nodeId);
         return state.Graph.Edges.Where(e => e.Target == nodeId && e.IsCurrent).ToList();
     }
 
@@ -488,6 +507,7 @@ public class UniverseGraphService : IUniverseGraphService
     {
         var state = GetState();
         EnsureLoaded(state);
+        nodeId = NodeIdFor(nodeId);
         var visited = new HashSet<string> { nodeId };
         var frontier = new Queue<(string id, int d)>();
         frontier.Enqueue((nodeId, 0));

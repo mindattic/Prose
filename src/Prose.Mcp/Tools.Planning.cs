@@ -97,6 +97,7 @@ public class PlanningTools
         // EnsureFresh, not EnsureLoaded: the on-disk cache is trusted forever by EnsureLoaded, so
         // retired or merged entities kept appearing as neighbours (same fix as GetNeighborsImpl).
         graph.EnsureFresh();
+        nodeId = graph.NodeIdFor(nodeId); // any id form, so the direction test below matches (PRS-T1697)
         var edges = graph.GetAllEdges(nodeId)
             .Where(e => e.RelationType.Contains(relationType, StringComparison.OrdinalIgnoreCase))
             .ToList();

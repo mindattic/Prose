@@ -193,6 +193,28 @@ public class UniverseGraphServiceTests
         Assert.That(graph.ResolveId("The Samurai"), Is.EqualTo("kyle"));
     }
 
+    // PRS-T1697: get_neighbors found 0 of Kyle's 83 links because callers held his GUID (find_entities,
+    // path_between) or an underscore slug, while the graph keys nodes by hyphen slug.
+    [Test]
+    public void Lookups_AcceptGuidSlugSpellingsAndName()
+    {
+        var graph = new TestGraphService();
+        var kyleId = Guid.NewGuid();
+        graph.AddNode(new UniverseNode { Id = "kyle-ellen-corbin", Name = "Kyle Ellen Corbin", NodeType = "character", EntityId = kyleId });
+        graph.AddNode(new UniverseNode { Id = "sparrow", Name = "Sparrow", NodeType = "character" });
+        graph.AddEdge(new UniverseEdge { Source = "sparrow", Target = "kyle-ellen-corbin", RelationType = "client_of" });
+
+        foreach (var form in new[] { "kyle-ellen-corbin", kyleId.ToString(), kyleId.ToString("N"), "kyle_ellen_corbin", "Kyle Ellen Corbin" })
+        {
+            Assert.That(graph.NodeIdFor(form), Is.EqualTo("kyle-ellen-corbin"), form);
+            Assert.That(graph.GetNode(form)?.Name, Is.EqualTo("Kyle Ellen Corbin"), form);
+            Assert.That(graph.GetNeighbors(form).Select(n => n.Id), Is.EquivalentTo(new[] { "sparrow" }), form);
+            Assert.That(graph.GetAllEdges(form), Has.Count.EqualTo(1), form);
+        }
+        Assert.That(graph.NodeIdFor("nobody-at-all"), Is.EqualTo("nobody-at-all"));
+        Assert.That(graph.GetNode("nobody-at-all"), Is.Null);
+    }
+
     [Test]
     public void RemoveNode_RemovesNodeAndEdges()
     {
