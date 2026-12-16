@@ -151,6 +151,38 @@ public static class NormalizeEdgesCli
             }
         Console.WriteLine($"  single-row fixes: {fixedRows} changed, {retired} retired");
 
+        // New links the map states outright ("adds"): facts a record says in prose ("Commissioned by Axiom
+        // Corporation") that no field carried. Standard types only; both ends must be live records of this
+        // universe; a link already stored (same ends and type) is skipped, so a rerun adds nothing.
+        int addedLinks = 0;
+        if (doc.RootElement.TryGetProperty("adds", out var adds))
+        {
+            var wanted = adds.EnumerateArray().Select(a => (src: a.GetProperty("source").GetGuid(), tgt: a.GetProperty("target").GetGuid(),
+                type: a.GetProperty("type").GetString()!, note: a.TryGetProperty("note", out var n) ? n.GetString() : null)).ToList();
+            var ends = wanted.SelectMany(w => new[] { w.src, w.tgt }).Distinct().ToList();
+            var liveEnds = (await db.Entities.IgnoreQueryFilters().Where(x => ends.Contains(x.Id) && x.UniverseId == universeId.Value)
+                .Select(x => x.Id).ToListAsync()).ToHashSet();
+            var bad = wanted.Where(w => !canonical.ContainsKey(w.type) || !liveEnds.Contains(w.src) || !liveEnds.Contains(w.tgt) || w.src == w.tgt).ToList();
+            if (bad.Count > 0)
+            {
+                foreach (var w in bad) Console.Error.WriteLine($"[normalize-edges] add refused: {w.src} {w.type} {w.tgt} (non-standard type, missing record, or a self-link)");
+                return 1;
+            }
+            foreach (var w in wanted)
+            {
+                if (edges.Any(e => e.InvalidatedAt == null && e.SourceId == w.src && e.TargetId == w.tgt && e.RelationType == w.type)) continue;
+                var e = new Edge
+                {
+                    UniverseId = universeId.Value, SourceId = w.src, TargetId = w.tgt, RelationType = w.type,
+                    Description = w.note, Source = "canon",
+                };
+                db.Edges.Add(e);
+                edges.Add(e);
+                addedLinks++;
+            }
+        }
+        Console.WriteLine($"  new links: {addedLinks} added");
+
         if (unmapped.Count > 0)
         {
             Console.Error.WriteLine($"[normalize-edges] {unmapped.Count} wording(s) have no mapping; add them to the map first:");
