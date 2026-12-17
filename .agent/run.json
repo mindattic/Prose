@@ -1,4 +1,3 @@
 {
-  "exe": "Launcher.exe",
-  "postBuild": "powershell -NoProfile -ExecutionPolicy Bypass -File \".agent\\postbuild.ps1\" -Config {config} -Out \"{out}\""
+  "ShortcutTarget": "Launcher.exe"
 }
