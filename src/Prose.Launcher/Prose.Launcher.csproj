@@ -10,7 +10,7 @@
     <RootNamespace>Prose.Launcher</RootNamespace>
     <AssemblyName>Launcher</AssemblyName>
     <!-- Embedded into Launcher.exe as its Win32 resource icon; WPF windows inherit it. -->
-    <ApplicationIcon>..\..\assets\M.ico</ApplicationIcon>
+    <ApplicationIcon>..\..\assets\prose-hub.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
