@@ -111,6 +111,12 @@ Write-Step 'exporting relationships (interchange)'
 $interchange = Join-Path $state "$Universe.universe.json"
 Invoke-Prose 'UniverseInterchangeCli' @($Universe, $interchange) -Method 'RunExportAsync' -Raw | Out-Null
 
+Write-Step 'exporting the graph (every stored and derived link)'
+# The wiki shows the living graph, not only imported relations (PRS-T1688): the Hub's snapshot, read with its key.
+$graphFile = Join-Path $state "$Universe.graph.json"
+Invoke-WebRequest -UseBasicParsing -TimeoutSec 900 -Headers @{ 'X-Api-Key' = $key } `
+    -Uri "$hub/api/universes/$Universe/snapshot?scope=all" -OutFile $graphFile
+
 $slugs = (Get-Content $books -Raw | ConvertFrom-Json).PSObject.Properties.Name | Where-Object { -not $_.StartsWith('_') }  # _series is not a book
 Write-Step "reading $($slugs.Count) canon books"
 foreach ($slug in $slugs) {
@@ -245,7 +251,7 @@ if ($Retag -or -not (Test-Path $tagged)) {
 
 # ---- build and push ------------------------------------------------------------------------------------------------
 $py = @('-E', '-P', '-u', (Join-Path $PSScriptRoot 'prose2wiki.py'), '--universe', $DisplayName, '--export-zip', $zip,
-        '--interchange', $interchange, '--beats-dir', (Join-Path $state 'beats'), '--book-titles', $books,
+        '--interchange', $interchange, '--graph', $graphFile, '--beats-dir', (Join-Path $state 'beats'), '--book-titles', $books,
         '--tagged', $tagged, '--out', (Join-Path $state 'out'), '--phase', 'all', '--theme', $Theme,
         '--cred', $cred, '--workers', $Workers, '--books-dir', $booksDir, '--site-dir', $Site)
 $logo = Join-Path $Site "$Universe.logo.png"

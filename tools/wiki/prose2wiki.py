@@ -137,6 +137,35 @@ def load_entities(export_zip: Path, interchange: Path | None, repair: Repair) ->
     return entities
 
 
+def inverse_words() -> dict[str, str]:
+    """The standard link vocabulary's inverse pairs (src/Prose.Core/Models/Graph/RelationVocabulary.cs), both ways."""
+    vocab = Path(__file__).resolve().parents[2] / "src" / "Prose.Core" / "Models" / "Graph" / "RelationVocabulary.cs"
+    pairs = re.findall(r'\["([a-z_]+)"\] = "([a-z_]+)"', vocab.read_text(encoding="utf-8")) if vocab.exists() else []
+    inv = {}
+    for a, b in pairs:
+        inv[a] = b
+        inv.setdefault(b, a)
+    return inv
+
+
+def load_graph(path: Path, entities: dict[str, "Entity"]):
+    """The Hub's graph snapshot (GET /api/universes/<u>/snapshot?scope=all): every stored and derived link between two
+    records. Each lands on both pages, in its own words on the source's page and in the inverse words on the target's,
+    so every link is a click both ways (PRS-T1688: any two pages reach each other)."""
+    snap = json.loads(path.read_text(encoding="utf-8-sig"))
+    guid_of = {n["id"]: norm(n["entityId"]) for n in snap.get("nodes") or [] if n.get("entityId")}
+    inv = inverse_words()
+    seen = set()
+    for e in snap.get("edges") or []:
+        a, b = entities.get(guid_of.get(e["source"], "")), entities.get(guid_of.get(e["target"], ""))
+        kind = e.get("relationType") or "associated_with"
+        if a is None or b is None or a is b or (a.guid, b.guid, kind) in seen:
+            continue
+        seen.add((a.guid, b.guid, kind))
+        a.record.setdefault("_graph", []).append((kind, b))
+        b.record.setdefault("_graph", []).append((inv.get(kind, kind), a))
+
+
 def same_text(tagged, current) -> bool:
     """True when a tagged value, with its <entity> markup removed, equals the current canon value."""
     def strip(x):
@@ -390,6 +419,9 @@ class Renderer:
                 sections.append((humanize(key), "\n\n".join(paras)))
         related = [(rel.get("kind") or "related", self.by_slug.get(slug_key(rel.get("to") or ""))) for rel in rec.get("_relations") or []]
         related = [(kind, t) for kind, t in related if t is not None and t is not ent]
+        have = {(k, t.guid) for k, t in related}
+        related += sorted(((k, t) for k, t in rec.get("_graph") or [] if (k, t.guid) not in have),
+                          key=lambda kt: (kt[0], kt[1].title))
         if related:
             for t in (t for _, t in related):
                 self.linked.add(t.guid)
@@ -419,9 +451,54 @@ class Renderer:
             lines += ["== Tags ==", ", ".join(escape(t) for t in tags), ""]
         lines.append(f"<!-- prose guid {dashed(ent.guid)} -->")
         lines.append(f"[[Category:{repo_label(ent.repo)}]]")
+        if (sub := subtype(ent)):
+            lines.append(f"[[Category:{repo_label(ent.repo)}: {sub}]]")
         lines.append("[[Category:Canon]]" if canon else "[[Category:Background]]")
         lines += [f"[[Category:Appears in {book_titles.get(b, b.upper())}]]" for b in books if b in ent.books]
         return "\n".join(lines) + "\n"
+
+
+def subtype(ent: "Entity") -> str | None:
+    """A record's own kind within its repository (its category field: "music", "Urban Legend"), for the wiki's second
+    level of grouping; None when it has none."""
+    v = ent.record.get("category")
+    if not isinstance(v, str) or not v.strip() or len(v) > 40:
+        return None
+    v = INVALID_TITLE.sub(" ", v.replace("_", " ")).strip()
+    return v[:1].upper() + v[1:] if v else None
+
+
+def path_check(pages: dict[str, str]) -> tuple[int, int, list[str]]:
+    """Every article reachable from every other by clicking: page links and category membership (a page links to its
+    categories, a category page lists its members), over articles and category pages. Returns (articles, in the
+    largest connected group, a sample of the others)."""
+    link = re.compile(r"\[\[(:?)([^\]|#]+)")
+    adj = collections.defaultdict(set)
+    for title, text in pages.items():
+        if text.startswith("#REDIRECT") or title.startswith("MediaWiki:"):
+            continue
+        for colon, target in link.findall(text):
+            t = target.strip()
+            t = t[:1].upper() + t[1:]
+            adj[title].add(t)
+            adj[t].add(title)
+    articles = [t for t, x in pages.items() if not x.startswith("#REDIRECT")
+                and not t.startswith(("MediaWiki:", "Category:", "Template:", "File:"))]
+    seen, best = set(), set()
+    for start in articles:
+        if start in seen:
+            continue
+        group, stack = {start}, [start]
+        while stack:
+            for nxt in adj[stack.pop()]:
+                if nxt not in group:
+                    group.add(nxt)
+                    stack.append(nxt)
+        seen |= group
+        if len(group) > len(best):
+            best = group
+    inside = [a for a in articles if a in best]
+    return len(articles), len(inside), sorted(set(articles) - best)[:20]
 
 
 def escape(s: str) -> str:
@@ -528,6 +605,8 @@ def build(args) -> dict[str, str]:
     entities = load_entities(Path(args.export_zip), Path(args.interchange) if args.interchange else None, repair)
     if args.tagged:
         overlay_tagged(Path(args.tagged), entities, repair)
+    if getattr(args, "graph", None) and Path(args.graph).exists():
+        load_graph(Path(args.graph), entities)
     books = load_presence(Path(args.beats_dir) if args.beats_dir else None, entities, repair)
     config = wikibooks.book_config(Path(args.book_titles)) if args.book_titles else {}
     book_titles = {slug: c["title"] for slug, c in config.items()}
@@ -583,6 +662,8 @@ def build(args) -> dict[str, str]:
     pages.update(story.pages())
     timeline = story.timeline(Path(args.story_dir) if getattr(args, "story_dir", None) else None)  # PRS-T1069
     pages["Timeline"] = story.timeline_page(timeline)
+    if "[[Category:" not in pages["Timeline"]:
+        pages["Timeline"] += f"\n[[Category:{args.universe}]]\n"
     pages["MediaWiki:Prose-timeline.json"] = json.dumps(timeline, ensure_ascii=False)
     links = []
     for ent in entities.values():
@@ -629,6 +710,23 @@ def build(args) -> dict[str, str]:
                 "[[Category:Series]]\n")
     if series:
         pages["Category:Series"] = f"The series of {escape(args.universe)} books.\n"
+    # Grouped by type, then subtype: each repository's category sits under the universe's, each subtype under its
+    # repository's, so the category tree is one click-path from any page to any other.
+    for ent in entities.values():
+        repo = repo_label(ent.repo)
+        pages.setdefault(f"Category:{repo}", f"The {escape(repo)} records of the {escape(args.universe)} universe.\n\n"
+                                              f"[[Category:{args.universe}]]\n")
+        if (sub := subtype(ent)):
+            pages.setdefault(f"Category:{repo}: {sub}", f"{escape(repo)} of the {escape(sub)} kind.\n\n[[Category:{repo}]]\n")
+    pages.setdefault(f"Category:{args.universe}", f"Everything in the {escape(args.universe)} universe, by repository. "
+                                                  "See also the [[Main Page]].\n")
+    for c in ("Canon", "Background", "Books", "Maintenance"):
+        pages.setdefault(f"Category:{c}", f"[[Category:{args.universe}]]\n")
+    total, inside, outside = path_check(pages)
+    (out / "pathcheck.json").write_text(json.dumps({"articles": total, "connected": inside, "outside": outside},
+                                                   ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"path check: {inside} of {total} articles in one click-connected group"
+          + (f"; outside e.g. {', '.join(outside[:5])}" if outside else ""))
     (out / "files.json").write_text(json.dumps({n: wikibooks.sha1(d) for n, d, _ in files}, indent=0), encoding="utf-8")
     build.files = files
     # An entity renamed since the last build keeps its old page as a redirect, so links and bookmarks still land.
@@ -664,6 +762,7 @@ def main():
     p.add_argument("--universe", required=True, help="universe display name, e.g. GLMZ")
     p.add_argument("--export-zip", required=True)
     p.add_argument("--interchange")
+    p.add_argument("--graph", help="the Hub's graph snapshot JSON (every stored and derived link)")
     p.add_argument("--beats-dir")
     p.add_argument("--book-titles", help="JSON {slug: {title, code, order}} (or {slug: title}): the canon books")
     p.add_argument("--books-dir", help="per-book prose --export-node --preview output (and cover.jpg), one folder per slug")
