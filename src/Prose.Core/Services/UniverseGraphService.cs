@@ -1687,7 +1687,7 @@ public class UniverseGraphService : IUniverseGraphService
         EntityTypes.Weapon or EntityTypes.Equipment or "apparel" or "consumer_good" or "cyberware" or "pharmaceutical"
             or "transportation" or "genemod" or "ammunition" => ("available_at", true),
         "material" => ("made_of", false),
-        EntityTypes.Character or "archetype" => ("frequents", true),
+        EntityTypes.Character or "archetype" or "synthetic" => ("frequents", true),
         EntityTypes.Faction or EntityTypes.Organization or "corponation" or "subsidiary" => ("located_at", true),
         EntityTypes.Place => ("adjacent_to", false),
         _ => ("associated_with", false),
