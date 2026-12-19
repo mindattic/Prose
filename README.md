@@ -2,7 +2,7 @@
 # Prose
 
 <!-- mindattic:showcase -->
-**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/prose/)**
+[![Prose tour](https://mindattic.com/projects/prose/shots/prose-shot-00.jpg)](https://mindattic.com/projects/prose/)
 <!-- /mindattic:showcase -->
 
 A local novel-writing engine: SQL Server canon for whole fictional universes, a desktop Writer, and a CLI and MCP server so Claude can draft, read and repair books against that canon.
