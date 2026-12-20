@@ -13,6 +13,30 @@ namespace Prose.UnitTests;
 public class EntityMentionScannerTests
 {
     [Test]
+    public void BorrowedWords_CorporationNameInsideAStubName_IsBorrowed()
+    {
+        var others = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Ferrogate Transit", "Praxis" };
+
+        var supermind = EntityMentionScanner.BorrowedWords(["Ferrogate", "Transit", "SuperMind"], others);
+        var ceo = EntityMentionScanner.BorrowedWords(["Chief", "executive", "of", "Ferrogate", "Transit"], others);
+        var operatorFive = EntityMentionScanner.BorrowedWords(["Praxis", "Operator", "Five"], others);
+        var person = EntityMentionScanner.BorrowedWords(["Declan", "Doyle"], others);
+
+        Assert.That(supermind, Is.EquivalentTo(new[] { "Ferrogate", "Transit" }));
+        Assert.That(ceo, Is.EquivalentTo(new[] { "Ferrogate", "Transit" }));
+        Assert.That(operatorFive, Is.EquivalentTo(new[] { "Praxis" }));
+        Assert.That(person, Is.Empty);
+    }
+
+    [Test]
+    public void BorrowedWords_FullNameEqualToAnotherName_IsNotBorrowing()
+    {
+        var others = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Ferrogate Transit" };
+
+        Assert.That(EntityMentionScanner.BorrowedWords(["Ferrogate", "Transit"], others), Is.Empty);
+    }
+
+    [Test]
     public void Scan_MultiWordName_MatchesCaseInsensitive()
     {
         var id = Guid.NewGuid();

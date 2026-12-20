@@ -125,6 +125,28 @@ public static class EntityMentionScanner
     private static readonly HashSet<string> DerivedOnlyStopwords =
         new(StringComparer.OrdinalIgnoreCase) { "iron", "wall", "sergeant", "ghost", "big", "block" };
 
+    /// <summary>
+    /// The words of a character's name that belong to another entity's whole name: every word of
+    /// every contiguous span of <paramref name="words"/> that equals one of
+    /// <paramref name="otherWholeNames"/> ("Ferrogate Transit" inside "Ferrogate Transit
+    /// SuperMind"). Names are a handful of words, so every span is checked directly.
+    /// </summary>
+    internal static HashSet<string> BorrowedWords(IReadOnlyList<string> words, IReadOnlySet<string> otherWholeNames)
+    {
+        var borrowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var start = 0; start < words.Count; start++)
+            for (var end = start; end < words.Count; end++)
+            {
+                // A whole name the full character name equals is not borrowing: that collision is
+                // the ambiguity guard's to arbitrate.
+                if (start == 0 && end == words.Count - 1) continue;
+                var span = string.Join(' ', words.Skip(start).Take(end - start + 1));
+                if (!otherWholeNames.Contains(span)) continue;
+                for (var i = start; i <= end; i++) borrowed.Add(words[i]);
+            }
+        return borrowed;
+    }
+
     // Numerals are a closed class, never a name on their own, so they are excluded as a class
     // rather than one incident at a time (2026-09-23, BCODA read): "Praxis Operator Five" derived
     // bare "Five", and every sentence that began with the number five tagged as him — 18 of the
@@ -305,12 +327,25 @@ public static class EntityMentionScanner
             if (seenIds.Contains(e.Id))
                 ClaimToken(e.Name, e.Id);
 
+        // Whole names of everything that is not a character (2026-12-19, PRS-T1713, Attendance
+        // #9109). A character named AFTER a corporation or place does not own that name's words:
+        // the materialized stubs "Ferrogate Transit SuperMind" and "Chief executive of Ferrogate
+        // Transit" derived "Ferrogate" and "Transit" as a given name and a surname, so every
+        // Ferrogate car, bus and lift in the catalog tagged as the corporation's SuperMind. A word
+        // that sits inside a span of the character's name equal to another entity's whole name is
+        // borrowed, and is never derived. The full name still tags; so does the corporation.
+        var otherWholeNames = entities
+            .Where(o => seenIds.Contains(o.Id) && !string.Equals(o.EntityType, "character", StringComparison.OrdinalIgnoreCase))
+            .Select(o => o.Name.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
         var derivedByEntity = new Dictionary<Guid, List<string>>();
         foreach (var e in entities)
         {
             if (!seenIds.Contains(e.Id) || !string.Equals(e.EntityType, "character", StringComparison.OrdinalIgnoreCase))
                 continue;
             var words = e.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+            var borrowed = BorrowedWords(words, otherWholeNames);
             // A leading honorific is not a name: "Captain Reyes" derived bare "Captain", so every
             // capitalised "Captain" tagged him. "Captain Reyes" offers "Reyes" alone.
             // Only a title the length floor below would NOT already have dropped ("Captain", "Dr.",
@@ -336,7 +371,8 @@ public static class EntityMentionScanner
 
             // The numeral is dropped from the first/last pair, not from the name: "Praxis Operator
             // Five" offers "Praxis", never "Five" — and never "Operator" by promotion.
-            foreach (var tok in new[] { tokens[0], tokens[^1] }.Where(t => !NumberWords.Contains(t)).Distinct(StringComparer.OrdinalIgnoreCase))
+            // A borrowed word is dropped from the pair the same way, without promoting a neighbour.
+            foreach (var tok in new[] { tokens[0], tokens[^1] }.Where(t => !NumberWords.Contains(t) && !borrowed.Contains(t)).Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 ClaimToken(tok, e.Id);
                 if (!derivedByEntity.TryGetValue(e.Id, out var list))
