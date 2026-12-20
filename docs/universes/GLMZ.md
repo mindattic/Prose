@@ -66,7 +66,7 @@ had already failed slowly enough that nobody sounded the alarm.
 
 ---
 
-## The <entity repo="corponation" guid="0d831459-182f-4efc-9920-bdf9e032c61d">Pulse</entity> — Global Magnetic <entity repo="character" guid="019e9e4f-1543-79ce-9c03-d4ba877c916f">Transit</entity>
+## The <entity repo="corponation" guid="0d831459-182f-4efc-9920-bdf9e032c61d">Pulse</entity> — Global Magnetic <entity repo="character" guid="019d6143-a704-71c0-91b4-124f5b349684">Transit</entity>
 
 The <entity repo="corponation" guid="0d831459-182f-4efc-9920-bdf9e032c61d">Pulse</entity> is the global magnetic linear accelerator transit network. Vacuum tubes bored through
 continental bedrock and laid on ocean floors. Pods move at Mach 5–6 (~6,000 kph).
@@ -109,7 +109,7 @@ feel ~0.9g. Coupling vests available at <entity repo="place" guid="6a5b2384-072c
 **<entity repo="place" guid="6a5b2384-072c-f6a9-b228-107570089917">Chicago</entity> Station**: 6 international + 14 continental spurs; ~280,000 passengers/day.
 Tier 4 sponsorship required for entry. Personal slug cost ≈ 40× a Tier 1 resident's monthly <entity repo="vocabulary" guid="019d6143-ab0a-7d60-8574-780014a328c9">UBC</entity>.
 
-Governed by the **<entity repo="corponation" guid="0d831459-182f-4efc-9920-bdf9e032c61d">Pulse</entity> Interconnect Accord (2167)**: 23 corponations + 3 surviving national
+Governed by the **<entity repo="character" guid="01a27f72-8736-78d0-bcd9-2e3fe14a48eb">Pulse Interconnect Accord</entity> (2167)**: 23 corponations + 3 surviving national
 governments set pod dimensions, coil specs, pressurization. No single entity controls the
 full network — regional franchise holders per segment.
 
@@ -132,7 +132,7 @@ trace of mesh at the skull's nerve ports (temples, jaw, behind ears). Grade sign
 | Tier 4 / Sovereign | Experimental or illegal | Full-stack cognitive expansion; models interlocutor's likely response before they finish speaking |
 
 **<entity repo="corponation" guid="34e17863-d822-4bed-a972-3649099b2444">Praxis</entity> NeoCortex brand tiers** (<entity repo="corponation" guid="34e17863-d822-4bed-a972-3649099b2444">Praxis</entity> is the manufacturer; NeoCortex is the consumer-facing brand; see SS-LAW-21 for what <entity repo="corponation" guid="34e17863-d822-4bed-a972-3649099b2444">Praxis</entity> actually is):
-Standard (12 threads) → Extend (48) → Prime (240) → Sovereign (2,400 threads, Φ600/day, Accord registration required)
+Standard (12 threads) → Extend (48) → <entity repo="character" guid="01a19ed8-6707-77c8-a8f8-88d84726c810">Prime</entity> (240) → Sovereign (2,400 threads, Φ600/day, <entity repo="character" guid="01a27f72-8736-78d0-bcd9-2e3fe14a48eb">Accord</entity> registration required)
 
 *(Note: the Sovereign tier was formerly labeled "Atlas" — an artifact of the prior corporate name, now retired.)*
 
@@ -261,7 +261,7 @@ residents. Not enough to live on. Enough to make people dependent.
 **Tier system (1–5):** Tier 5 = ultra-privileged elite (may have informal sub-tiers for extreme
 elites); Tier 4 = high access/privilege; Tier 1 = minimal survival support.
 **Sponsorship tokens** — tradeable instruments; professional sponsors monetize their tier status.
-Movement between tiers is controlled by CorpoNation sponsorship.
+<entity repo="character" guid="01a27f72-8618-7f2a-b973-b760b5fcef35">Movement</entity> between tiers is controlled by CorpoNation sponsorship.
 
 **Block Wars** — territorial conflicts between CorpoNations over Gray Zone buffer space.
 Ongoing, low-level, economically motivated. Residents treat them as weather.
@@ -302,7 +302,7 @@ can tell where you've been and what tier you ride by the ad-fingerprint in your 
 **Gray zone:**
 No substrate optimization. No AR emitter infrastructure. The physical world in <entity repo="place" guid="019d6143-a94e-7740-8aa9-4b82bbd9a223">the gray zone</entity>
 looks like itself — concrete, rust, hand-painted signage, the actual colors of things. Augmented
-characters arriving from inside the <entity repo="character" guid="019e9e4f-1cb6-70a9-a730-3b9197f0b875">Veil</entity> notice the Hyper Reality going quiet before they notice
+characters arriving from inside the Veil notice the Hyper Reality going quiet before they notice
 anything else. The silence is disorienting. Some describe it as vertigo. Some describe it as the
 first breath of cold air after a long time indoors.
 
@@ -330,9 +330,9 @@ products from specific manufacturers.
 
 **The brand tier hierarchy:**
 - **Archology-tier** — licensed CorpoNation product; quality-controlled; aspirational from below. The standard against which everything else is measured and found wanting.
-- **Licensed street** — official product sold below the <entity repo="character" guid="019e9e4f-1cb6-70a9-a730-3b9197f0b875">Veil</entity>; older model or reduced spec; omnipresent. What most gray zone residents actually own if they're buying new.
+- **Licensed street** — official product sold below the Veil; older model or reduced spec; omnipresent. What most gray zone residents actually own if they're buying new.
 - **Gray zone reclaim** — secondhand, modified, or counterfeit. May outperform corpo in specific applications (a modified gray zone knockoff with a hotter load-out than the factory version). No warranty. No support.
-- **Street custom** — locally fabricated from scavenged components; no brand. Often the best thing in the room. The fabricator's name is the brand.
+- **<entity repo="organization" guid="01a27f82-4e9a-730a-8846-9bd6bc66a757">Street custom</entity>** — locally fabricated from scavenged components; no brand. Often the best thing in the room. The fabricator's name is the brand.
 
 **The advertising layer:**
 Neural advertising is the dominant commercial medium. <entity repo="corponation" guid="019d6143-a7ad-739d-9d19-7af2754496f6">Mirrorwell Media</entity> and <entity repo="corponation" guid="019d6143-a7b6-7f75-85fe-75609a103282">Waxwing Neuromedia</entity>
@@ -377,7 +377,7 @@ them. In <entity repo="place" guid="019d6143-a94e-7740-8aa9-4b82bbd9a223">the gr
 barriers, and the institutional memory of whoever lives there.
 
 In gray zone territory, physical-layer AR emitters are absent or dead — the silence is
-conspicuous. First time a character arrives in a gray zone from inside the <entity repo="character" guid="019e9e4f-1cb6-70a9-a730-3b9197f0b875">Veil</entity>, they notice the
+conspicuous. First time a character arrives in a gray zone from inside the Veil, they notice the
 absence before they notice anything else.
 
 **The aspiration gradient:**
@@ -410,7 +410,7 @@ In <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity
 would have surprised everyone, fashion is the primary medium through which cultural identity
 is performed. Genetics tells you the long history; clothing tells you what the person chose
 to do with it this morning. A Congolese-Vietnamese woman in archology-tier <entity repo="corponation" guid="019f524f-a312-75d5-af6e-7271b67cde43">Casque & Veil</entity> reads
-differently than the same woman in gray zone <entity repo="corponation" guid="019f524f-d1ca-7ddd-9420-70fdd25ace0f">Greymark Unseen</entity>, differently again in street custom.
+differently than the same woman in gray zone <entity repo="corponation" guid="019f524f-d1ca-7ddd-9420-70fdd25ace0f">Greymark Unseen</entity>, differently again in <entity repo="organization" guid="01a27f82-4e9a-730a-8846-9bd6bc66a757">street custom</entity>.
 The neuretic overlay reads both simultaneously — heritage from biometric display, brand tier from
 the auto-ID layer, silhouette and color from vision. Social reading in <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity> is always both at
 once. Prose that identifies a character's genetics or physical heritage must also identify their
@@ -436,11 +436,11 @@ When she appears in a scene, describe what she's wearing.
 *Fashion — archology-tier:*
 - **<entity repo="corponation" guid="019f524f-a312-75d5-af6e-7271b67cde43">Casque & Veil</entity>** — luxury techwear; augmentation-integrated cuts; neural overlay advertising; logs proximity data
 - **<entity repo="corponation" guid="019f5280-8b68-766b-97a0-5def1aa64f6f">Mekong Form</entity>** — SE Asian–East African diaspora aesthetic; flowing structural shapes; neural-thread accent lacing; second-tier archology luxury
-- **<entity repo="corponation" guid="019f5280-b17d-72d3-ad52-4f9556c42dca">Thornfield</entity>** — British-West African tailoring; architectural and restrained; no overlay advertising; the brand for executives who don't need to announce it
+- **<entity repo="corponation" guid="019f5280-b17d-72d3-ad52-4f9556c42dca">Thornfield</entity>** — British-<entity repo="character" guid="01a27f67-d1d4-7b86-afe1-c19fc37b0828">West</entity> African tailoring; architectural and restrained; no overlay advertising; the brand for executives who don't need to announce it
 
 *Fashion — licensed street:*
 - **<entity repo="corponation" guid="019f5280-d825-7f84-afc5-9b24edeb088f">Ironmoth</entity>** — Korean-Brazilian; bold color blocking; the visible everyday brand of Zones 3–5
-- **<entity repo="subsidiary" guid="019f5280-eab8-7167-a662-9a5ff312bb3f">Calibre Basics</entity>** (Ringo subsidiary) — the cheapest new clothing available; functional workwear; no aesthetic; omnipresent
+- **<entity repo="subsidiary" guid="019f5280-eab8-7167-a662-9a5ff312bb3f">Calibre Basics</entity>** (<entity repo="character" guid="01a27f67-d1d4-7258-a352-c611d14400c0">Ringo</entity> subsidiary) — the cheapest new clothing available; functional workwear; no aesthetic; omnipresent
 - **<entity repo="corponation" guid="019f5281-0fb6-7325-bb50-643ca1e0aadb">Hexline</entity>** — technical workwear; reinforced; maximum pockets; what medics, electricians, and operators actually wear
 
 *Fashion — gray zone:*
@@ -468,7 +468,7 @@ When she appears in a scene, describe what she's wearing.
 
 *Vehicles — VTOL:*
 - **Stratos Aeroworks** — archology-tier personal VTOL; near-silent; AR-glass canopy; Sky People's private transit; Φ400,000+
-- **Ferrogate <entity repo="character" guid="019d6143-a5e3-7d36-b881-34f0fd59833d">Aero</entity>** (FA-9) — the transit bus of the sky; boxy, loud, gray-white, reliable; what contractors fly
+- **<entity repo="organization" guid="01a27f47-4cd7-7b62-8e61-31a6a8a0ea48">Ferrogate Aero</entity>** (FA-9) — the transit bus of the sky; boxy, loud, gray-white, reliable; what contractors fly
 - **Cormorant Defense** (CV-7) — <entity repo="corponation" guid="019d6143-a7a4-71f6-b46a-94ef8cb2348f">ArcSec</entity> assault VTOL; angular, dark, armored; loud by design; intimidation is the product
 - **<entity repo="character" guid="019f7875-be44-77fd-8fa5-b03669d44e87">Rampart</entity> Ascent** — gray zone VTOL service; reclaimed ex-Ferrogate/ex-Cormorant airframes; every one looks different; no flight log
 - **<entity repo="transportation" guid="01a2364a-5a85-77b5-ba5a-aca0d68bf177">Ferrogate Aero FA-40 heavy lift</entity>** (author 2026-11-22, PRS-T1117) — the waste hauler; crews call it the **<entity repo="character" guid="019d6143-a5e3-7d36-b881-34f0fd59833d">Sow</entity>**, the run south is the **gut run**; see *Traffic* below
@@ -484,7 +484,7 @@ them for anyone who pays for it.
   silent. Their pads are on arcology crowns and aeroquarter decks behind VTOL-Only Access.
 - **Middle lanes (Tier 3-5):** <entity repo="transportation" guid="019d6143-aa72-7a34-a050-d1ea51e0e211">Sparrow micro-VTOL</entity> air taxis, corporate shuttle VTOLs running fixed
   campus-to-tower loops, SN Kite freighters, and the steady thrum of <entity repo="corponation" guid="019d6143-a7a4-71f6-b46a-94ef8cb2348f">Arcturus</entity> Mule cargo drones.
-- **Low lanes (everyone else):** the **Ferrogate <entity repo="character" guid="019d6143-a5e3-7d36-b881-34f0fd59833d">Aero</entity> FA-9** is the transit bus of the sky, and at
+- **Low lanes (everyone else):** the **<entity repo="organization" guid="01a27f47-4cd7-7b62-8e61-31a6a8a0ea48">Ferrogate Aero</entity> FA-9** is the transit bus of the sky, and at
   shift change it is the **shift-lift**: corponations charter FA-9s by the block to move wage workers
   between the residential stacks and the plants. Standing room, strap-hung, sixty bodies where the
   plate says forty, fare docked from pay before it is earned. Boxy, loud, gray-white, always late,
@@ -495,7 +495,7 @@ them for anyone who pays for it.
 flat-bellied slab of an airframe on four ducted lift fans with a hydrogen turbine for cruise, a
 clamshell belly that opens over the drop, and slung waste cans under it on a release rig. It is
 loud the way a building is loud: a deep four-beat drone you feel in a window before you hear it.
-Corpo contracts are flown by Ferrogate <entity repo="character" guid="019d6143-a5e3-7d36-b881-34f0fd59833d">Aero</entity> crews and by subcontractors under <entity repo="faction" guid="0260c60e-7a18-b1e4-d5f6-a708b9c0d1e2">Carrion Logistics</entity>'
+Corpo contracts are flown by <entity repo="organization" guid="01a27f47-4cd7-7b62-8e61-31a6a8a0ea48">Ferrogate Aero</entity> crews and by subcontractors under <entity repo="faction" guid="0260c60e-7a18-b1e4-d5f6-a708b9c0d1e2">Carrion Logistics</entity>'
 reclamation licences; the gray-zone end of the trade is reclaimed FA-40s and improvised crane rigs
 flying the same route for cash and no questions. The run is the **gut run**: lift at night from the
 industrial pads, transponders off past the river, south over <entity repo="place" guid="a820b7da-b623-896f-3578-756f5d566663">Kentucky</entity> to the dumping sites on the
@@ -539,7 +539,7 @@ still be driven by hand, and **who drives is a class signal**:
 - **<entity repo="corponation" guid="019d6143-a7b0-7987-99c7-c61219021012">Palladian Construction</entity>** — heavy infrastructure; PCS-3 concrete sprayer standard for wave maintenance and gray zone squatter sealing
 
 *<entity repo="technology" guid="019f0464-2fee-725a-a5e0-00628447b431">Neuretics</entity>:*
-- **<entity repo="corponation" guid="34e17863-d822-4bed-a972-3649099b2444">Praxis</entity> NeoCortex** — consumer neuretics; Standard → Extend → Prime → Sovereign; <entity repo="corponation" guid="34e17863-d822-4bed-a972-3649099b2444">Praxis</entity> is the public face; <entity repo="technology" guid="01a0d0ed-29d6-7b3f-bee4-ab9bb3aec6bd">Marrow</entity> is the real product
+- **<entity repo="corponation" guid="34e17863-d822-4bed-a972-3649099b2444">Praxis</entity> NeoCortex** — consumer neuretics; Standard → Extend → <entity repo="character" guid="01a19ed8-6707-77c8-a8f8-88d84726c810">Prime</entity> → Sovereign; <entity repo="corponation" guid="34e17863-d822-4bed-a972-3649099b2444">Praxis</entity> is the public face; <entity repo="technology" guid="01a0d0ed-29d6-7b3f-bee4-ab9bb3aec6bd">Marrow</entity> is the real product
 
 *Technology:*
 - **<entity repo="corponation" guid="019f5283-7212-755d-90bf-5300f594718f">Lattice Systems</entity>** — the dominant consumer tech platform; what most personal devices run on; decade-old Lattice hardware still works
@@ -549,15 +549,15 @@ still be driven by hand, and **who drives is a class signal**:
 - **<entity repo="corponation" guid="019d6143-a7b6-7f75-85fe-75609a103282">Waxwing Neuromedia</entity>** — civic AR infrastructure (holographic signs, queue fences, traffic cones); municipal contract; behavioral data harvest
 
 *Food & beverage:*
-- **Ringo** + subsidiaries — food, retail, banking, residential; the closed consumer loop
-- **CramIt** (<entity repo="subsidiary" guid="1ca7fea8-d6aa-a9da-254e-5e05ed87abdc">Amber Harvest Foods</entity>, Ringo) — nutrition bars; contractor-issue; taste like someone described chocolate to someone who had never eaten food
-- **<entity repo="subsidiary" guid="019f5283-3bf5-7576-b1a1-320a254afa84">Ringo Lager</entity>** (Ringo) — the beer of <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity>; cheap; what 60% of <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity> bars serve; AR label pulses three seconds on the can
-- **<entity repo="subsidiary" guid="019f529a-c3ed-7da7-bdc5-71afa283301b">Deepfield Foods</entity>** (Ringo subsidiary) — archology-tier lab-cultured protein; <entity repo="consumer_good" guid="019f529b-c735-71ff-8f07-64129f18e864">Deepfield Cultured Steak 80g</entity> (Φ12; genome provenance neuretic overlay; never seen below Zone 5)
+- **<entity repo="character" guid="01a27f67-d1d4-7258-a352-c611d14400c0">Ringo</entity>** + subsidiaries — food, retail, banking, residential; the closed consumer loop
+- **<entity repo="organization" guid="01a27f47-4c52-76f5-9c29-877755fcbee6">CramIt</entity>** (<entity repo="subsidiary" guid="1ca7fea8-d6aa-a9da-254e-5e05ed87abdc">Amber Harvest Foods</entity>, <entity repo="character" guid="01a27f67-d1d4-7258-a352-c611d14400c0">Ringo</entity>) — nutrition bars; contractor-issue; taste like someone described chocolate to someone who had never eaten food
+- **<entity repo="subsidiary" guid="019f5283-3bf5-7576-b1a1-320a254afa84">Ringo Lager</entity>** (<entity repo="character" guid="01a27f67-d1d4-7258-a352-c611d14400c0">Ringo</entity>) — the beer of <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity>; cheap; what 60% of <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity> bars serve; AR label pulses three seconds on the can
+- **<entity repo="subsidiary" guid="019f529a-c3ed-7da7-bdc5-71afa283301b">Deepfield Foods</entity>** (<entity repo="character" guid="01a27f67-d1d4-7258-a352-c611d14400c0">Ringo</entity> subsidiary) — archology-tier lab-cultured protein; <entity repo="consumer_good" guid="019f529b-c735-71ff-8f07-64129f18e864">Deepfield Cultured Steak 80g</entity> (Φ12; genome provenance neuretic overlay; never seen below Zone 5)
 - **<entity repo="consumer_good" guid="019f5283-2899-73d1-801d-ae15fba35ca3">Deepwell Coffee</entity>** — ubiquitous gray zone / licensed street kiosk coffee; mediocre; reliable; hot
-- **<entity repo="character" guid="019e9e4f-1f87-7001-83a9-8156d5e5a16c">Bright</entity> Ratio** — archology-tier energy drink with nano-additive neuretic enhancement; Φ18/unit; not available below Zone 5 infrastructure
+- **Bright Ratio** — archology-tier energy drink with nano-additive neuretic enhancement; Φ18/unit; not available below Zone 5 infrastructure
 - **<entity repo="corponation" guid="019f529a-5b79-7534-b42e-d1ad42b49fd4">Koji Press</entity>** — fermented soy-algae protein bars; four zone-named flavors; Zone 4 Umami is ops standard; Φ4; fits under body armor
 - **Saltline** — bare-bones licensed-street electrolyte pouch; Φ1.50; silver foil; even Saltline has an HR logo animation on the pouch; gray zone corner stores, <entity repo="corponation" guid="019d6143-a7a4-71f6-b46a-94ef8cb2348f">ArcSec</entity> break rooms
-- **<entity repo="place" guid="019d6143-a92b-7a70-a770-23efb936f255">Old Harbor</entity> <entity repo="character" guid="019e9e4f-1b54-7917-a2d7-836fd26fe645">Collective</entity> Kitchen** — gray zone food collective; Hokkien Instant <entity repo="character" guid="019e9e4f-1ef6-7392-b652-d84720a6ceae">Noodle</entity> Packs (Φ2, 12 zone-flavor varieties; neuretic olfactory sim on packaging); every corner store that still works
+- **<entity repo="organization" guid="01a27f47-4f77-7c93-a527-eaf32ac0841d">Old Harbor Collective Kitchen</entity>** — gray zone food collective; Hokkien Instant Noodle Packs (Φ2, 12 zone-flavor varieties; neuretic olfactory sim on packaging); every corner store that still works
 
 ---
 
@@ -793,7 +793,7 @@ The Interstice is what lies between universes; a Schism is where ours is thin to
   - <entity repo="corponation" guid="019ef728-54fc-7845-99e5-71e126e1669b">Null Dynamics</entity>: hulls, momentum.
   - <entity repo="corponation" guid="9aa2545c-d7d5-400c-a3da-b25e2f188dab">DataEast</entity> suppresses the catchy ones.
 - **The street.** Scavenger crews scrape coldcrust at night and cut drop-kite lattice into masks.
-- **The <entity repo="faction" guid="019d6143-a893-7801-860b-0eda6a216393">Lotus Syndicate</entity>** sells humtide recordings, launders miscounted ledgers and buys exotic tissue for the chrome clinics.
+- **<entity repo="faction" guid="019d6143-a893-7801-860b-0eda6a216393">The Lotus Syndicate</entity>** sells humtide recordings, launders miscounted ledgers and buys exotic tissue for the chrome clinics.
 - **<entity repo="corponation" guid="019d6143-a7a4-71f6-b46a-94ef8cb2348f">ArcSec</entity>** runs containment when the egress rating is high and the client pays.
 - **Exotic tissue** feeds the cyberware and gene-mod trades: brickleg muscle fiber for myomer labs, stiltgrazer bone for armor.
 - **The labs** buy everything that comes through and cause a good share of what does: a lab drilling its own
@@ -842,7 +842,7 @@ passes until it is part of the world's organic nature. Three pieces, all classif
   your ticket; you miss the next fall), **<entity repo="bestiary" guid="01a1ee37-8855-74b3-8b35-5e771e9c1dcf">the Small-Hours Grocer</entity>** 2219 (a 3 a.m. corner shop; you pay with a secret and
   afterward know you had one but not what it was), **<entity repo="bestiary" guid="01a1ee37-7da4-76de-9178-a9d3d144a008">the Jump Rope Girl</entity>** 2221 (skips on the roofs before a rupture),
   **the Beggar** 2223 (asks for one small thing and brings it back changed; give once, never twice). **Retired and
-  removed from every book:** the Stone Mourner and the Write-Off <entity repo="character" guid="019e9e4f-1714-79bb-a6bb-8edac5a0b345">Man</entity>.
+  removed from every book:** the Stone Mourner and the Write-Off Man.
 - **The orders and cults** (faction records). People organize around the doors the way they organize around any war or
   weather. Founding years (a book never predates them): the <entity repo="faction" guid="01a1ee37-b08a-7236-95c8-fb3ed20486c6">Sectionists</entity> 2196 (Hyde <entity repo="character" guid="0260b3a7-2d4f-8e1c-9b50-a637c8de2f10">Park</entity> scholars assembling the whole
   from slices; the closest go silent), <entity repo="faction" guid="01a1ee37-9d88-7cdf-89b3-23bae17b7fa3">the Clock Wives</entity> 2205 (grandmothers' warning network of surveyor clocks and bell
@@ -884,7 +884,7 @@ propeller silhouettes, brass-and-marble Victorian-patriotic or religious-utopian
 and a signature giant sky-guardian automaton — these read as *Bioshock Infinite*, not <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity>.
 <entity repo="technology" guid="019f3a83-1416-7959-856a-e2a11812359e">Eigenlift</entity>'s whole visual identity cuts the other way: nothing to see except a scatter of small
 glowing nodes, and no other visible means of support at all. Keep the Sky People/Glooms class
-axis about wealth and altitude only — never blend it with the <entity repo="faction" guid="019d6143-a893-7801-860b-0eda6a216393">Lotus Syndicate</entity>'s blood-purity
+axis about wealth and altitude only — never blend it with <entity repo="faction" guid="019d6143-a893-7801-860b-0eda6a216393">the Lotus Syndicate</entity>'s blood-purity
 doctrine, which is a separate axis entirely.
 
 **<entity repo="technology" guid="019f3a83-1416-7959-856a-e2a11812359e">Eigenlift</entity> (Coherent Mass-State Suspension) is the one aerostatic technology.** It is CEP's
@@ -1077,7 +1077,7 @@ run from the south (Bushido Coda; series read 2026-11-08).
 **Character:** Long-view organization — "geology, not weather" vs. Gray Zone warlord churn.
 Honor code invoked only when convenient.
 
-**Clean Covenant** — official <entity repo="faction" guid="019d6143-a893-7801-860b-0eda6a216393">Lotus</entity> doctrine rejecting nano use (purity doctrine). The inner
+**Clean <entity repo="synthetic" guid="0c366ad0-e296-affb-7413-b373684af8e8">Covenant</entity>** — official <entity repo="faction" guid="019d6143-a893-7801-860b-0eda6a216393">Lotus</entity> doctrine rejecting nano use (purity doctrine). The inner
 circle secretly uses military-grade nano. This hypocrisy is known by street-level operators
 and never acknowledged by the organization.
 
@@ -1088,7 +1088,7 @@ and never acknowledged by the organization.
 **Five surviving megalopolises:** Shanghai, Tokyo, <entity repo="character" guid="019d6143-a5c9-72fb-b6a7-bd03af49f1d4">Rio</entity> de Janeiro, Mexico City, Jakarta.
 
 **Amish** — last significant Christian sect; ~40,000 people; Indiana/Ohio/Pennsylvania.
-Rumspringa-style walkabout at ~age 16; ~85–90% return. Survived the False Prophet collapse
+Rumspringa-style walkabout at ~age 16; ~85–90% return. Survived the False <entity repo="synthetic" guid="019d6143-a6a1-794b-bce8-c8fbf752c83f">Prophet</entity> collapse
 (2082–91). Do not write them as enemies or villains.
 
 **Australia** — sealed; described as "absorbed into the Dreaming." No <entity repo="corponation" guid="0d831459-182f-4efc-9920-bdf9e032c61d">Pulse</entity> connection,
@@ -1107,7 +1107,7 @@ cosmology. Treat as canonical but unreachable for story purposes.
 
 **<entity repo="place" guid="c55d61df-8b58-fc6b-a3b3-6bf72d04321b">The Biomass</entity>** (author 2026-11-22, PRS-T1111) — a living mass of human-derived flesh (not vegetation)
 covering ~28,000 sq mi of Alabama, Mississippi, <entity repo="place" guid="75121a0f-bfb4-8531-3016-1c5f88aedf84">Tennessee</entity> and southern <entity repo="place" guid="a820b7da-b623-896f-3578-756f5d566663">Kentucky</entity>, bounded by the
-Appalachians and the Tombigbee/Mississippi, the Ohio <entity repo="character" guid="019e9e4f-183b-7977-b5ab-a0260fcb4086">River</entity> the last barrier before the <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity>.
+Appalachians and the Tombigbee/Mississippi, the Ohio <entity repo="character" guid="019d6143-aa1c-7f71-a2af-42cc08fd50bd">River</entity> the last barrier before the <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity>.
 - *Official story (what everyone in the <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity> believes):* a slow containment leak in 2147 from a
   Pinnacle BioSynthetics (Zheng-<entity repo="character" guid="019d6143-a5cd-74af-887c-621a477753bf">Dao</entity> subsidiary) regeneration lab near <entity repo="place" guid="3fbbb2e5-eb1b-8382-80fa-039302a8297f">Huntsville</entity>, of a growth
   factor designated ZD-7741.
@@ -1207,7 +1207,7 @@ the Schisms — that detail has never mattered to the people doing the discrimin
   what they've chosen to do with it. In <entity repo="place" guid="019d6143-a927-73ac-abfa-37c77f9cff8d">GLMZ</entity> 2226, fashion is the primary medium through which
   diaspora identity is performed, filtered through 200 years of global mixing and CorpoNation
   brand saturation. A Ghanaian-Norwegian woman in a <entity repo="corponation" guid="019f524f-d1ca-7ddd-9420-70fdd25ace0f">Greymark Unseen</entity> jacket reads differently
-  than the same woman in a <entity repo="corponation" guid="019f524f-a312-75d5-af6e-7271b67cde43">Casque & Veil</entity> season piece. Both read differently from street custom.
+  than the same woman in a <entity repo="corponation" guid="019f524f-a312-75d5-af6e-7271b67cde43">Casque & Veil</entity> season piece. Both read differently from <entity repo="organization" guid="01a27f82-4e9a-730a-8846-9bd6bc66a757">street custom</entity>.
   Describe both. Always.
 - **Brand names are mandatory** — no generic objects; every manufactured item has a manufacturer
   and model (SS-LAW-28); augmented characters auto-identify via overlay
