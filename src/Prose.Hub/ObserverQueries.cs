@@ -68,12 +68,17 @@ public sealed class ObserverQueries(
 
     public Task<List<LogLineDto>> GetRecentLogsAsync(int take = 200) => Task.FromResult(RecentLogs(take).ToList());
 
-    // Rows and DTOs share the wire shape, so the same JSON round trip the HTTP client did.
     public async Task<List<DcmRunDto>> GetDcmRunsAsync(int take = 50) =>
-        Reshape<List<DcmRunDto>>(await DcmRunRowsAsync(take)) ?? [];
+        (await DcmRunRowsAsync(take)).Select(r => new DcmRunDto(
+            r.Id, r.NodeId, r.NodeSlug, r.Label, r.DocContextEnabled, r.StartedAt, r.EndedAt,
+            r.BaselineScore, r.BaselineFlow, r.FinalScore, r.FinalFlow)).ToList();
 
+    // The rows hold the docs and entities as JSON columns.
     public async Task<List<DcmBeatDto>> GetDcmRunBeatsAsync(Guid runId) =>
-        Reshape<List<DcmBeatDto>>(await DcmBeatRowsAsync(runId)) ?? [];
+        (await DcmBeatRowsAsync(runId)).Select(b => new DcmBeatDto(
+            b.RunId, b.BeatIndex, b.BeatId, b.BeatTitle, b.StartedAt, b.DurationMs, b.ProseChars,
+            JsonSerializer.Deserialize<List<DcmDocLoadDto>>(b.DocsJson, JsonOpts) ?? [],
+            JsonSerializer.Deserialize<List<DcmEntityLoadDto>>(b.EntitiesJson, JsonOpts) ?? [])).ToList();
 
     public Task<string?> GetDcmRunPayloadAsync(Guid runId) => DcmPayloadJsonAsync(runId);
 
@@ -102,9 +107,6 @@ public sealed class ObserverQueries(
         TryInvokeAsync<BeatArchiveDto>("BeatArchiveTools", "GetBeatArchive", new { beatId }, "beat");
 
     // ── Plumbing ─────────────────────────────────────────────────────────────
-
-    private static T? Reshape<T>(object rows) =>
-        JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(rows, JsonOpts), JsonOpts);
 
     private async Task<string> InvokeRawAsync(string toolClass, string method, object args)
     {

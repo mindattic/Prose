@@ -327,7 +327,7 @@ public interface IProseMethods
     [HostMethod(ProseMethodNames.ObserverRepositoryTypes)]
     Task<ObserverRepositoryTypes> ObserverRepositoryTypesAsync(ObserverRepositoryTypesParams parameters, CancellationToken cancellationToken);
 
-    /// <summary>One page of a repository; null when the type is unknown (IObserverQueries.BrowseRepositoryAsync).</summary>
+    /// <summary>One page of a repository; an unknown type has no rows (IObserverQueries.BrowseRepositoryAsync).</summary>
     [HostMethod(ProseMethodNames.ObserverBrowseRepository)]
     Task<ObserverBrowseRepositoryResult> ObserverBrowseRepositoryAsync(ObserverBrowseRepositoryParams parameters, CancellationToken cancellationToken);
 

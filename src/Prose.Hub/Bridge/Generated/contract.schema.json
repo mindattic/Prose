@@ -7523,7 +7523,7 @@
       }
     },
     "observer.browseRepository": {
-      "description": "One page of a repository; null when the type is unknown (IObserverQueries.BrowseRepositoryAsync).",
+      "description": "One page of a repository; an unknown type has no rows (IObserverQueries.BrowseRepositoryAsync).",
       "params": {
         "type": "object",
         "properties": {

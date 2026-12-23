@@ -1180,7 +1180,7 @@ export default defineContract({
           ),
         })
         .named('ObserverBrowseRepositoryResult'),
-      description: 'One page of a repository; null when the type is unknown (IObserverQueries.BrowseRepositoryAsync).',
+      description: 'One page of a repository; an unknown type has no rows (IObserverQueries.BrowseRepositoryAsync).',
     },
     'observer.beatArchive': {
       params: t.object({ beatId: id('Beat') }),
