@@ -118,9 +118,11 @@ public sealed class TextsUiService(
     public Task<ProseTextVerifier.VerifyResult> VerifyAsync(string universe, string? id = null, CancellationToken ct = default) =>
         verifier.VerifyAsync(universe, id == null ? null : [id], ct: ct);
 
-    public void Triage(long findingId) => findings.SetStatus(findingId, FindingStatus.Triaged);
+    /// <summary>Marks a finding triaged; false when there is no such finding.</summary>
+    public bool Triage(long findingId) => findings.SetStatus(findingId, FindingStatus.Triaged);
 
-    public void Dismiss(long findingId) => findings.SetStatus(findingId, FindingStatus.Dismissed);
+    /// <summary>Dismisses a finding; false when there is no such finding.</summary>
+    public bool Dismiss(long findingId) => findings.SetStatus(findingId, FindingStatus.Dismissed);
 
     /// <summary>Open (new or triaged) findings per text. With <paramref name="onlyVersionOf"/>, only those on the given
     /// version of each text (the queue counts the draft's findings, not an older version's).</summary>

@@ -5,7 +5,7 @@ namespace Prose.Hub.Hosting;
 
 /// <summary>
 /// The writer and read methods of the generated <see cref="IProseMethods"/> contract, declared by PRS-T1681 ahead of
-/// their implementations (writer: PRS-T1565 and the Writer window stories; read: PRS-T1584), and the wiki, texts,
+/// their implementations (writer: PRS-T1565 and the Writer window stories; read: PRS-T1584), and the wiki,
 /// discuss, findings and ledger methods declared by PRS-T1682. Until each lands it
 /// answers a typed <see cref="ProseBridgeErrors.NotImplemented"/> error naming the method, so a client sees a clear
 /// failure instead of an unknown method. Each implementing ticket deletes its stub here and adds the real method in
@@ -96,39 +96,6 @@ public sealed partial class ProseBridgeMethods
 
     public Task<WikiContradictionScan> WikiScanContradictionsAsync(WikiScanContradictionsParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<WikiContradictionScan>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiScanContradictions));
-
-    public Task<TextsUniverses> TextsUniversesAsync(TextsUniversesParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<TextsUniverses>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsUniverses));
-
-    public Task<TextsList> TextsListAsync(TextsListParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<TextsList>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsList));
-
-    public Task<TextsQueue> TextsQueueAsync(TextsQueueParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<TextsQueue>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsQueue));
-
-    public Task<TextsRecordResult> TextsRecordAsync(TextsRecordParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<TextsRecordResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsRecord));
-
-    public Task<TextsFindings> TextsFindingsAsync(TextsFindingsParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<TextsFindings>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsFindings));
-
-    public Task<TextsActionResult> TextsApproveAsync(TextsApproveParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<TextsActionResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsApprove));
-
-    public Task<TextsBulkResult> TextsPreviewBulkApproveAsync(TextsPreviewBulkApproveParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<TextsBulkResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsPreviewBulkApprove));
-
-    public Task<TextsBulkResult> TextsBulkApproveAsync(TextsBulkApproveParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<TextsBulkResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsBulkApprove));
-
-    public Task<TextsVerifyResult> TextsVerifyAsync(TextsVerifyParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<TextsVerifyResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsVerify));
-
-    public Task<ProseDone> TextsTriageAsync(TextsTriageParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsTriage));
-
-    public Task<ProseDone> TextsDismissAsync(TextsDismissParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.TextsDismiss));
 
     public Task<DiscussThreads> DiscussForBeatAsync(DiscussForBeatParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<DiscussThreads>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussForBeat));
