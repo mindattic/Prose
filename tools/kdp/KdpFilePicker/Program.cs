@@ -21,6 +21,27 @@ using System.Windows.Automation;
 //
 // Single-file mode (a path as the first argument): unchanged one-shot behavior — waits for the
 // next dialog, fills it with that one path, exits. Useful for manual use/testing.
+//
+// --json (either mode, anywhere on the command line): for a supervising program. Stdout carries one
+// JSON object per line and nothing else; stdin still takes "skip". Exit codes are unchanged, and the
+// process exiting is the end-of-queue signal. index is 0-based; code is null in one-shot mode.
+//   {"event":"queue-loaded","process":"chrome","books":[{"code":"X","path":"..."}]}   books may be empty
+//   {"event":"waiting","index":0,"code":"X","path":"..."}      once per entry, before its dialog appears
+//   {"event":"filled","index":0,"code":"X","path":"...","remaining":2}
+//   {"event":"skipped","index":0,"code":"X","path":"...","remaining":2}
+//   {"event":"error","message":"...","index":0,"code":"X","path":"...","remaining":2}
+// An error with a null index is fatal (the process exits 1); one with an index is that entry's fill
+// failing, and in watch mode the queue moves on to the next entry.
+
+var json = args.Contains("--json");
+if (json) args = args.Where(a => a != "--json").ToArray();
+Reporter.Json = json;
+
+if (json && args.Length == 0)
+{
+    Reporter.Fatal("Nothing to do: pass --watch or a file path.");
+    return 1;
+}
 
 if (args.Length == 0 || args[0] is "-h" or "--help" or "/?")
 {
@@ -31,6 +52,8 @@ if (args.Length == 0 || args[0] is "-h" or "--help" or "/?")
     Console.WriteLine("  KdpFilePicker <full-path-to-file> [--timeout <seconds>]");
     Console.WriteLine("                                              One-shot: fills the next dialog");
     Console.WriteLine("                                              with this one file, then exits.");
+    Console.WriteLine("  --json (either mode)                        Prints one JSON line per event instead");
+    Console.WriteLine("                                              of text; stdin still takes \"skip\".");
     return 1;
 }
 
@@ -47,14 +70,29 @@ if (args[0] == "--watch")
 
     if (manifestPath == null || !File.Exists(manifestPath))
     {
-        Console.Error.WriteLine($"[kdp-file-picker] Manifest not found: {manifestPath ?? "(none)"}. Run `prose --kdp-manifest` first, or pass --manifest <path>.");
+        Reporter.Fatal($"Manifest not found: {manifestPath ?? "(none)"}. Run `prose --kdp-manifest` first, or pass --manifest <path>.");
         return 1;
     }
 
-    return RunWatchMode(manifestPath, processFilter);
+    return Run(() => RunWatchMode(manifestPath, processFilter));
 }
 
-return RunOneShot(args);
+return Run(() => RunOneShot(args));
+
+// With --json an unexpected failure (an unreadable manifest, say) is reported as a fatal error event;
+// without it the exception surfaces as it always has.
+static int Run(Func<int> mode)
+{
+    try
+    {
+        return mode();
+    }
+    catch (Exception ex) when (Reporter.Json)
+    {
+        Reporter.Fatal(ex.Message);
+        return 1;
+    }
+}
 
 // ── one-shot mode ────────────────────────────────────────────────────────────────────────────
 static int RunOneShot(string[] args)
@@ -70,12 +108,13 @@ static int RunOneShot(string[] args)
 
     if (!File.Exists(targetPath))
     {
-        Console.Error.WriteLine($"[kdp-file-picker] File not found: {targetPath}");
+        Reporter.Fatal($"File not found: {targetPath}");
         return 1;
     }
 
-    Console.WriteLine($"[kdp-file-picker] Target file: {targetPath}");
-    Console.WriteLine($"[kdp-file-picker] Waiting up to {timeoutSeconds}s for a file-open dialog owned by '{processFilter}'...");
+    Reporter.Info($"[kdp-file-picker] Target file: {targetPath}");
+    Reporter.Info($"[kdp-file-picker] Waiting up to {timeoutSeconds}s for a file-open dialog owned by '{processFilter}'...");
+    Reporter.Event(new { @event = "waiting", index = 0, code = (string?)null, path = targetPath });
 
     var deadline = DateTime.UtcNow.AddSeconds(timeoutSeconds);
     var seen = new HashSet<IntPtr>();
@@ -89,20 +128,21 @@ static int RunOneShot(string[] args)
 
     if (dialogHwnd == IntPtr.Zero)
     {
-        Console.Error.WriteLine("[kdp-file-picker] Timed out — no file dialog appeared.");
+        Reporter.Fatal("Timed out — no file dialog appeared.");
         return 1;
     }
 
-    Console.WriteLine($"[kdp-file-picker] Dialog found (hwnd=0x{dialogHwnd:X}). Filling filename and confirming...");
+    Reporter.Info($"[kdp-file-picker] Dialog found (hwnd=0x{dialogHwnd:X}). Filling filename and confirming...");
     try
     {
         FillAndConfirm(dialogHwnd, targetPath);
-        Console.WriteLine("[kdp-file-picker] Done — clicked Open. Exiting.");
+        Reporter.Info("[kdp-file-picker] Done — clicked Open. Exiting.");
+        Reporter.Event(new { @event = "filled", index = 0, code = (string?)null, path = targetPath, remaining = 0 });
         return 0;
     }
     catch (Exception ex)
     {
-        Console.Error.WriteLine($"[kdp-file-picker] Failed: {ex.Message}");
+        Reporter.Error($"Failed: {ex.Message}", new { @event = "error", message = ex.Message, index = 0, code = (string?)null, path = targetPath, remaining = 0 });
         return 1;
     }
 }
@@ -111,19 +151,20 @@ static int RunOneShot(string[] args)
 static int RunWatchMode(string manifestPath, string processFilter)
 {
     var queue = LoadQueue(manifestPath);
+    Reporter.Event(new { @event = "queue-loaded", process = processFilter, books = queue.Select(b => new { code = b.Code, path = b.StagedPath }) });
     if (queue.Count == 0)
     {
-        Console.WriteLine("[kdp-file-picker] Manifest has no books needing republish. Nothing to watch for.");
+        Reporter.Info("[kdp-file-picker] Manifest has no books needing republish. Nothing to watch for.");
         return 0;
     }
 
-    Console.WriteLine($"[kdp-file-picker] Watching for '{processFilter}'-owned dialogs only. Expecting {queue.Count} upload(s) in this order:");
-    foreach (var b in queue) Console.WriteLine($"  - {b.Code}");
-    Console.WriteLine("[kdp-file-picker] Type \"skip\" + Enter if the agent reports it couldn't find the");
-    Console.WriteLine("[kdp-file-picker] next book (keeps this queue in sync). Ctrl+C to stop early.");
-    Console.WriteLine("[kdp-file-picker] IMPORTANT: don't open any other file dialogs while this is running —");
-    Console.WriteLine($"[kdp-file-picker] it will grab the first open dialog owned by any '{processFilter}' process,");
-    Console.WriteLine("[kdp-file-picker] including ones you open yourself in another browser tab/window.");
+    Reporter.Info($"[kdp-file-picker] Watching for '{processFilter}'-owned dialogs only. Expecting {queue.Count} upload(s) in this order:");
+    foreach (var b in queue) Reporter.Info($"  - {b.Code}");
+    Reporter.Info("[kdp-file-picker] Type \"skip\" + Enter if the agent reports it couldn't find the");
+    Reporter.Info("[kdp-file-picker] next book (keeps this queue in sync). Ctrl+C to stop early.");
+    Reporter.Info("[kdp-file-picker] IMPORTANT: don't open any other file dialogs while this is running —");
+    Reporter.Info($"[kdp-file-picker] it will grab the first open dialog owned by any '{processFilter}' process,");
+    Reporter.Info("[kdp-file-picker] including ones you open yourself in another browser tab/window.");
 
     var commands = new ConcurrentQueue<string>();
     var stdinThread = new Thread(() =>
@@ -140,13 +181,23 @@ static int RunWatchMode(string manifestPath, string processFilter)
     stdinThread.Start();
 
     var index = 0;
+    var announced = -1;
     var seen = new HashSet<IntPtr>();
 
     while (index < queue.Count)
     {
+        var current = queue[index];
+        var remaining = queue.Count - index - 1;
+        if (announced != index)
+        {
+            Reporter.Event(new { @event = "waiting", index, code = current.Code, path = current.StagedPath });
+            announced = index;
+        }
+
         if (commands.TryDequeue(out var cmd) && cmd == "skip")
         {
-            Console.WriteLine($"[kdp-file-picker] Skipped {queue[index].Code} per user command.");
+            Reporter.Info($"[kdp-file-picker] Skipped {current.Code} per user command.");
+            Reporter.Event(new { @event = "skipped", index, code = current.Code, path = current.StagedPath, remaining });
             index++;
             continue;
         }
@@ -154,21 +205,22 @@ static int RunWatchMode(string manifestPath, string processFilter)
         var dialogHwnd = FindNewOpenDialog(seen, processFilter);
         if (dialogHwnd == IntPtr.Zero) { Thread.Sleep(300); continue; }
 
-        var current = queue[index];
-        Console.WriteLine($"[kdp-file-picker] Dialog appeared — filling for {current.Code} ({current.StagedPath})...");
+        Reporter.Info($"[kdp-file-picker] Dialog appeared — filling for {current.Code} ({current.StagedPath})...");
         try
         {
             FillAndConfirm(dialogHwnd, current.StagedPath);
-            Console.WriteLine($"[kdp-file-picker] Done: {current.Code}. {queue.Count - index - 1} remaining.");
+            Reporter.Info($"[kdp-file-picker] Done: {current.Code}. {remaining} remaining.");
+            Reporter.Event(new { @event = "filled", index, code = current.Code, path = current.StagedPath, remaining });
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"[kdp-file-picker] Failed on {current.Code}: {ex.Message} — leaving dialog for manual handling.");
+            Reporter.Error($"Failed on {current.Code}: {ex.Message} — leaving dialog for manual handling.",
+                new { @event = "error", message = ex.Message, index, code = current.Code, path = current.StagedPath, remaining });
         }
         index++;
     }
 
-    Console.WriteLine("[kdp-file-picker] Queue empty — all expected uploads handled. Exiting.");
+    Reporter.Info("[kdp-file-picker] Queue empty — all expected uploads handled. Exiting.");
     return 0;
 }
 
@@ -280,6 +332,39 @@ static void FillAndConfirm(IntPtr dialogHwnd, string path)
 }
 
 internal record QueuedBook(string Code, string StagedPath);
+
+// Everything the picker says goes through here: text for a person, or with --json one JSON line per
+// event on stdout.
+internal static class Reporter
+{
+    public static bool Json { get; set; }
+
+    /// <summary>A line of text for a person; silent with --json.</summary>
+    public static void Info(string text)
+    {
+        if (!Json) Console.WriteLine(text);
+    }
+
+    /// <summary>One event as one JSON line; silent without --json. The default encoder escapes
+    /// everything non-ASCII, so the line survives whatever code page the pipe uses.</summary>
+    public static void Event(object payload)
+    {
+        if (Json) Console.WriteLine(JsonSerializer.Serialize(payload));
+    }
+
+    /// <summary>A failure: text on stderr, or the given error event with --json.</summary>
+    public static void Error(string text, object payload)
+    {
+        if (Json) Event(payload);
+        else Console.Error.WriteLine($"[kdp-file-picker] {text}");
+    }
+
+    /// <summary>A failure that ends the run, tied to no queue entry.</summary>
+    public static void Fatal(string message) => Error(message, new
+    {
+        @event = "error", message, index = (int?)null, code = (string?)null, path = (string?)null, remaining = (int?)null,
+    });
+}
 
 internal static class NativeMethods
 {
