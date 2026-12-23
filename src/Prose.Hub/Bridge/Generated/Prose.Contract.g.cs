@@ -1023,6 +1023,464 @@ public sealed record LedgerLoad(
     [property: JsonPropertyName("all")] IReadOnlyList<LedgerObligation> All,
     [property: JsonPropertyName("shapes")] IReadOnlyList<LedgerShape> Shapes);
 
+public sealed record SpeechProbeParams();
+
+public sealed record SpeechProbe(
+    [property: JsonPropertyName("ready")] bool Ready,
+    [property: JsonPropertyName("engine")] string Engine,
+    [property: JsonPropertyName("blocker")] string? Blocker);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="Base64">The recording, base64.</param>
+public sealed record SpeechTranscribeParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("base64")] string Base64,
+    [property: JsonPropertyName("mimeType")] string MimeType,
+    [property: JsonPropertyName("durationMs")] long DurationMs);
+
+/// <param name="Primed">Characters of the book's names given to the model; 0 means it guessed at every invented name.</param>
+public sealed record SpeechHeard(
+    [property: JsonPropertyName("text")] string Text,
+    [property: JsonPropertyName("engine")] string Engine,
+    [property: JsonPropertyName("model")] string Model,
+    [property: JsonPropertyName("cost")] double Cost,
+    [property: JsonPropertyName("recordingPath")] string? RecordingPath,
+    [property: JsonPropertyName("primed")] long Primed);
+
+public sealed record SpeechReadAloudProbeParams();
+
+/// <param name="Any">Either voice is ready.</param>
+public sealed record SpeechReadAloudProbe(
+    [property: JsonPropertyName("localReady")] bool LocalReady,
+    [property: JsonPropertyName("cloudReady")] bool CloudReady,
+    [property: JsonPropertyName("localBlocker")] string? LocalBlocker,
+    [property: JsonPropertyName("any")] bool Any);
+
+public sealed record SpeechSpeakParams(
+    [property: JsonPropertyName("text")] string Text,
+    [property: JsonPropertyName("bookVoice"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? BookVoice = null);
+
+/// <param name="Base64">The audio, ready for a data: URL.</param>
+public sealed record SpeechSpoken(
+    [property: JsonPropertyName("base64")] string Base64,
+    [property: JsonPropertyName("mimeType")] string MimeType,
+    [property: JsonPropertyName("engine")] string Engine,
+    [property: JsonPropertyName("free")] bool Free);
+
+public sealed record ObserverRecentLogsParams(
+    [property: JsonPropertyName("take"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Take = null);
+
+/// <param name="At">ISO 8601 UTC time.</param>
+public sealed record ObserverLogLine(
+    [property: JsonPropertyName("at")] string At,
+    [property: JsonPropertyName("level")] string Level,
+    [property: JsonPropertyName("category")] string Category,
+    [property: JsonPropertyName("message")] string Message,
+    [property: JsonPropertyName("exception")] string? Exception);
+
+public sealed record ObserverRecentLogs(
+    [property: JsonPropertyName("lines")] IReadOnlyList<ObserverLogLine> Lines);
+
+public sealed record ObserverSearchLogsParams(
+    [property: JsonPropertyName("since"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Since = null,
+    [property: JsonPropertyName("severity"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Severity = null,
+    [property: JsonPropertyName("text"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Text = null,
+    [property: JsonPropertyName("take"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Take = null);
+
+/// <param name="Timestamp">ISO 8601 UTC time.</param>
+public sealed record ObserverLogEntry(
+    [property: JsonPropertyName("timestamp")] string Timestamp,
+    [property: JsonPropertyName("level")] string Level,
+    [property: JsonPropertyName("message")] string Message,
+    [property: JsonPropertyName("exception")] string? Exception);
+
+public sealed record ObserverLogSearch(
+    [property: JsonPropertyName("entries")] IReadOnlyList<ObserverLogEntry> Entries);
+
+public sealed record ObserverCommandLogParams(
+    [property: JsonPropertyName("take"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Take = null);
+
+/// <param name="Id">Entry id (GUID).</param>
+/// <param name="At">ISO 8601 UTC time.</param>
+public sealed record ObserverCommand(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("at")] string At,
+    [property: JsonPropertyName("source")] string Source,
+    [property: JsonPropertyName("handlerClass")] string HandlerClass,
+    [property: JsonPropertyName("method")] string? Method,
+    [property: JsonPropertyName("universe")] string? Universe,
+    [property: JsonPropertyName("exitCode")] long? ExitCode,
+    [property: JsonPropertyName("success")] bool Success,
+    [property: JsonPropertyName("durationMs")] double DurationMs,
+    [property: JsonPropertyName("outputSummary")] string? OutputSummary,
+    [property: JsonPropertyName("errorMessage")] string? ErrorMessage,
+    [property: JsonPropertyName("actor")] string? Actor);
+
+public sealed record ObserverCommandLog(
+    [property: JsonPropertyName("entries")] IReadOnlyList<ObserverCommand> Entries);
+
+public sealed record ObserverDecisionLogParams(
+    [property: JsonPropertyName("take"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Take = null);
+
+/// <param name="Id">Entry id (GUID).</param>
+/// <param name="At">ISO 8601 UTC time.</param>
+public sealed record ObserverDecision(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("at")] string At,
+    [property: JsonPropertyName("sessionId")] string? SessionId,
+    [property: JsonPropertyName("summary")] string Summary,
+    [property: JsonPropertyName("rationale")] string? Rationale,
+    [property: JsonPropertyName("category")] string? Category,
+    [property: JsonPropertyName("actor")] string? Actor);
+
+public sealed record ObserverDecisionLog(
+    [property: JsonPropertyName("entries")] IReadOnlyList<ObserverDecision> Entries);
+
+public sealed record ObserverDcmRunsParams(
+    [property: JsonPropertyName("take"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Take = null);
+
+/// <summary>One Dynamic Context Memory run, without its beats (DcmRunDto).</summary>
+/// <param name="RunId">Run id (GUID).</param>
+/// <param name="NodeId">Node id (GUID).</param>
+/// <param name="StartedAt">ISO 8601 UTC time.</param>
+public sealed record ObserverDcmRun(
+    [property: JsonPropertyName("runId")] string RunId,
+    [property: JsonPropertyName("nodeId")] string NodeId,
+    [property: JsonPropertyName("nodeSlug")] string NodeSlug,
+    [property: JsonPropertyName("label")] string Label,
+    [property: JsonPropertyName("docContextEnabled")] bool DocContextEnabled,
+    [property: JsonPropertyName("startedAt")] string StartedAt,
+    [property: JsonPropertyName("endedAt")] string? EndedAt,
+    [property: JsonPropertyName("baselineScore")] double BaselineScore,
+    [property: JsonPropertyName("baselineFlow")] double BaselineFlow,
+    [property: JsonPropertyName("finalScore")] double FinalScore,
+    [property: JsonPropertyName("finalFlow")] double FinalFlow);
+
+public sealed record ObserverDcmRuns(
+    [property: JsonPropertyName("runs")] IReadOnlyList<ObserverDcmRun> Runs);
+
+/// <param name="RunId">Run id (GUID).</param>
+public sealed record ObserverDcmRunBeatsParams(
+    [property: JsonPropertyName("runId")] string RunId);
+
+public sealed record ObserverDcmDocLoad(
+    [property: JsonPropertyName("path")] string Path,
+    [property: JsonPropertyName("tier")] string Tier,
+    [property: JsonPropertyName("reason")] string Reason,
+    [property: JsonPropertyName("score")] double Score,
+    [property: JsonPropertyName("chars")] long Chars);
+
+public sealed record ObserverDcmEntityLoad(
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("matchSource")] string MatchSource,
+    [property: JsonPropertyName("score")] double Score,
+    [property: JsonPropertyName("depth")] long Depth);
+
+/// <summary>One beat's working set in a run (DcmBeatDto).</summary>
+/// <param name="RunId">Run id (GUID).</param>
+/// <param name="StartedAt">ISO 8601 UTC time.</param>
+public sealed record ObserverDcmBeat(
+    [property: JsonPropertyName("runId")] string RunId,
+    [property: JsonPropertyName("beatIndex")] long BeatIndex,
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("beatTitle")] string BeatTitle,
+    [property: JsonPropertyName("startedAt")] string StartedAt,
+    [property: JsonPropertyName("durationMs")] double DurationMs,
+    [property: JsonPropertyName("proseChars")] long ProseChars,
+    [property: JsonPropertyName("docs")] IReadOnlyList<ObserverDcmDocLoad> Docs,
+    [property: JsonPropertyName("entities")] IReadOnlyList<ObserverDcmEntityLoad> Entities);
+
+public sealed record ObserverDcmRunBeats(
+    [property: JsonPropertyName("beats")] IReadOnlyList<ObserverDcmBeat> Beats);
+
+/// <param name="RunId">Run id (GUID).</param>
+public sealed record ObserverDcmRunPayloadParams(
+    [property: JsonPropertyName("runId")] string RunId);
+
+public sealed record ObserverDcmRunPayload(
+    [property: JsonPropertyName("payloadJson")] string? PayloadJson);
+
+/// <param name="IdOrSlug">Node id (GUID) or slug.</param>
+public sealed record ObserverReadBeatsParams(
+    [property: JsonPropertyName("idOrSlug")] string IdOrSlug,
+    [property: JsonPropertyName("from"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? From = null,
+    [property: JsonPropertyName("to"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? To = null);
+
+/// <param name="Id">Beat id (GUID).</param>
+public sealed record ObserverBeatRow(
+    [property: JsonPropertyName("position")] long Position,
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("title")] string? Title,
+    [property: JsonPropertyName("kind")] string? Kind,
+    [property: JsonPropertyName("text")] string? Text);
+
+/// <param name="NodeId">Node id (GUID).</param>
+public sealed record ObserverBeats(
+    [property: JsonPropertyName("nodeId")] string NodeId,
+    [property: JsonPropertyName("slug")] string Slug,
+    [property: JsonPropertyName("total")] long Total,
+    [property: JsonPropertyName("beats")] IReadOnlyList<ObserverBeatRow> Beats);
+
+public sealed record ObserverReadBeatsResult(
+    [property: JsonPropertyName("result")] ObserverBeats? Result);
+
+public sealed record ObserverRepositoryTypesParams();
+
+public sealed record ObserverRepositoryType(
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("count")] long Count);
+
+public sealed record ObserverRepositoryTypes(
+    [property: JsonPropertyName("types")] IReadOnlyList<ObserverRepositoryType> Types);
+
+public sealed record ObserverBrowseRepositoryParams(
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("page")] long Page,
+    [property: JsonPropertyName("pageSize")] long PageSize,
+    [property: JsonPropertyName("search"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Search = null);
+
+/// <param name="Id">Entity id (GUID).</param>
+public sealed record ObserverRepositoryRow(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("slug")] string Slug,
+    [property: JsonPropertyName("status")] string Status,
+    [property: JsonPropertyName("description")] string? Description);
+
+public sealed record ObserverRepositoryPage(
+    [property: JsonPropertyName("total")] long Total,
+    [property: JsonPropertyName("page")] long Page,
+    [property: JsonPropertyName("pageSize")] long PageSize,
+    [property: JsonPropertyName("rows")] IReadOnlyList<ObserverRepositoryRow> Rows);
+
+public sealed record ObserverBrowseRepositoryResult(
+    [property: JsonPropertyName("result")] ObserverRepositoryPage? Result);
+
+/// <param name="BeatId">Beat id (GUID).</param>
+public sealed record ObserverBeatArchiveParams(
+    [property: JsonPropertyName("beatId")] string BeatId);
+
+/// <param name="Id">Beat id (GUID).</param>
+/// <param name="UpdatedAt">ISO 8601 UTC time.</param>
+public sealed record ObserverArchiveBeat(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("title")] string? Title,
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("text")] string Text,
+    [property: JsonPropertyName("updatedAt")] string UpdatedAt);
+
+public sealed record ObserverArchiveMode(
+    [property: JsonPropertyName("mode")] string Mode,
+    [property: JsonPropertyName("confidence")] double Confidence,
+    [property: JsonPropertyName("detectionMethod")] string DetectionMethod);
+
+public sealed record ObserverArchiveServiceCoverage(
+    [property: JsonPropertyName("service")] string Service,
+    [property: JsonPropertyName("wasApplicable")] bool WasApplicable,
+    [property: JsonPropertyName("wasActive")] bool WasActive,
+    [property: JsonPropertyName("blockSizeChars")] long BlockSizeChars);
+
+/// <param name="At">ISO 8601 UTC time.</param>
+public sealed record ObserverArchivePrompt(
+    [property: JsonPropertyName("at")] string At,
+    [property: JsonPropertyName("providerId")] string ProviderId,
+    [property: JsonPropertyName("model")] string Model,
+    [property: JsonPropertyName("system")] string System,
+    [property: JsonPropertyName("user")] string User,
+    [property: JsonPropertyName("response")] string? Response,
+    [property: JsonPropertyName("elapsedMs")] long? ElapsedMs);
+
+/// <param name="EntityId">Entity id (GUID).</param>
+public sealed record ObserverArchiveEntity(
+    [property: JsonPropertyName("entityId")] string EntityId,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("entityType")] string EntityType,
+    [property: JsonPropertyName("matchSource")] string MatchSource,
+    [property: JsonPropertyName("score")] double Score,
+    [property: JsonPropertyName("isPov")] bool IsPov,
+    [property: JsonPropertyName("resolvedJson")] string? ResolvedJson);
+
+/// <param name="SourceId">Source entity id (GUID).</param>
+/// <param name="TargetId">Target entity id (GUID).</param>
+public sealed record ObserverArchiveEdge(
+    [property: JsonPropertyName("sourceId")] string SourceId,
+    [property: JsonPropertyName("sourceName")] string? SourceName,
+    [property: JsonPropertyName("targetId")] string TargetId,
+    [property: JsonPropertyName("targetName")] string? TargetName,
+    [property: JsonPropertyName("relationType")] string RelationType,
+    [property: JsonPropertyName("sentiment")] string Sentiment,
+    [property: JsonPropertyName("weight")] double Weight);
+
+public sealed record ObserverArchiveDoc(
+    [property: JsonPropertyName("path")] string? Path,
+    [property: JsonPropertyName("tier")] string? Tier,
+    [property: JsonPropertyName("content")] string? Content);
+
+/// <summary>Everything recorded about how one beat was written (BeatArchiveDto).</summary>
+/// <param name="NodeId">Node id (GUID).</param>
+/// <param name="AsOf">ISO 8601 UTC time.</param>
+public sealed record ObserverBeatArchive(
+    [property: JsonPropertyName("beat")] ObserverArchiveBeat Beat,
+    [property: JsonPropertyName("nodeId")] string NodeId,
+    [property: JsonPropertyName("asOf")] string AsOf,
+    [property: JsonPropertyName("mode")] ObserverArchiveMode? Mode,
+    [property: JsonPropertyName("serviceCoverage")] IReadOnlyList<ObserverArchiveServiceCoverage> ServiceCoverage,
+    [property: JsonPropertyName("contextTrace")] string? ContextTrace,
+    [property: JsonPropertyName("prompts")] IReadOnlyList<ObserverArchivePrompt> Prompts,
+    [property: JsonPropertyName("entityRoster")] IReadOnlyList<ObserverArchiveEntity> EntityRoster,
+    [property: JsonPropertyName("edges")] IReadOnlyList<ObserverArchiveEdge> Edges,
+    [property: JsonPropertyName("docs")] IReadOnlyList<ObserverArchiveDoc> Docs);
+
+public sealed record ObserverBeatArchiveResult(
+    [property: JsonPropertyName("archive")] ObserverBeatArchive? Archive);
+
+public sealed record CodexSearchParams(
+    [property: JsonPropertyName("query")] string Query,
+    [property: JsonPropertyName("entityType"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? EntityType = null,
+    [property: JsonPropertyName("limit"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Limit = null);
+
+/// <param name="Id">Entity id (GUID).</param>
+public sealed record CodexMatch(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("slug")] string Slug,
+    [property: JsonPropertyName("entityType")] string EntityType,
+    [property: JsonPropertyName("originNodeId")] string? OriginNodeId,
+    [property: JsonPropertyName("matchedAlias")] string? MatchedAlias);
+
+public sealed record CodexSearchResult(
+    [property: JsonPropertyName("matches")] IReadOnlyList<CodexMatch> Matches);
+
+public sealed record KdpBooksParams();
+
+/// <summary>The publish gate and who last changed it.</summary>
+public sealed record KdpSignOffState(
+    [property: JsonPropertyName("ready")] bool Ready,
+    [property: JsonPropertyName("changedAt")] string? ChangedAt,
+    [property: JsonPropertyName("changedBy")] string? ChangedBy);
+
+/// <summary>One confirmed publish (KdpPublishSnapshot); all null for a book never published.</summary>
+public sealed record KdpPublishInfo(
+    [property: JsonPropertyName("file")] string? File,
+    [property: JsonPropertyName("version")] long? Version,
+    [property: JsonPropertyName("asin")] string? Asin,
+    [property: JsonPropertyName("publishedAt")] string? PublishedAt);
+
+/// <summary>One book without its publish history (KdpBook).</summary>
+/// <param name="Code">The book's node code, or its slug when it has none; case-sensitive.</param>
+/// <param name="SignOff">The publish gate and who last changed it.</param>
+/// <param name="LastPublish">One confirmed publish (KdpPublishSnapshot); all null for a book never published.</param>
+/// <param name="UpdatedAt">ISO 8601 UTC time.</param>
+public sealed record KdpBookRow(
+    [property: JsonPropertyName("code")] string Code,
+    [property: JsonPropertyName("signOff")] KdpSignOffState SignOff,
+    [property: JsonPropertyName("lastPublish")] KdpPublishInfo LastPublish,
+    [property: JsonPropertyName("publishingDetectedAt")] string? PublishingDetectedAt,
+    [property: JsonPropertyName("updatedAt")] string UpdatedAt);
+
+public sealed record KdpBooks(
+    [property: JsonPropertyName("books")] IReadOnlyList<KdpBookRow> Books);
+
+/// <param name="Code">The book's node code, or its slug when it has none; case-sensitive.</param>
+public sealed record KdpBookParams(
+    [property: JsonPropertyName("code")] string Code);
+
+[JsonConverter(typeof(JsonStringEnumConverter<KdpHistorySource>))]
+public enum KdpHistorySource
+{
+    [JsonStringEnumMemberName("import")] Import,
+    [JsonStringEnumMemberName("markPublished")] MarkPublished,
+    [JsonStringEnumMemberName("operator")] Operator,
+}
+
+/// <param name="Id">Publish record id.</param>
+/// <param name="Publish">One confirmed publish (KdpPublishSnapshot); all null for a book never published.</param>
+/// <param name="RecordedAt">ISO 8601 UTC time.</param>
+public sealed record KdpHistoryEntry(
+    [property: JsonPropertyName("id")] long Id,
+    [property: JsonPropertyName("publish")] KdpPublishInfo Publish,
+    [property: JsonPropertyName("source")] KdpHistorySource Source,
+    [property: JsonPropertyName("recordedAt")] string RecordedAt);
+
+/// <summary>One book with every confirmed publish, oldest first (KdpBook).</summary>
+/// <param name="Code">The book's node code, or its slug when it has none; case-sensitive.</param>
+/// <param name="SignOff">The publish gate and who last changed it.</param>
+/// <param name="LastPublish">One confirmed publish (KdpPublishSnapshot); all null for a book never published.</param>
+/// <param name="UpdatedAt">ISO 8601 UTC time.</param>
+public sealed record KdpBookDetail(
+    [property: JsonPropertyName("code")] string Code,
+    [property: JsonPropertyName("signOff")] KdpSignOffState SignOff,
+    [property: JsonPropertyName("lastPublish")] KdpPublishInfo LastPublish,
+    [property: JsonPropertyName("publishingDetectedAt")] string? PublishingDetectedAt,
+    [property: JsonPropertyName("updatedAt")] string UpdatedAt,
+    [property: JsonPropertyName("history")] IReadOnlyList<KdpHistoryEntry> History);
+
+public sealed record KdpBookResult(
+    [property: JsonPropertyName("book")] KdpBookDetail? Book);
+
+/// <param name="Ready">True signs the books off for publishing, false holds them back.</param>
+public sealed record KdpSignOffParams(
+    [property: JsonPropertyName("codes")] IReadOnlyList<string> Codes,
+    [property: JsonPropertyName("ready")] bool Ready,
+    [property: JsonPropertyName("changedBy")] string ChangedBy);
+
+/// <param name="Changed">How many books changed.</param>
+public sealed record KdpSignOffResult(
+    [property: JsonPropertyName("changed")] long Changed);
+
+public sealed record KdpRunsParams(
+    [property: JsonPropertyName("take")] long Take);
+
+/// <summary>One KdpPublish run, without its log lines (KdpRun).</summary>
+/// <param name="Id">Run id (GUID).</param>
+/// <param name="StartedAt">ISO 8601 UTC time.</param>
+public sealed record KdpRunRow(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("startedAt")] string StartedAt,
+    [property: JsonPropertyName("finishedAt")] string? FinishedAt,
+    [property: JsonPropertyName("codes")] IReadOnlyList<string> Codes,
+    [property: JsonPropertyName("logFileName")] string? LogFileName);
+
+public sealed record KdpRuns(
+    [property: JsonPropertyName("runs")] IReadOnlyList<KdpRunRow> Runs);
+
+public sealed record KdpStatusParams();
+
+/// <summary>Rows per kind (KdpTransferCounts).</summary>
+public sealed record KdpCounts(
+    [property: JsonPropertyName("titles")] long Titles,
+    [property: JsonPropertyName("books")] long Books,
+    [property: JsonPropertyName("publishRecords")] long PublishRecords,
+    [property: JsonPropertyName("categoryTrees")] long CategoryTrees,
+    [property: JsonPropertyName("runs")] long Runs,
+    [property: JsonPropertyName("runLines")] long RunLines);
+
+[JsonConverter(typeof(JsonStringEnumConverter<KdpImportType>))]
+public enum KdpImportType
+{
+    [JsonStringEnumMemberName("firstRun")] FirstRun,
+    [JsonStringEnumMemberName("manual")] Manual,
+}
+
+/// <summary>A JSON import that loaded the store (KdpImport).</summary>
+/// <param name="Id">Import id.</param>
+/// <param name="At">ISO 8601 UTC time.</param>
+/// <param name="Counts">Rows per kind (KdpTransferCounts).</param>
+public sealed record KdpImportRow(
+    [property: JsonPropertyName("id")] long Id,
+    [property: JsonPropertyName("at")] string At,
+    [property: JsonPropertyName("kind")] KdpImportType Kind,
+    [property: JsonPropertyName("source")] string Source,
+    [property: JsonPropertyName("counts")] KdpCounts Counts);
+
+/// <param name="Database">The store's connection string, with any credentials removed.</param>
+/// <param name="Counts">Rows per kind (KdpTransferCounts).</param>
+public sealed record KdpStatus(
+    [property: JsonPropertyName("database")] string Database,
+    [property: JsonPropertyName("counts")] KdpCounts Counts,
+    [property: JsonPropertyName("imports")] IReadOnlyList<KdpImportRow> Imports);
+
 [JsonConverter(typeof(JsonStringEnumConverter<HubStatus>))]
 public enum HubStatus
 {
@@ -1111,6 +1569,27 @@ public static class ProseMethodNames
     public const string FindingsTriage = "findings.triage";
     public const string FindingsDismiss = "findings.dismiss";
     public const string LedgerLoad = "ledger.load";
+    public const string SpeechProbe = "speech.probe";
+    public const string SpeechTranscribe = "speech.transcribe";
+    public const string SpeechReadAloudProbe = "speech.readAloudProbe";
+    public const string SpeechSpeak = "speech.speak";
+    public const string ObserverRecentLogs = "observer.recentLogs";
+    public const string ObserverSearchLogs = "observer.searchLogs";
+    public const string ObserverCommandLog = "observer.commandLog";
+    public const string ObserverDecisionLog = "observer.decisionLog";
+    public const string ObserverDcmRuns = "observer.dcmRuns";
+    public const string ObserverDcmRunBeats = "observer.dcmRunBeats";
+    public const string ObserverDcmRunPayload = "observer.dcmRunPayload";
+    public const string ObserverReadBeats = "observer.readBeats";
+    public const string ObserverRepositoryTypes = "observer.repositoryTypes";
+    public const string ObserverBrowseRepository = "observer.browseRepository";
+    public const string ObserverBeatArchive = "observer.beatArchive";
+    public const string CodexSearch = "codex.search";
+    public const string KdpBooks = "kdp.books";
+    public const string KdpBook = "kdp.book";
+    public const string KdpSignOff = "kdp.signOff";
+    public const string KdpRuns = "kdp.runs";
+    public const string KdpStatus = "kdp.status";
 }
 
 /// <summary>Each state path.</summary>

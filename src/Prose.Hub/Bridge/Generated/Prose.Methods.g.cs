@@ -258,4 +258,88 @@ public interface IProseMethods
     /// <summary>A book's trial balance, its obligations and their shapes (LedgerUiService.LoadAsync).</summary>
     [HostMethod(ProseMethodNames.LedgerLoad)]
     Task<LedgerLoad> LedgerLoadAsync(LedgerLoadParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Whether dictation can run now (SpeechUiService.Probe).</summary>
+    [HostMethod(ProseMethodNames.SpeechProbe)]
+    Task<SpeechProbe> SpeechProbeAsync(SpeechProbeParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Turns a recording into words, primed with the book's own names; a paid call (SpeechUiService.TranscribeAsync).</summary>
+    [HostMethod(ProseMethodNames.SpeechTranscribe)]
+    Task<SpeechHeard> SpeechTranscribeAsync(SpeechTranscribeParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Which read-aloud voices can speak now (ReadAloudUiService.Probe).</summary>
+    [HostMethod(ProseMethodNames.SpeechReadAloudProbe)]
+    Task<SpeechReadAloudProbe> SpeechReadAloudProbeAsync(SpeechReadAloudProbeParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Reads a passage aloud; nothing is stored (ReadAloudUiService.SpeakAsync).</summary>
+    [HostMethod(ProseMethodNames.SpeechSpeak)]
+    Task<SpeechSpoken> SpeechSpeakAsync(SpeechSpeakParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The Hub's live log tail (IObserverQueries.GetRecentLogsAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverRecentLogs)]
+    Task<ObserverRecentLogs> ObserverRecentLogsAsync(ObserverRecentLogsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Searches the log files on disk (IObserverQueries.SearchLogsAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverSearchLogs)]
+    Task<ObserverLogSearch> ObserverSearchLogsAsync(ObserverSearchLogsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The latest command ledger rows (IObserverQueries.GetCommandLogAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverCommandLog)]
+    Task<ObserverCommandLog> ObserverCommandLogAsync(ObserverCommandLogParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The latest decision ledger rows (IObserverQueries.GetDecisionLogAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverDecisionLog)]
+    Task<ObserverDecisionLog> ObserverDecisionLogAsync(ObserverDecisionLogParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The latest Dynamic Context Memory runs (IObserverQueries.GetDcmRunsAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverDcmRuns)]
+    Task<ObserverDcmRuns> ObserverDcmRunsAsync(ObserverDcmRunsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>A run's beats and what each loaded (IObserverQueries.GetDcmRunBeatsAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverDcmRunBeats)]
+    Task<ObserverDcmRunBeats> ObserverDcmRunBeatsAsync(ObserverDcmRunBeatsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>A run's visualization payload; null when the run does not exist (IObserverQueries.GetDcmRunPayloadAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverDcmRunPayload)]
+    Task<ObserverDcmRunPayload> ObserverDcmRunPayloadAsync(ObserverDcmRunPayloadParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>A node's beats, or a range of positions; null when the node is not found (IObserverQueries.ReadBeatsAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverReadBeats)]
+    Task<ObserverReadBeatsResult> ObserverReadBeatsAsync(ObserverReadBeatsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Every repository type with its entity count (IObserverQueries.ListRepositoryTypesAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverRepositoryTypes)]
+    Task<ObserverRepositoryTypes> ObserverRepositoryTypesAsync(ObserverRepositoryTypesParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>One page of a repository; null when the type is unknown (IObserverQueries.BrowseRepositoryAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverBrowseRepository)]
+    Task<ObserverBrowseRepositoryResult> ObserverBrowseRepositoryAsync(ObserverBrowseRepositoryParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>How one beat was written; null when the beat is not found (IObserverQueries.GetBeatArchiveAsync).</summary>
+    [HostMethod(ProseMethodNames.ObserverBeatArchive)]
+    Task<ObserverBeatArchiveResult> ObserverBeatArchiveAsync(ObserverBeatArchiveParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Finds entities by part of a name or character alias, best match first (EntityLookupService.FindAsync).</summary>
+    [HostMethod(ProseMethodNames.CodexSearch)]
+    Task<CodexSearchResult> CodexSearchAsync(CodexSearchParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Every book in the KDP store, without history (KdpStore.GetBooksAsync).</summary>
+    [HostMethod(ProseMethodNames.KdpBooks)]
+    Task<KdpBooks> KdpBooksAsync(KdpBooksParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>One book with its publish history; null when the store has no such code (KdpStore.GetBookAsync).</summary>
+    [HostMethod(ProseMethodNames.KdpBook)]
+    Task<KdpBookResult> KdpBookAsync(KdpBookParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Signs books off for publishing or holds them back (KdpStore.SetSignOffAsync).</summary>
+    [HostMethod(ProseMethodNames.KdpSignOff)]
+    Task<KdpSignOffResult> KdpSignOffAsync(KdpSignOffParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>The latest publish runs, newest first (KdpStore.GetRecentRunsAsync).</summary>
+    [HostMethod(ProseMethodNames.KdpRuns)]
+    Task<KdpRuns> KdpRunsAsync(KdpRunsParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Where the KDP store is, what it holds and what was imported (KdpStore.GetStatusAsync).</summary>
+    [HostMethod(ProseMethodNames.KdpStatus)]
+    Task<KdpStatus> KdpStatusAsync(KdpStatusParams parameters, CancellationToken cancellationToken);
 }

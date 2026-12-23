@@ -6312,6 +6312,2182 @@
         ],
         "additionalProperties": false
       }
+    },
+    "speech.probe": {
+      "description": "Whether dictation can run now (SpeechUiService.Probe).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "blocker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "What is missing when not ready."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ready",
+          "engine",
+          "blocker"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "speech.transcribe": {
+      "description": "Turns a recording into words, primed with the book's own names; a paid call (SpeechUiService.TranscribeAsync).",
+      "timeoutMs": 300000,
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "base64": {
+            "type": "string",
+            "description": "The recording, base64."
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "durationMs": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "base64",
+          "mimeType",
+          "durationMs"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "number"
+          },
+          "recordingPath": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Where the audio was kept, relative to the recordings root; null when it was not kept."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "primed": {
+            "type": "integer",
+            "description": "Characters of the book's names given to the model; 0 means it guessed at every invented name."
+          }
+        },
+        "required": [
+          "text",
+          "engine",
+          "model",
+          "cost",
+          "recordingPath",
+          "primed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "speech.readAloudProbe": {
+      "description": "Which read-aloud voices can speak now (ReadAloudUiService.Probe).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "localReady": {
+            "type": "boolean"
+          },
+          "cloudReady": {
+            "type": "boolean"
+          },
+          "localBlocker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "any": {
+            "type": "boolean",
+            "description": "Either voice is ready."
+          }
+        },
+        "required": [
+          "localReady",
+          "cloudReady",
+          "localBlocker",
+          "any"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "speech.speak": {
+      "description": "Reads a passage aloud; nothing is stored (ReadAloudUiService.SpeakAsync).",
+      "timeoutMs": 300000,
+      "params": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "bookVoice": {
+            "type": "boolean",
+            "description": "True uses the book's own paid voice; defaults to false, the free local one."
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "base64": {
+            "type": "string",
+            "description": "The audio, ready for a data: URL."
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "free": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "base64",
+          "mimeType",
+          "engine",
+          "free"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.recentLogs": {
+      "description": "The Hub's live log tail (IObserverQueries.GetRecentLogsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "take": {
+            "type": "integer",
+            "description": "Most rows to return; defaults to 200."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "level": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "exception": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "at",
+                "level",
+                "category",
+                "message",
+                "exception"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "lines"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.searchLogs": {
+      "description": "Searches the log files on disk (IObserverQueries.SearchLogsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Absent or null searches the last day."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "take": {
+            "type": "integer",
+            "description": "Most rows to return; defaults to 200."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "timestamp": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "level": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "exception": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "timestamp",
+                "level",
+                "message",
+                "exception"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.commandLog": {
+      "description": "The latest command ledger rows (IObserverQueries.GetCommandLogAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "take": {
+            "type": "integer",
+            "description": "Most rows to return; defaults to 20."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Entry id (GUID)."
+                },
+                "at": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "source": {
+                  "type": "string"
+                },
+                "handlerClass": {
+                  "type": "string"
+                },
+                "method": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "universe": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "exitCode": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "success": {
+                  "type": "boolean"
+                },
+                "durationMs": {
+                  "type": "number"
+                },
+                "outputSummary": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "errorMessage": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actor": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "at",
+                "source",
+                "handlerClass",
+                "method",
+                "universe",
+                "exitCode",
+                "success",
+                "durationMs",
+                "outputSummary",
+                "errorMessage",
+                "actor"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.decisionLog": {
+      "description": "The latest decision ledger rows (IObserverQueries.GetDecisionLogAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "take": {
+            "type": "integer",
+            "description": "Most rows to return; defaults to 20."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Entry id (GUID)."
+                },
+                "at": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "sessionId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "rationale": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "actor": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "at",
+                "sessionId",
+                "summary",
+                "rationale",
+                "category",
+                "actor"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.dcmRuns": {
+      "description": "The latest Dynamic Context Memory runs (IObserverQueries.GetDcmRunsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "take": {
+            "type": "integer",
+            "description": "Most rows to return; defaults to 50."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "type": "string",
+                  "description": "Run id (GUID)."
+                },
+                "nodeId": {
+                  "type": "string",
+                  "description": "Node id (GUID)."
+                },
+                "nodeSlug": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "docContextEnabled": {
+                  "type": "boolean"
+                },
+                "startedAt": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "endedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "baselineScore": {
+                  "type": "number"
+                },
+                "baselineFlow": {
+                  "type": "number"
+                },
+                "finalScore": {
+                  "type": "number"
+                },
+                "finalFlow": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "runId",
+                "nodeId",
+                "nodeSlug",
+                "label",
+                "docContextEnabled",
+                "startedAt",
+                "endedAt",
+                "baselineScore",
+                "baselineFlow",
+                "finalScore",
+                "finalFlow"
+              ],
+              "additionalProperties": false,
+              "description": "One Dynamic Context Memory run, without its beats (DcmRunDto)."
+            }
+          }
+        },
+        "required": [
+          "runs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.dcmRunBeats": {
+      "description": "A run's beats and what each loaded (IObserverQueries.GetDcmRunBeatsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "Run id (GUID)."
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "type": "string",
+                  "description": "Run id (GUID)."
+                },
+                "beatIndex": {
+                  "type": "integer"
+                },
+                "beatId": {
+                  "type": "string"
+                },
+                "beatTitle": {
+                  "type": "string"
+                },
+                "startedAt": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "durationMs": {
+                  "type": "number"
+                },
+                "proseChars": {
+                  "type": "integer"
+                },
+                "docs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "tier": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string"
+                      },
+                      "score": {
+                        "type": "number"
+                      },
+                      "chars": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "tier",
+                      "reason",
+                      "score",
+                      "chars"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "entities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "matchSource": {
+                        "type": "string"
+                      },
+                      "score": {
+                        "type": "number"
+                      },
+                      "depth": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "type",
+                      "matchSource",
+                      "score",
+                      "depth"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "runId",
+                "beatIndex",
+                "beatId",
+                "beatTitle",
+                "startedAt",
+                "durationMs",
+                "proseChars",
+                "docs",
+                "entities"
+              ],
+              "additionalProperties": false,
+              "description": "One beat's working set in a run (DcmBeatDto)."
+            }
+          }
+        },
+        "required": [
+          "beats"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.dcmRunPayload": {
+      "description": "A run's visualization payload; null when the run does not exist (IObserverQueries.GetDcmRunPayloadAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "Run id (GUID)."
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "payloadJson": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "DcmVisualizationService.VizPayload as JSON text, as the live push sends it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "payloadJson"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.readBeats": {
+      "description": "A node's beats, or a range of positions; null when the node is not found (IObserverQueries.ReadBeatsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "idOrSlug": {
+            "type": "string",
+            "description": "Node id (GUID) or slug."
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "idOrSlug"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "nodeId": {
+                    "type": "string",
+                    "description": "Node id (GUID)."
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "total": {
+                    "type": "integer"
+                  },
+                  "beats": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "position": {
+                          "type": "integer"
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "Beat id (GUID)."
+                        },
+                        "title": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "kind": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "text": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "position",
+                        "id",
+                        "title",
+                        "kind",
+                        "text"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "nodeId",
+                  "slug",
+                  "total",
+                  "beats"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.repositoryTypes": {
+      "description": "Every repository type with its entity count (IObserverQueries.ListRepositoryTypesAsync).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "type",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "types"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.browseRepository": {
+      "description": "One page of a repository; null when the type is unknown (IObserverQueries.BrowseRepositoryAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "search": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "page",
+          "pageSize"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "total": {
+                    "type": "integer"
+                  },
+                  "page": {
+                    "type": "integer"
+                  },
+                  "pageSize": {
+                    "type": "integer"
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "description": "Entity id (GUID)."
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "slug",
+                        "status",
+                        "description"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "total",
+                  "page",
+                  "pageSize",
+                  "rows"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.beatArchive": {
+      "description": "How one beat was written; null when the beat is not found (IObserverQueries.GetBeatArchiveAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "beatId": {
+            "type": "string",
+            "description": "Beat id (GUID)."
+          }
+        },
+        "required": [
+          "beatId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "archive": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "beat": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Beat id (GUID)."
+                      },
+                      "title": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "description": "ISO 8601 UTC time."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "kind",
+                      "text",
+                      "updatedAt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "nodeId": {
+                    "type": "string",
+                    "description": "Node id (GUID)."
+                  },
+                  "asOf": {
+                    "type": "string",
+                    "description": "ISO 8601 UTC time."
+                  },
+                  "mode": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "mode": {
+                            "type": "string"
+                          },
+                          "confidence": {
+                            "type": "number"
+                          },
+                          "detectionMethod": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "mode",
+                          "confidence",
+                          "detectionMethod"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "serviceCoverage": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "service": {
+                          "type": "string"
+                        },
+                        "wasApplicable": {
+                          "type": "boolean"
+                        },
+                        "wasActive": {
+                          "type": "boolean"
+                        },
+                        "blockSizeChars": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "service",
+                        "wasApplicable",
+                        "wasActive",
+                        "blockSizeChars"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "contextTrace": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "prompts": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "type": "string",
+                          "description": "ISO 8601 UTC time."
+                        },
+                        "providerId": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": "string"
+                        },
+                        "system": {
+                          "type": "string"
+                        },
+                        "user": {
+                          "type": "string"
+                        },
+                        "response": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "elapsedMs": {
+                          "anyOf": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "providerId",
+                        "model",
+                        "system",
+                        "user",
+                        "response",
+                        "elapsedMs"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "entityRoster": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "entityId": {
+                          "type": "string",
+                          "description": "Entity id (GUID)."
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "entityType": {
+                          "type": "string"
+                        },
+                        "matchSource": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "isPov": {
+                          "type": "boolean"
+                        },
+                        "resolvedJson": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "description": "The entity as it was resolved, as JSON text."
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "entityId",
+                        "name",
+                        "entityType",
+                        "matchSource",
+                        "score",
+                        "isPov",
+                        "resolvedJson"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "edges": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "sourceId": {
+                          "type": "string",
+                          "description": "Source entity id (GUID)."
+                        },
+                        "sourceName": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "targetId": {
+                          "type": "string",
+                          "description": "Target entity id (GUID)."
+                        },
+                        "targetName": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "relationType": {
+                          "type": "string"
+                        },
+                        "sentiment": {
+                          "type": "string"
+                        },
+                        "weight": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "sourceId",
+                        "sourceName",
+                        "targetId",
+                        "targetName",
+                        "relationType",
+                        "sentiment",
+                        "weight"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "docs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "tier": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "content": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "tier",
+                        "content"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "beat",
+                  "nodeId",
+                  "asOf",
+                  "mode",
+                  "serviceCoverage",
+                  "contextTrace",
+                  "prompts",
+                  "entityRoster",
+                  "edges",
+                  "docs"
+                ],
+                "additionalProperties": false,
+                "description": "Everything recorded about how one beat was written (BeatArchiveDto)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "archive"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "codex.search": {
+      "description": "Finds entities by part of a name or character alias, best match first (EntityLookupService.FindAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "entityType": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Absent or null searches every type."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Defaults to 40; held between 1 and 200."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Entity id (GUID)."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "entityType": {
+                  "type": "string"
+                },
+                "originNodeId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Origin node id (GUID)."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "matchedAlias": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "The alias that matched; null when the name did."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "slug",
+                "entityType",
+                "originNodeId",
+                "matchedAlias"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "kdp.books": {
+      "description": "Every book in the KDP store, without history (KdpStore.GetBooksAsync).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "books": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "The book's node code, or its slug when it has none; case-sensitive."
+                },
+                "signOff": {
+                  "type": "object",
+                  "properties": {
+                    "ready": {
+                      "type": "boolean"
+                    },
+                    "changedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "ISO 8601 UTC time."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "changedBy": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ready",
+                    "changedAt",
+                    "changedBy"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The publish gate and who last changed it."
+                },
+                "lastPublish": {
+                  "type": "object",
+                  "properties": {
+                    "file": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "The manuscript file that went live."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "version": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "asin": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "publishedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "When KDP confirmed it; null when it never did."
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "file",
+                    "version",
+                    "asin",
+                    "publishedAt"
+                  ],
+                  "additionalProperties": false,
+                  "description": "One confirmed publish (KdpPublishSnapshot); all null for a book never published."
+                },
+                "publishingDetectedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "When KDP was last seen publishing updates; cleared by the next confirmed publish."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                }
+              },
+              "required": [
+                "code",
+                "signOff",
+                "lastPublish",
+                "publishingDetectedAt",
+                "updatedAt"
+              ],
+              "additionalProperties": false,
+              "description": "One book without its publish history (KdpBook)."
+            }
+          }
+        },
+        "required": [
+          "books"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "kdp.book": {
+      "description": "One book with its publish history; null when the store has no such code (KdpStore.GetBookAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The book's node code, or its slug when it has none; case-sensitive."
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "book": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "The book's node code, or its slug when it has none; case-sensitive."
+                  },
+                  "signOff": {
+                    "type": "object",
+                    "properties": {
+                      "ready": {
+                        "type": "boolean"
+                      },
+                      "changedAt": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "description": "ISO 8601 UTC time."
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "changedBy": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ready",
+                      "changedAt",
+                      "changedBy"
+                    ],
+                    "additionalProperties": false,
+                    "description": "The publish gate and who last changed it."
+                  },
+                  "lastPublish": {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "description": "The manuscript file that went live."
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "version": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "asin": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "publishedAt": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "description": "When KDP confirmed it; null when it never did."
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "file",
+                      "version",
+                      "asin",
+                      "publishedAt"
+                    ],
+                    "additionalProperties": false,
+                    "description": "One confirmed publish (KdpPublishSnapshot); all null for a book never published."
+                  },
+                  "publishingDetectedAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "description": "When KDP was last seen publishing updates; cleared by the next confirmed publish."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "description": "ISO 8601 UTC time."
+                  },
+                  "history": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "Publish record id."
+                        },
+                        "publish": {
+                          "type": "object",
+                          "properties": {
+                            "file": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "The manuscript file that went live."
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "version": {
+                              "anyOf": [
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "asin": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "publishedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "description": "When KDP confirmed it; null when it never did."
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "file",
+                            "version",
+                            "asin",
+                            "publishedAt"
+                          ],
+                          "additionalProperties": false,
+                          "description": "One confirmed publish (KdpPublishSnapshot); all null for a book never published."
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "import",
+                            "markPublished",
+                            "operator"
+                          ]
+                        },
+                        "recordedAt": {
+                          "type": "string",
+                          "description": "ISO 8601 UTC time."
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "publish",
+                        "source",
+                        "recordedAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "code",
+                  "signOff",
+                  "lastPublish",
+                  "publishingDetectedAt",
+                  "updatedAt",
+                  "history"
+                ],
+                "additionalProperties": false,
+                "description": "One book with every confirmed publish, oldest first (KdpBook)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "book"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "kdp.signOff": {
+      "description": "Signs books off for publishing or holds them back (KdpStore.SetSignOffAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "The book's node code, or its slug when it has none; case-sensitive."
+            }
+          },
+          "ready": {
+            "type": "boolean",
+            "description": "True signs the books off for publishing, false holds them back."
+          },
+          "changedBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codes",
+          "ready",
+          "changedBy"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "type": "integer",
+            "description": "How many books changed."
+          }
+        },
+        "required": [
+          "changed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "kdp.runs": {
+      "description": "The latest publish runs, newest first (KdpStore.GetRecentRunsAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "take": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "take"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Run id (GUID)."
+                },
+                "startedAt": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "finishedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "codes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "description": "The book's node code, or its slug when it has none; case-sensitive."
+                  }
+                },
+                "logFileName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "startedAt",
+                "finishedAt",
+                "codes",
+                "logFileName"
+              ],
+              "additionalProperties": false,
+              "description": "One KdpPublish run, without its log lines (KdpRun)."
+            }
+          }
+        },
+        "required": [
+          "runs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "kdp.status": {
+      "description": "Where the KDP store is, what it holds and what was imported (KdpStore.GetStatusAsync).",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "database": {
+            "type": "string",
+            "description": "The store's connection string, with any credentials removed."
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "titles": {
+                "type": "integer"
+              },
+              "books": {
+                "type": "integer"
+              },
+              "publishRecords": {
+                "type": "integer"
+              },
+              "categoryTrees": {
+                "type": "integer"
+              },
+              "runs": {
+                "type": "integer"
+              },
+              "runLines": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "titles",
+              "books",
+              "publishRecords",
+              "categoryTrees",
+              "runs",
+              "runLines"
+            ],
+            "additionalProperties": false,
+            "description": "Rows per kind (KdpTransferCounts)."
+          },
+          "imports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "Import id."
+                },
+                "at": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "firstRun",
+                    "manual"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "counts": {
+                  "type": "object",
+                  "properties": {
+                    "titles": {
+                      "type": "integer"
+                    },
+                    "books": {
+                      "type": "integer"
+                    },
+                    "publishRecords": {
+                      "type": "integer"
+                    },
+                    "categoryTrees": {
+                      "type": "integer"
+                    },
+                    "runs": {
+                      "type": "integer"
+                    },
+                    "runLines": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "titles",
+                    "books",
+                    "publishRecords",
+                    "categoryTrees",
+                    "runs",
+                    "runLines"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Rows per kind (KdpTransferCounts)."
+                }
+              },
+              "required": [
+                "id",
+                "at",
+                "kind",
+                "source",
+                "counts"
+              ],
+              "additionalProperties": false,
+              "description": "A JSON import that loaded the store (KdpImport)."
+            }
+          }
+        },
+        "required": [
+          "database",
+          "counts",
+          "imports"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "state": {

@@ -3,9 +3,10 @@ import { defineContract, t } from '@mindattic/electron-bridge/contract';
 // The Prose Electron contract (PRS-T1549, docs/SPEC.md section 9). One namespace per area: hub, writer and read
 // here (writer and read over WriterService and ReadService in src/Prose.Core/Ui, PRS-T1681); wiki, texts, discuss,
 // findings and ledger over WikiService, TextsUiService, DiscussionUiService, FindingsUiService and LedgerUiService
-// (PRS-T1682); speech, observer, codex and kdp are added by the other tickets split from PRS-T1681. Ids are GUID
-// strings and times ISO 8601 UTC strings. `npm run build` writes the C# into src/Prose.Hub/Bridge/Generated (Prose.Contract.g.cs records and
-// constants, Prose.Methods.g.cs IProseMethods), which the Hub implements in Hosting/ProseBridgeMethods.cs.
+// (PRS-T1682); speech over SpeechUiService and ReadAloudUiService, observer over IObserverQueries, codex over
+// EntityLookupService and kdp over KdpStore (PRS-T1683). Ids are GUID strings and times ISO 8601 UTC strings.
+// `npm run build` writes the C# into src/Prose.Hub/Bridge/Generated (Prose.Contract.g.cs records and constants,
+// Prose.Methods.g.cs IProseMethods), which the Hub implements in Hosting/ProseBridgeMethods.cs.
 // Framing, hello, tokens, snapshot/patch and resume are the kit's, not declared here.
 
 const none = () => t.object({});
@@ -240,6 +241,126 @@ const ledgerObligation = t
   })
   .describe('One narrative obligation (NarrativeObligationService.ObligationView).')
   .named('LedgerObligation');
+
+// ── observer (IObserverQueries, DTOs in Prose.Hub.Contracts/ObservabilityDtos.cs) ──
+const observerTake = (byDefault: number) => t.optional(t.integer().describe(`Most rows to return; defaults to ${byDefault}.`));
+
+const observerDcmRun = t
+  .object({
+    runId: id('Run'),
+    nodeId: id('Node'),
+    nodeSlug: t.string(),
+    label: t.string(),
+    docContextEnabled: t.boolean(),
+    startedAt: iso(),
+    endedAt: t.nullable(iso()),
+    baselineScore: t.number(),
+    baselineFlow: t.number(),
+    finalScore: t.number(),
+    finalFlow: t.number(),
+  })
+  .describe('One Dynamic Context Memory run, without its beats (DcmRunDto).')
+  .named('ObserverDcmRun');
+
+const observerDcmBeat = t
+  .object({
+    runId: id('Run'),
+    beatIndex: t.integer(),
+    beatId: t.string(),
+    beatTitle: t.string(),
+    startedAt: iso(),
+    durationMs: t.number(),
+    proseChars: t.integer(),
+    docs: t.array(t.object({ path: t.string(), tier: t.string(), reason: t.string(), score: t.number(), chars: t.integer() }).named('ObserverDcmDocLoad')),
+    entities: t.array(t.object({ name: t.string(), type: t.string(), matchSource: t.string(), score: t.number(), depth: t.integer() }).named('ObserverDcmEntityLoad')),
+  })
+  .describe("One beat's working set in a run (DcmBeatDto).")
+  .named('ObserverDcmBeat');
+
+const observerBeatArchive = t
+  .object({
+    beat: t.object({ id: id('Beat'), title: t.nullable(t.string()), kind: t.string(), text: t.string(), updatedAt: iso() }).named('ObserverArchiveBeat'),
+    nodeId: id('Node'),
+    asOf: iso(),
+    mode: t.nullable(t.object({ mode: t.string(), confidence: t.number(), detectionMethod: t.string() }).named('ObserverArchiveMode')),
+    serviceCoverage: t.array(
+      t.object({ service: t.string(), wasApplicable: t.boolean(), wasActive: t.boolean(), blockSizeChars: t.integer() }).named('ObserverArchiveServiceCoverage'),
+    ),
+    contextTrace: t.nullable(t.string()),
+    prompts: t.array(
+      t
+        .object({
+          at: iso(),
+          providerId: t.string(),
+          model: t.string(),
+          system: t.string(),
+          user: t.string(),
+          response: t.nullable(t.string()),
+          elapsedMs: t.nullable(t.integer()),
+        })
+        .named('ObserverArchivePrompt'),
+    ),
+    entityRoster: t.array(
+      t
+        .object({
+          entityId: id('Entity'),
+          name: t.string(),
+          entityType: t.string(),
+          matchSource: t.string(),
+          score: t.number(),
+          isPov: t.boolean(),
+          resolvedJson: t.nullable(t.string().describe('The entity as it was resolved, as JSON text.')),
+        })
+        .named('ObserverArchiveEntity'),
+    ),
+    edges: t.array(
+      t
+        .object({
+          sourceId: id('Source entity'),
+          sourceName: t.nullable(t.string()),
+          targetId: id('Target entity'),
+          targetName: t.nullable(t.string()),
+          relationType: t.string(),
+          sentiment: t.string(),
+          weight: t.number(),
+        })
+        .named('ObserverArchiveEdge'),
+    ),
+    docs: t.array(t.object({ path: t.nullable(t.string()), tier: t.nullable(t.string()), content: t.nullable(t.string()) }).named('ObserverArchiveDoc')),
+  })
+  .describe('Everything recorded about how one beat was written (BeatArchiveDto).')
+  .named('ObserverBeatArchive');
+
+// ── kdp (KdpStore) ──
+const kdpCode = () => t.string().describe("The book's node code, or its slug when it has none; case-sensitive.");
+
+const kdpPublish = t
+  .object({
+    file: t.nullable(t.string().describe('The manuscript file that went live.')),
+    version: t.nullable(t.integer()),
+    asin: t.nullable(t.string()),
+    publishedAt: t.nullable(iso().describe('When KDP confirmed it; null when it never did.')),
+  })
+  .describe('One confirmed publish (KdpPublishSnapshot); all null for a book never published.')
+  .named('KdpPublishInfo');
+
+const kdpSignOff = t
+  .object({ ready: t.boolean(), changedAt: t.nullable(iso()), changedBy: t.nullable(t.string()) })
+  .describe('The publish gate and who last changed it.')
+  .named('KdpSignOffState');
+
+const kdpBook = () => ({
+  code: kdpCode(),
+  signOff: kdpSignOff,
+  lastPublish: kdpPublish,
+  publishingDetectedAt: t.nullable(iso().describe('When KDP was last seen publishing updates; cleared by the next confirmed publish.')),
+  updatedAt: iso(),
+});
+
+const kdpCounts = t
+  .object({ titles: t.integer(), books: t.integer(), publishRecords: t.integer(), categoryTrees: t.integer(), runs: t.integer(), runLines: t.integer() })
+  .describe('Rows per kind (KdpTransferCounts).')
+  .named('KdpCounts');
 
 const hubHealth = t
   .object({
@@ -815,6 +936,278 @@ export default defineContract({
         })
         .named('LedgerLoad'),
       description: "A book's trial balance, its obligations and their shapes (LedgerUiService.LoadAsync).",
+    },
+    'speech.probe': {
+      params: none(),
+      result: t
+        .object({ ready: t.boolean(), engine: t.string(), blocker: t.nullable(t.string().describe('What is missing when not ready.')) })
+        .named('SpeechProbe'),
+      description: 'Whether dictation can run now (SpeechUiService.Probe).',
+    },
+    'speech.transcribe': {
+      params: t.object({
+        bookNodeId: id('Book node'),
+        base64: t.string().describe('The recording, base64.'),
+        mimeType: t.string(),
+        durationMs: t.integer(),
+      }),
+      result: t
+        .object({
+          text: t.string(),
+          engine: t.string(),
+          model: t.string(),
+          cost: t.number(),
+          recordingPath: t.nullable(t.string().describe('Where the audio was kept, relative to the recordings root; null when it was not kept.')),
+          primed: t.integer().describe("Characters of the book's names given to the model; 0 means it guessed at every invented name."),
+        })
+        .named('SpeechHeard'),
+      timeoutMs: 300000,
+      description: "Turns a recording into words, primed with the book's own names; a paid call (SpeechUiService.TranscribeAsync).",
+    },
+    'speech.readAloudProbe': {
+      params: none(),
+      result: t
+        .object({ localReady: t.boolean(), cloudReady: t.boolean(), localBlocker: t.nullable(t.string()), any: t.boolean().describe('Either voice is ready.') })
+        .named('SpeechReadAloudProbe'),
+      description: 'Which read-aloud voices can speak now (ReadAloudUiService.Probe).',
+    },
+    'speech.speak': {
+      params: t.object({ text: t.string(), bookVoice: t.optional(t.boolean().describe("True uses the book's own paid voice; defaults to false, the free local one.")) }),
+      result: t
+        .object({ base64: t.string().describe('The audio, ready for a data: URL.'), mimeType: t.string(), engine: t.string(), free: t.boolean() })
+        .named('SpeechSpoken'),
+      timeoutMs: 300000,
+      description: 'Reads a passage aloud; nothing is stored (ReadAloudUiService.SpeakAsync).',
+    },
+    'observer.recentLogs': {
+      params: t.object({ take: observerTake(200) }),
+      result: t
+        .object({
+          lines: t.array(
+            t.object({ at: iso(), level: t.string(), category: t.string(), message: t.string(), exception: t.nullable(t.string()) }).named('ObserverLogLine'),
+          ),
+        })
+        .named('ObserverRecentLogs'),
+      description: "The Hub's live log tail (IObserverQueries.GetRecentLogsAsync).",
+    },
+    'observer.searchLogs': {
+      params: t.object({
+        since: opt(iso().describe('Absent or null searches the last day.')),
+        severity: opt(t.string()),
+        text: opt(t.string()),
+        take: observerTake(200),
+      }),
+      result: t
+        .object({
+          entries: t.array(t.object({ timestamp: iso(), level: t.string(), message: t.string(), exception: t.nullable(t.string()) }).named('ObserverLogEntry')),
+        })
+        .named('ObserverLogSearch'),
+      description: 'Searches the log files on disk (IObserverQueries.SearchLogsAsync).',
+    },
+    'observer.commandLog': {
+      params: t.object({ take: observerTake(20) }),
+      result: t
+        .object({
+          entries: t.array(
+            t
+              .object({
+                id: id('Entry'),
+                at: iso(),
+                source: t.string(),
+                handlerClass: t.string(),
+                method: t.nullable(t.string()),
+                universe: t.nullable(t.string()),
+                exitCode: t.nullable(t.integer()),
+                success: t.boolean(),
+                durationMs: t.number(),
+                outputSummary: t.nullable(t.string()),
+                errorMessage: t.nullable(t.string()),
+                actor: t.nullable(t.string()),
+              })
+              .named('ObserverCommand'),
+          ),
+        })
+        .named('ObserverCommandLog'),
+      description: 'The latest command ledger rows (IObserverQueries.GetCommandLogAsync).',
+    },
+    'observer.decisionLog': {
+      params: t.object({ take: observerTake(20) }),
+      result: t
+        .object({
+          entries: t.array(
+            t
+              .object({
+                id: id('Entry'),
+                at: iso(),
+                sessionId: t.nullable(t.string()),
+                summary: t.string(),
+                rationale: t.nullable(t.string()),
+                category: t.nullable(t.string()),
+                actor: t.nullable(t.string()),
+              })
+              .named('ObserverDecision'),
+          ),
+        })
+        .named('ObserverDecisionLog'),
+      description: 'The latest decision ledger rows (IObserverQueries.GetDecisionLogAsync).',
+    },
+    'observer.dcmRuns': {
+      params: t.object({ take: observerTake(50) }),
+      result: t.object({ runs: t.array(observerDcmRun) }).named('ObserverDcmRuns'),
+      description: 'The latest Dynamic Context Memory runs (IObserverQueries.GetDcmRunsAsync).',
+    },
+    'observer.dcmRunBeats': {
+      params: t.object({ runId: id('Run') }),
+      result: t.object({ beats: t.array(observerDcmBeat) }).named('ObserverDcmRunBeats'),
+      description: "A run's beats and what each loaded (IObserverQueries.GetDcmRunBeatsAsync).",
+    },
+    'observer.dcmRunPayload': {
+      params: t.object({ runId: id('Run') }),
+      result: t
+        .object({ payloadJson: t.nullable(t.string().describe('DcmVisualizationService.VizPayload as JSON text, as the live push sends it.')) })
+        .named('ObserverDcmRunPayload'),
+      description: "A run's visualization payload; null when the run does not exist (IObserverQueries.GetDcmRunPayloadAsync).",
+    },
+    'observer.readBeats': {
+      params: t.object({ idOrSlug: t.string().describe('Node id (GUID) or slug.'), from: opt(t.integer()), to: opt(t.integer()) }),
+      result: t
+        .object({
+          result: t.nullable(
+            t
+              .object({
+                nodeId: id('Node'),
+                slug: t.string(),
+                total: t.integer(),
+                beats: t.array(
+                  t
+                    .object({ position: t.integer(), id: id('Beat'), title: t.nullable(t.string()), kind: t.nullable(t.string()), text: t.nullable(t.string()) })
+                    .named('ObserverBeatRow'),
+                ),
+              })
+              .named('ObserverBeats'),
+          ),
+        })
+        .named('ObserverReadBeatsResult'),
+      description: "A node's beats, or a range of positions; null when the node is not found (IObserverQueries.ReadBeatsAsync).",
+    },
+    'observer.repositoryTypes': {
+      params: none(),
+      result: t.object({ types: t.array(t.object({ type: t.string(), count: t.integer() }).named('ObserverRepositoryType')) }).named('ObserverRepositoryTypes'),
+      description: 'Every repository type with its entity count (IObserverQueries.ListRepositoryTypesAsync).',
+    },
+    'observer.browseRepository': {
+      params: t.object({ type: t.string(), search: opt(t.string()), page: t.integer(), pageSize: t.integer() }),
+      result: t
+        .object({
+          result: t.nullable(
+            t
+              .object({
+                total: t.integer(),
+                page: t.integer(),
+                pageSize: t.integer(),
+                rows: t.array(
+                  t.object({ id: id('Entity'), name: t.string(), slug: t.string(), status: t.string(), description: t.nullable(t.string()) }).named('ObserverRepositoryRow'),
+                ),
+              })
+              .named('ObserverRepositoryPage'),
+          ),
+        })
+        .named('ObserverBrowseRepositoryResult'),
+      description: 'One page of a repository; null when the type is unknown (IObserverQueries.BrowseRepositoryAsync).',
+    },
+    'observer.beatArchive': {
+      params: t.object({ beatId: id('Beat') }),
+      result: t.object({ archive: t.nullable(observerBeatArchive) }).named('ObserverBeatArchiveResult'),
+      description: 'How one beat was written; null when the beat is not found (IObserverQueries.GetBeatArchiveAsync).',
+    },
+    'codex.search': {
+      params: t.object({
+        query: t.string(),
+        entityType: opt(t.string().describe('Absent or null searches every type.')),
+        limit: t.optional(t.integer().describe('Defaults to 40; held between 1 and 200.')),
+      }),
+      result: t
+        .object({
+          matches: t.array(
+            t
+              .object({
+                id: id('Entity'),
+                name: t.string(),
+                slug: t.string(),
+                entityType: t.string(),
+                originNodeId: t.nullable(id('Origin node')),
+                matchedAlias: t.nullable(t.string().describe('The alias that matched; null when the name did.')),
+              })
+              .named('CodexMatch'),
+          ),
+        })
+        .named('CodexSearchResult'),
+      description: 'Finds entities by part of a name or character alias, best match first (EntityLookupService.FindAsync).',
+    },
+    'kdp.books': {
+      params: none(),
+      result: t.object({ books: t.array(t.object(kdpBook()).describe('One book without its publish history (KdpBook).').named('KdpBookRow')) }).named('KdpBooks'),
+      description: 'Every book in the KDP store, without history (KdpStore.GetBooksAsync).',
+    },
+    'kdp.book': {
+      params: t.object({ code: kdpCode() }),
+      result: t
+        .object({
+          book: t.nullable(
+            t
+              .object({
+                ...kdpBook(),
+                history: t.array(
+                  t
+                    .object({ id: t.integer().describe('Publish record id.'), publish: kdpPublish, source: t.enum(['import', 'markPublished', 'operator']).named('KdpHistorySource'), recordedAt: iso() })
+                    .named('KdpHistoryEntry'),
+                ),
+              })
+              .describe('One book with every confirmed publish, oldest first (KdpBook).')
+              .named('KdpBookDetail'),
+          ),
+        })
+        .named('KdpBookResult'),
+      description: 'One book with its publish history; null when the store has no such code (KdpStore.GetBookAsync).',
+    },
+    'kdp.signOff': {
+      params: t.object({
+        codes: t.array(kdpCode()),
+        ready: t.boolean().describe('True signs the books off for publishing, false holds them back.'),
+        changedBy: t.string(),
+      }),
+      result: t.object({ changed: t.integer().describe('How many books changed.') }).named('KdpSignOffResult'),
+      description: 'Signs books off for publishing or holds them back (KdpStore.SetSignOffAsync).',
+    },
+    'kdp.runs': {
+      params: t.object({ take: t.integer() }),
+      result: t
+        .object({
+          runs: t.array(
+            t
+              .object({ id: id('Run'), startedAt: iso(), finishedAt: t.nullable(iso()), codes: t.array(kdpCode()), logFileName: t.nullable(t.string()) })
+              .describe('One KdpPublish run, without its log lines (KdpRun).')
+              .named('KdpRunRow'),
+          ),
+        })
+        .named('KdpRuns'),
+      description: 'The latest publish runs, newest first (KdpStore.GetRecentRunsAsync).',
+    },
+    'kdp.status': {
+      params: none(),
+      result: t
+        .object({
+          database: t.string().describe("The store's connection string, with any credentials removed."),
+          counts: kdpCounts,
+          imports: t.array(
+            t
+              .object({ id: t.integer().describe('Import id.'), at: iso(), kind: t.enum(['firstRun', 'manual']).named('KdpImportType'), source: t.string(), counts: kdpCounts })
+              .describe('A JSON import that loaded the store (KdpImport).')
+              .named('KdpImportRow'),
+          ),
+        })
+        .named('KdpStatus'),
+      description: 'Where the KDP store is, what it holds and what was imported (KdpStore.GetStatusAsync).',
     },
   },
   state: {
