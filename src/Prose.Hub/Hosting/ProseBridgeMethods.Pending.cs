@@ -13,24 +13,6 @@ namespace Prose.Hub.Hosting;
 /// </summary>
 public sealed partial class ProseBridgeMethods
 {
-    public Task<WriterSaveResult> WriterSaveAsync(WriterSaveParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WriterSaveResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterSave));
-
-    public Task<ProseDone> WriterSetIntentAsync(WriterSetIntentParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterSetIntent));
-
-    public Task<WriterSaveGateResult> WriterSaveGateAsync(WriterSaveGateParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WriterSaveGateResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterSaveGate));
-
-    public Task<WriterBookCheckResult> WriterCheckBookAsync(WriterCheckBookParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WriterBookCheckResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterCheckBook));
-
-    public Task<ProseDone> WriterDismissGateFindingAsync(WriterDismissGateFindingParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterDismissGateFinding));
-
-    public Task<WriterBeatCreated> WriterSplitAsync(WriterSplitParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WriterBeatCreated>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterSplit));
-
     public Task<WriterBeatInserted> WriterInsertAsync(WriterInsertParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<WriterBeatInserted>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterInsert));
 
@@ -39,9 +21,6 @@ public sealed partial class ProseBridgeMethods
 
     public Task<ProseDone> WriterJoinAsync(WriterJoinParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterJoin));
-
-    public Task<ProseDone> WriterDeleteAsync(WriterDeleteParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterDelete));
 
     public Task<WriterSweepReport> WriterSweepAsync(WriterSweepParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<WriterSweepReport>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WriterSweep));
