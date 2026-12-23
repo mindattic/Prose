@@ -31,7 +31,8 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"D:/Projects/MindAttic/Prose/.prose/hooks/build-prose-mcp.ps1\""
+                        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"D:/Projects/MindAttic/Prose/.prose/hooks/build-prose-mcp.ps1\"",
+                        "timeout": 300
                     }
                 ]
             }
