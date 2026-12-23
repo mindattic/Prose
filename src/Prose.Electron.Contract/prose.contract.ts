@@ -584,14 +584,22 @@ export default defineContract({
       description: 'Every repository (entity type) in the current universe, with counts (WikiService.ListRepositoriesAsync).',
     },
     'wiki.entities': {
-      params: t.object({ type: t.string(), search: opt(t.string()), page: t.optional(t.integer()), pageSize: t.optional(t.integer()) }),
+      params: t.object({
+        type: t.string(),
+        search: opt(t.string()).describe('Text the name or description must contain.'),
+        tags: opt(t.array(t.string())).describe('Tag names the entity must carry, all of them.'),
+        sort: t.optional(t.enum(['name', 'status', 'created', 'modified']).named('WikiEntitySort')).describe('name when left out; ties fall back to name.'),
+        descending: t.optional(t.boolean()),
+        page: t.optional(t.integer()),
+        pageSize: t.optional(t.integer()),
+      }),
       result: t
         .object({
           rows: t.array(t.object({ id: id('Entity'), name: t.string(), slug: t.string(), status: t.string(), description: t.nullable(t.string()) }).named('WikiEntityListItem')),
           total: t.integer(),
         })
         .named('WikiEntityList'),
-      description: 'One page of a repository index, optionally filtered; page defaults to 1, pageSize to 50 (WikiService.ListEntitiesAsync).',
+      description: 'One page of a repository index, optionally filtered by text and tags and sorted; page defaults to 1, pageSize to 50 (at most 500) (WikiService.ListEntitiesAsync).',
     },
     'wiki.resolve': {
       params: t.object({ type: t.string(), slug: t.string() }),

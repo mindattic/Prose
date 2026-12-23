@@ -333,9 +333,24 @@ public sealed record WikiRepository(
 public sealed record WikiRepositories(
     [property: JsonPropertyName("repositories")] IReadOnlyList<WikiRepository> Repositories);
 
+[JsonConverter(typeof(JsonStringEnumConverter<WikiEntitySort>))]
+public enum WikiEntitySort
+{
+    [JsonStringEnumMemberName("name")] Name,
+    [JsonStringEnumMemberName("status")] Status,
+    [JsonStringEnumMemberName("created")] Created,
+    [JsonStringEnumMemberName("modified")] Modified,
+}
+
+/// <param name="Search">Text the name or description must contain.</param>
+/// <param name="Tags">Tag names the entity must carry, all of them.</param>
+/// <param name="Sort">name when left out; ties fall back to name.</param>
 public sealed record WikiEntitiesParams(
     [property: JsonPropertyName("type")] string Type,
     [property: JsonPropertyName("search"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Search = null,
+    [property: JsonPropertyName("tags"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Tags = null,
+    [property: JsonPropertyName("sort"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] WikiEntitySort? Sort = null,
+    [property: JsonPropertyName("descending"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Descending = null,
     [property: JsonPropertyName("page"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Page = null,
     [property: JsonPropertyName("pageSize"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? PageSize = null);
 

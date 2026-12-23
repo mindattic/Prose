@@ -119,7 +119,7 @@ public interface IProseMethods
     [HostMethod(ProseMethodNames.WikiRepositories)]
     Task<WikiRepositories> WikiRepositoriesAsync(WikiRepositoriesParams parameters, CancellationToken cancellationToken);
 
-    /// <summary>One page of a repository index, optionally filtered; page defaults to 1, pageSize to 50 (WikiService.ListEntitiesAsync).</summary>
+    /// <summary>One page of a repository index, optionally filtered by text and tags and sorted; page defaults to 1, pageSize to 50 (at most 500) (WikiService.ListEntitiesAsync).</summary>
     [HostMethod(ProseMethodNames.WikiEntities)]
     Task<WikiEntityList> WikiEntitiesAsync(WikiEntitiesParams parameters, CancellationToken cancellationToken);
 

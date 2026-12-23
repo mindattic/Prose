@@ -1532,7 +1532,7 @@
       }
     },
     "wiki.entities": {
-      "description": "One page of a repository index, optionally filtered; page defaults to 1, pageSize to 50 (WikiService.ListEntitiesAsync).",
+      "description": "One page of a repository index, optionally filtered by text and tags and sorted; page defaults to 1, pageSize to 50 (at most 500) (WikiService.ListEntitiesAsync).",
       "params": {
         "type": "object",
         "properties": {
@@ -1547,7 +1547,35 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Text the name or description must contain."
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag names the entity must carry, all of them."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "name",
+              "status",
+              "created",
+              "modified"
+            ],
+            "description": "name when left out; ties fall back to name."
+          },
+          "descending": {
+            "type": "boolean"
           },
           "page": {
             "type": "integer"

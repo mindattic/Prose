@@ -36,6 +36,12 @@ public sealed class WikiService(
     /// <summary>One row in a repository index.</summary>
     public sealed record EntityListItem(Guid Id, string Name, string Slug, string Status, string? Description);
 
+    /// <summary>What a repository index is ordered by; ties always fall back to name, then id.</summary>
+    public enum EntitySort { Name, Status, Created, Modified }
+
+    /// <summary>The most rows one index page may hold.</summary>
+    public const int MaxPageSize = 500;
+
     /// <summary>A neighbour in the relationship graph, resolved far enough to link to.</summary>
     public sealed record RelatedEntity(Guid Id, string Name, string Type, string Slug,
                                        string? Relation, string Sentiment);
@@ -92,10 +98,18 @@ public sealed class WikiService(
             .ToList();
     }
 
-    /// <summary>One page of a repository index, optionally filtered.</summary>
+    /// <summary>One page of a repository index, optionally filtered and sorted.</summary>
+    /// <param name="search">Text the name or description must contain.</param>
+    /// <param name="pageSize">Rows per page, held to 1..<see cref="MaxPageSize"/>.</param>
+    /// <param name="tags">Tag names the entity must carry, all of them; blanks are ignored.</param>
     public async Task<(List<EntityListItem> Rows, int Total)> ListEntitiesAsync(
-        string type, string? search = null, int page = 1, int pageSize = 50, CancellationToken ct = default)
+        string type, string? search = null, int page = 1, int pageSize = 50,
+        IReadOnlyList<string>? tags = null, EntitySort sort = EntitySort.Name, bool descending = false,
+        CancellationToken ct = default)
     {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
+
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
         var query = db.Entities.AsNoTracking().Where(e => e.EntityType == type);
@@ -103,10 +117,28 @@ public sealed class WikiService(
             query = query.Where(e => e.Name.Contains(search)
                                   || (e.Description != null && e.Description.Contains(search)));
 
+        foreach (var tag in (tags ?? []).Where(t => !string.IsNullOrWhiteSpace(t))
+                     .Select(t => t.Trim()).Distinct(StringComparer.OrdinalIgnoreCase))
+            query = query.Where(e => e.Tags.Any(et => et.Tag!.Name == tag));
+
         var total = await query.CountAsync(ct);
-        var rows = await query
-            .OrderBy(e => e.Name)
-            .Skip((Math.Max(1, page) - 1) * pageSize)
+
+        var ordered = (sort, descending) switch
+        {
+            (EntitySort.Status, false) => query.OrderBy(e => e.Status).ThenBy(e => e.Name),
+            (EntitySort.Status, true) => query.OrderByDescending(e => e.Status).ThenBy(e => e.Name),
+            (EntitySort.Created, false) => query.OrderBy(e => e.CreatedAt).ThenBy(e => e.Name),
+            (EntitySort.Created, true) => query.OrderByDescending(e => e.CreatedAt).ThenBy(e => e.Name),
+            (EntitySort.Modified, false) => query.OrderBy(e => e.ModifiedAt).ThenBy(e => e.Name),
+            (EntitySort.Modified, true) => query.OrderByDescending(e => e.ModifiedAt).ThenBy(e => e.Name),
+            (_, true) => query.OrderByDescending(e => e.Name),
+            _ => query.OrderBy(e => e.Name),
+        };
+
+        // The id breaks the last tie, so a row can't repeat or go missing between pages.
+        var rows = await ordered
+            .ThenBy(e => e.Id)
+            .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(e => new EntityListItem(e.Id, e.Name, e.Slug, e.Status, e.Description))
             .ToListAsync(ct);

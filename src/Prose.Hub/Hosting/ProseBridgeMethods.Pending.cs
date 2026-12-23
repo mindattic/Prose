@@ -43,18 +43,6 @@ public sealed partial class ProseBridgeMethods
     public Task<ReadMarks> ReadMarksAsync(ReadMarksParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<ReadMarks>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.ReadMarks));
 
-    public Task<WikiRepositories> WikiRepositoriesAsync(WikiRepositoriesParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WikiRepositories>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiRepositories));
-
-    public Task<WikiEntityList> WikiEntitiesAsync(WikiEntitiesParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WikiEntityList>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiEntities));
-
-    public Task<WikiResolveResult> WikiResolveAsync(WikiResolveParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WikiResolveResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiResolve));
-
-    public Task<WikiRouteResult> WikiRouteAsync(WikiRouteParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WikiRouteResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiRoute));
-
     public Task<WikiPreviewResult> WikiPreviewAsync(WikiPreviewParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<WikiPreviewResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiPreview));
 
