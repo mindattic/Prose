@@ -677,9 +677,9 @@ export default defineContract({
         expectedModifiedAt: opt(iso().describe("The header's modifiedAt as it was loaded; a newer one is a conflict.")),
       }),
       result: t
-        .object({ changed: t.boolean(), beatsFlagged: t.integer(), modifiedAt: iso(), conflict: t.nullable(t.string()) })
+        .object({ changed: t.boolean(), beatsFlagged: t.integer(), modifiedAt: iso().describe('The new concurrency token.') })
         .named('WikiSaveOutcome'),
-      description: "Saves an entity's description, status and grammar note (WikiService.SaveEntityAsync).",
+      description: "Saves an entity's description, status and grammar note; null leaves a field as it is. A save made elsewhere since expectedModifiedAt answers the Conflict error, whose data.header is the WikiEntityHeader as stored now (WikiService.SaveEntityAsync).",
     },
     'wiki.mentionCount': {
       params: t.object({ entityId: id('Entity') }),

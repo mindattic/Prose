@@ -545,12 +545,11 @@ public sealed record WikiSaveParams(
     [property: JsonPropertyName("grammarNote")] string? GrammarNote,
     [property: JsonPropertyName("expectedModifiedAt"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? ExpectedModifiedAt = null);
 
-/// <param name="ModifiedAt">ISO 8601 UTC time.</param>
+/// <param name="ModifiedAt">The new concurrency token.</param>
 public sealed record WikiSaveOutcome(
     [property: JsonPropertyName("changed")] bool Changed,
     [property: JsonPropertyName("beatsFlagged")] long BeatsFlagged,
-    [property: JsonPropertyName("modifiedAt")] string ModifiedAt,
-    [property: JsonPropertyName("conflict")] string? Conflict);
+    [property: JsonPropertyName("modifiedAt")] string ModifiedAt);
 
 /// <param name="EntityId">Entity id (GUID).</param>
 public sealed record WikiMentionCountParams(

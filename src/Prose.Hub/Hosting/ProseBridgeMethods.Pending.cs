@@ -46,24 +46,6 @@ public sealed partial class ProseBridgeMethods
     public Task<WikiPreviewResult> WikiPreviewAsync(WikiPreviewParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<WikiPreviewResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiPreview));
 
-    public Task<WikiPageResult> WikiPageAsync(WikiPageParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WikiPageResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiPage));
-
-    public Task<WikiVersions> WikiVersionsAsync(WikiVersionsParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WikiVersions>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiVersions));
-
-    public Task<WikiDiff> WikiDiffAsync(WikiDiffParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WikiDiff>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiDiff));
-
-    public Task<WikiSaveOutcome> WikiSaveAsync(WikiSaveParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WikiSaveOutcome>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiSave));
-
-    public Task<WikiMentionCount> WikiMentionCountAsync(WikiMentionCountParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WikiMentionCount>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiMentionCount));
-
-    public Task<WikiContradictionScan> WikiScanContradictionsAsync(WikiScanContradictionsParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<WikiContradictionScan>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiScanContradictions));
-
     public Task<DiscussThreads> DiscussForBeatAsync(DiscussForBeatParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<DiscussThreads>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussForBeat));
 

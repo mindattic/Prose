@@ -155,7 +155,7 @@ public interface IProseMethods
     [HostMethod(ProseMethodNames.WikiDiff)]
     Task<WikiDiff> WikiDiffAsync(WikiDiffParams parameters, CancellationToken cancellationToken);
 
-    /// <summary>Saves an entity's description, status and grammar note (WikiService.SaveEntityAsync).</summary>
+    /// <summary>Saves an entity's description, status and grammar note; null leaves a field as it is. A save made elsewhere since expectedModifiedAt answers the Conflict error, whose data.header is the WikiEntityHeader as stored now (WikiService.SaveEntityAsync).</summary>
     [HostMethod(ProseMethodNames.WikiSave)]
     Task<WikiSaveOutcome> WikiSaveAsync(WikiSaveParams parameters, CancellationToken cancellationToken);
 
