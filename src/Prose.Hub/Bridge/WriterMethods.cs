@@ -11,12 +11,15 @@ namespace Prose.Hub.Hosting;
 /// The writer methods of the generated <see cref="IProseMethods"/> contract, each a thin call into
 /// <see cref="WriterService"/>: navigation (PRS-T1565: writer.books, writer.spine, writer.beat, writer.previousText
 /// and writer.sessions) and editing (PRS-T1568: writer.save, writer.setIntent, writer.saveGate, writer.checkBook,
-/// writer.dismissGateFinding, writer.split and writer.delete). WriterService is resolved from the call's own scope, so its flow-universe pin belongs
+/// writer.dismissGateFinding, writer.split and writer.delete), plus find (PRS-T1715: writer.find and writer.findCoverage) over
+/// <see cref="BeatSearchService"/>. WriterService is resolved from the call's own scope, so its flow-universe pin belongs
 /// to this one call and the hub.* methods never build it.
 /// </summary>
 public sealed partial class ProseBridgeMethods
 {
     private WriterService Writer => services.GetRequiredService<WriterService>();
+
+    private BeatSearchService BeatSearch => services.GetRequiredService<BeatSearchService>();
 
     /// <summary>The books the Writer can open (WriterService.ListBooksAsync).</summary>
     public async Task<WriterBooks> WriterBooksAsync(WriterBooksParams parameters, CancellationToken cancellationToken)
@@ -171,6 +174,29 @@ public sealed partial class ProseBridgeMethods
         {
             throw new HostMethodException(JsonRpcErrorCodes.Refused, ex.Message);
         }
+    }
+
+    /// <summary>Finds exact text across a book for writer.find, one hit per beat (BeatSearchService.SearchAsync).</summary>
+    public async Task<WriterFindResult> WriterFindAsync(WriterFindParams parameters, CancellationToken cancellationToken)
+    {
+        var bookNodeId = BridgeIds.Parse(parameters.BookNodeId, "bookNodeId");
+        // The service answers a blank query with "0 beats scanned", which reads as an empty book.
+        if (string.IsNullOrWhiteSpace(parameters.Query)) throw BridgeParams.Invalid("query", "must not be blank.");
+
+        var found = await BeatSearch.SearchAsync(bookNodeId, parameters.Query, parameters.MatchCase ?? false,
+            parameters.WholeWord ?? false, ct: cancellationToken);
+        return new WriterFindResult(
+            found.Hits.Select(h => new WriterFindHit(BridgeIds.Format(h.BeatId), h.Number, h.ChapterTitle, h.PlaceName,
+                h.Excerpt, h.MatchStart, h.MatchLength, h.MatchesInBeat)).ToList(),
+            found.Scanned, found.TotalMatches, found.Truncated);
+    }
+
+    /// <summary>How much of a book the semantic index covers (BeatSearchService.CoverageAsync).</summary>
+    public async Task<WriterFindCoverage> WriterFindCoverageAsync(WriterFindCoverageParams parameters, CancellationToken cancellationToken)
+    {
+        var bookNodeId = BridgeIds.Parse(parameters.BookNodeId, "bookNodeId");
+        var coverage = await BeatSearch.CoverageAsync(bookNodeId, cancellationToken);
+        return new WriterFindCoverage(coverage.Indexed, coverage.Total);
     }
 
     /// <summary>The beat as stored, or a typed <see cref="JsonRpcErrorCodes.NotFound"/> error when it is gone.</summary>

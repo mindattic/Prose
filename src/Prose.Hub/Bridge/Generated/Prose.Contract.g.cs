@@ -271,6 +271,45 @@ public sealed record WriterEntitySearch(
     [property: JsonPropertyName("matches")] IReadOnlyList<WriterEntityMatch> Matches);
 
 /// <param name="BookNodeId">Book node id (GUID).</param>
+/// <param name="Query">Exact text to find, not blank; entity markup in the beats is ignored.</param>
+/// <param name="WholeWord">An apostrophe is part of a word: Kyle does not match in Kyle's.</param>
+public sealed record WriterFindParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId,
+    [property: JsonPropertyName("query")] string Query,
+    [property: JsonPropertyName("matchCase"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? MatchCase = null,
+    [property: JsonPropertyName("wholeWord"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? WholeWord = null);
+
+/// <param name="BeatId">Beat id (GUID).</param>
+/// <param name="Excerpt">Reader-visible text around the first match in the beat.</param>
+/// <param name="MatchStart">Where that match begins in excerpt (UTF-16 offset).</param>
+public sealed record WriterFindHit(
+    [property: JsonPropertyName("beatId")] string BeatId,
+    [property: JsonPropertyName("number")] long Number,
+    [property: JsonPropertyName("chapterTitle")] string? ChapterTitle,
+    [property: JsonPropertyName("placeName")] string? PlaceName,
+    [property: JsonPropertyName("excerpt")] string Excerpt,
+    [property: JsonPropertyName("matchStart")] long MatchStart,
+    [property: JsonPropertyName("matchLength")] long MatchLength,
+    [property: JsonPropertyName("matchesInBeat")] long MatchesInBeat);
+
+/// <param name="Scanned">Beats searched; 0 means nothing could be searched, not that nothing matched.</param>
+/// <param name="TotalMatches">Matches in the whole book, including beats left out of hits.</param>
+/// <param name="Truncated">More beats matched than hits lists.</param>
+public sealed record WriterFindResult(
+    [property: JsonPropertyName("hits")] IReadOnlyList<WriterFindHit> Hits,
+    [property: JsonPropertyName("scanned")] long Scanned,
+    [property: JsonPropertyName("totalMatches")] long TotalMatches,
+    [property: JsonPropertyName("truncated")] bool Truncated);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
+public sealed record WriterFindCoverageParams(
+    [property: JsonPropertyName("bookNodeId")] string BookNodeId);
+
+public sealed record WriterFindCoverage(
+    [property: JsonPropertyName("indexed")] long Indexed,
+    [property: JsonPropertyName("total")] long Total);
+
+/// <param name="BookNodeId">Book node id (GUID).</param>
 public sealed record WriterExportParams(
     [property: JsonPropertyName("bookNodeId")] string BookNodeId);
 
@@ -1543,6 +1582,8 @@ public static class ProseMethodNames
     public const string WriterDelete = "writer.delete";
     public const string WriterSweep = "writer.sweep";
     public const string WriterSearchEntities = "writer.searchEntities";
+    public const string WriterFind = "writer.find";
+    public const string WriterFindCoverage = "writer.findCoverage";
     public const string WriterExport = "writer.export";
     public const string ReadBooks = "read.books";
     public const string ReadPages = "read.pages";

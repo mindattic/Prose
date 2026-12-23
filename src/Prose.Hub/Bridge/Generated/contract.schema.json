@@ -1219,6 +1219,150 @@
         "additionalProperties": false
       }
     },
+    "writer.find": {
+      "description": "Finds exact text across a book, one hit per beat in reading order, at most 200 (BeatSearchService.SearchAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          },
+          "query": {
+            "type": "string",
+            "description": "Exact text to find, not blank; entity markup in the beats is ignored."
+          },
+          "matchCase": {
+            "type": "boolean"
+          },
+          "wholeWord": {
+            "type": "boolean",
+            "description": "An apostrophe is part of a word: Kyle does not match in Kyle's."
+          }
+        },
+        "required": [
+          "bookNodeId",
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "beatId": {
+                  "type": "string",
+                  "description": "Beat id (GUID)."
+                },
+                "number": {
+                  "type": "integer"
+                },
+                "chapterTitle": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "placeName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "excerpt": {
+                  "type": "string",
+                  "description": "Reader-visible text around the first match in the beat."
+                },
+                "matchStart": {
+                  "type": "integer",
+                  "description": "Where that match begins in excerpt (UTF-16 offset)."
+                },
+                "matchLength": {
+                  "type": "integer"
+                },
+                "matchesInBeat": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "beatId",
+                "number",
+                "chapterTitle",
+                "placeName",
+                "excerpt",
+                "matchStart",
+                "matchLength",
+                "matchesInBeat"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "scanned": {
+            "type": "integer",
+            "description": "Beats searched; 0 means nothing could be searched, not that nothing matched."
+          },
+          "totalMatches": {
+            "type": "integer",
+            "description": "Matches in the whole book, including beats left out of hits."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "More beats matched than hits lists."
+          }
+        },
+        "required": [
+          "hits",
+          "scanned",
+          "totalMatches",
+          "truncated"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "writer.findCoverage": {
+      "description": "How many of a book's beats the meaning-based search index covers (BeatSearchService.CoverageAsync).",
+      "params": {
+        "type": "object",
+        "properties": {
+          "bookNodeId": {
+            "type": "string",
+            "description": "Book node id (GUID)."
+          }
+        },
+        "required": [
+          "bookNodeId"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "indexed": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "indexed",
+          "total"
+        ],
+        "additionalProperties": false
+      }
+    },
     "writer.export": {
       "description": "Exports the book (WriterService.ExportBookAsync).",
       "params": {

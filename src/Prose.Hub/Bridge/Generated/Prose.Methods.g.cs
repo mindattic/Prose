@@ -95,6 +95,14 @@ public interface IProseMethods
     [HostMethod(ProseMethodNames.WriterSearchEntities)]
     Task<WriterEntitySearch> WriterSearchEntitiesAsync(WriterSearchEntitiesParams parameters, CancellationToken cancellationToken);
 
+    /// <summary>Finds exact text across a book, one hit per beat in reading order, at most 200 (BeatSearchService.SearchAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterFind)]
+    Task<WriterFindResult> WriterFindAsync(WriterFindParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>How many of a book's beats the meaning-based search index covers (BeatSearchService.CoverageAsync).</summary>
+    [HostMethod(ProseMethodNames.WriterFindCoverage)]
+    Task<WriterFindCoverage> WriterFindCoverageAsync(WriterFindCoverageParams parameters, CancellationToken cancellationToken);
+
     /// <summary>Exports the book (WriterService.ExportBookAsync).</summary>
     [HostMethod(ProseMethodNames.WriterExport)]
     Task<WriterExportResult> WriterExportAsync(WriterExportParams parameters, CancellationToken cancellationToken);

@@ -549,6 +549,43 @@ export default defineContract({
         .named('WriterEntitySearch'),
       description: "Finds entities by name or alias for the book's universe (WriterService.SearchEntitiesAsync; limit defaults to 20).",
     },
+    'writer.find': {
+      params: t.object({
+        bookNodeId: id('Book node'),
+        query: t.string().describe('Exact text to find, not blank; entity markup in the beats is ignored.'),
+        matchCase: t.optional(t.boolean()),
+        wholeWord: t.optional(t.boolean()).describe("An apostrophe is part of a word: Kyle does not match in Kyle's."),
+      }),
+      result: t
+        .object({
+          hits: t.array(
+            t
+              .object({
+                beatId: id('Beat'),
+                number: t.integer(),
+                chapterTitle: t.nullable(t.string()),
+                placeName: t.nullable(t.string()),
+                excerpt: t.string().describe('Reader-visible text around the first match in the beat.'),
+                matchStart: t.integer().describe('Where that match begins in excerpt (UTF-16 offset).'),
+                matchLength: t.integer(),
+                matchesInBeat: t.integer(),
+              })
+              .named('WriterFindHit'),
+          ),
+          scanned: t.integer().describe('Beats searched; 0 means nothing could be searched, not that nothing matched.'),
+          totalMatches: t.integer().describe('Matches in the whole book, including beats left out of hits.'),
+          truncated: t.boolean().describe('More beats matched than hits lists.'),
+        })
+        .named('WriterFindResult'),
+      description: 'Finds exact text across a book, one hit per beat in reading order, at most 200 (BeatSearchService.SearchAsync).',
+    },
+    'writer.findCoverage': {
+      params: t.object({ bookNodeId: id('Book node') }),
+      result: t
+        .object({ indexed: t.integer(), total: t.integer() })
+        .named('WriterFindCoverage'),
+      description: "How many of a book's beats the meaning-based search index covers (BeatSearchService.CoverageAsync).",
+    },
     'writer.export': {
       params: t.object({ bookNodeId: id('Book node') }),
       result: t.object({ directory: t.string(), files: t.array(t.string()), elapsedMs: t.number() }).named('WriterExportResult'),
