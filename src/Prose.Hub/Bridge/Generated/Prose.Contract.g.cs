@@ -1120,6 +1120,18 @@ public sealed record SpeechSpoken(
     [property: JsonPropertyName("engine")] string Engine,
     [property: JsonPropertyName("free")] bool Free);
 
+/// <param name="Universe">The universe slug.</param>
+public sealed record ObserverSubscribeUniverseParams(
+    [property: JsonPropertyName("universe")] string Universe);
+
+/// <param name="Universes">The slugs this session is subscribed to.</param>
+public sealed record ObserverSubscriptions(
+    [property: JsonPropertyName("universes")] IReadOnlyList<string> Universes);
+
+/// <param name="Universe">The universe slug.</param>
+public sealed record ObserverUnsubscribeUniverseParams(
+    [property: JsonPropertyName("universe")] string Universe);
+
 public sealed record ObserverRecentLogsParams(
     [property: JsonPropertyName("take"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? Take = null);
 
@@ -1552,11 +1564,63 @@ public sealed record HubState(
     [property: JsonPropertyName("baseUrl")] string BaseUrl,
     [property: JsonPropertyName("health")] HubHealth? Health);
 
+/// <summary>The observer slice: the Dynamic Context Memory run in progress (null when there is none) and the universes whose graph changes are being sent.</summary>
+/// <param name="DcmBeatCount">Beats the current run has recorded; 0 when there is none.</param>
+/// <param name="SubscribedUniverses">The slugs any session is subscribed to.</param>
+public sealed record ObserverState(
+    [property: JsonPropertyName("dcmRun")] ObserverDcmRun? DcmRun,
+    [property: JsonPropertyName("dcmBeatCount")] long DcmBeatCount,
+    [property: JsonPropertyName("subscribedUniverses")] IReadOnlyList<string> SubscribedUniverses);
+
 /// <summary>A piece of a discussion answer as it is generated.</summary>
 /// <param name="RequestId">The requestId the discuss.start or discuss.ask call sent.</param>
 public sealed record DiscussDeltaEvent(
     [property: JsonPropertyName("requestId")] string RequestId,
     [property: JsonPropertyName("text")] string Text);
+
+/// <summary>New Hub log lines, oldest first, batched; in a burst the oldest are dropped (observer.recentLogs has them).</summary>
+public sealed record ObserverLogEvent(
+    [property: JsonPropertyName("lines")] IReadOnlyList<ObserverLogLine> Lines);
+
+/// <summary>Sent after each observer.dcmBeat.</summary>
+/// <param name="RunId">Run id (GUID).</param>
+/// <param name="PayloadJson">The visualization payload of the whole run so far, as JSON.</param>
+public sealed record ObserverDcmPayloadEvent(
+    [property: JsonPropertyName("runId")] string RunId,
+    [property: JsonPropertyName("payloadJson")] string PayloadJson);
+
+[JsonConverter(typeof(JsonStringEnumConverter<ObserverGraphDeltaKind>))]
+public enum ObserverGraphDeltaKind
+{
+    [JsonStringEnumMemberName("nodeAdded")] NodeAdded,
+    [JsonStringEnumMemberName("nodeRemoved")] NodeRemoved,
+    [JsonStringEnumMemberName("edgeAdded")] EdgeAdded,
+    [JsonStringEnumMemberName("edgeInvalidated")] EdgeInvalidated,
+}
+
+/// <summary>Set for nodeAdded.</summary>
+public sealed record ObserverGraphNode(
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("nodeType")] string NodeType);
+
+/// <summary>Set for edgeAdded and edgeInvalidated.</summary>
+public sealed record ObserverGraphEdge(
+    [property: JsonPropertyName("source")] string Source,
+    [property: JsonPropertyName("target")] string Target,
+    [property: JsonPropertyName("relationType")] string RelationType,
+    [property: JsonPropertyName("weight")] double Weight,
+    [property: JsonPropertyName("sentiment")] string Sentiment,
+    [property: JsonPropertyName("description")] string? Description);
+
+/// <summary>One change to the graph of a universe some session is subscribed to (GraphDeltaDto).</summary>
+/// <param name="Universe">The universe slug. Every session receives every published delta, so filter by it.</param>
+public sealed record ObserverGraphDeltaEvent(
+    [property: JsonPropertyName("universe")] string Universe,
+    [property: JsonPropertyName("kind")] ObserverGraphDeltaKind Kind,
+    [property: JsonPropertyName("node")] ObserverGraphNode? Node,
+    [property: JsonPropertyName("edge")] ObserverGraphEdge? Edge,
+    [property: JsonPropertyName("removedNodeId")] string? RemovedNodeId);
 
 /// <summary>The wire name of each method.</summary>
 public static class ProseMethodNames
@@ -1628,6 +1692,8 @@ public static class ProseMethodNames
     public const string SpeechTranscribe = "speech.transcribe";
     public const string SpeechReadAloudProbe = "speech.readAloudProbe";
     public const string SpeechSpeak = "speech.speak";
+    public const string ObserverSubscribeUniverse = "observer.subscribeUniverse";
+    public const string ObserverUnsubscribeUniverse = "observer.unsubscribeUniverse";
     public const string ObserverRecentLogs = "observer.recentLogs";
     public const string ObserverSearchLogs = "observer.searchLogs";
     public const string ObserverCommandLog = "observer.commandLog";
@@ -1651,10 +1717,17 @@ public static class ProseMethodNames
 public static class ProseStatePaths
 {
     public const string Hub = "hub";
+    public const string Observer = "observer";
 }
 
 /// <summary>Each event name, without the event. prefix (ElectronEvents.Publish takes it so).</summary>
 public static class ProseEventNames
 {
     public const string DiscussDelta = "discuss.delta";
+    public const string ObserverLog = "observer.log";
+    public const string ObserverDcmRunStarted = "observer.dcmRunStarted";
+    public const string ObserverDcmBeat = "observer.dcmBeat";
+    public const string ObserverDcmPayload = "observer.dcmPayload";
+    public const string ObserverDcmRunEnded = "observer.dcmRunEnded";
+    public const string ObserverGraphDelta = "observer.graphDelta";
 }

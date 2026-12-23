@@ -79,7 +79,7 @@ public sealed class ObservabilityBridge(
 
     // ── DCM: DTO mapping + best-effort persistence ─────────────────────────────
 
-    private static DcmRunDto ToDto(ContextTelemetryService.Run run) => new(
+    internal static DcmRunDto ToDto(ContextTelemetryService.Run run) => new(
         run.RunId, run.NodeId, run.NodeSlug, run.Label, run.DocContextEnabled,
         run.StartedAt, run.EndedAt, run.BaselineScore, run.BaselineFlow, run.FinalScore, run.FinalFlow);
 
@@ -95,7 +95,7 @@ public sealed class ObservabilityBridge(
         return new DcmVisualizationService.BeatSnapshot(beat.BeatIndex, beat.BeatTitle, docs.ToList());
     }
 
-    private static DcmBeatDto ToDto(Guid runId, ContextTelemetryService.BeatRecord beat) => new(
+    internal static DcmBeatDto ToDto(Guid runId, ContextTelemetryService.BeatRecord beat) => new(
         runId, beat.BeatIndex, beat.BeatId, beat.BeatTitle, beat.StartedAt, beat.DurationMs, beat.ProseChars,
         beat.Docs.Select(d => new DcmDocLoadDto(d.Path, d.Tier, d.Reason, d.Score, d.Chars)).ToList(),
         beat.Entities.Select(e => new DcmEntityLoadDto(e.Name, e.Type, e.MatchSource, e.Score, e.Depth)).ToList());
@@ -172,7 +172,7 @@ public sealed class ObservabilityBridge(
 
     // ── Graph deltas: universe-slug resolution + broadcast ──────────────────────
 
-    private static GraphEdgeDto ToDto(Prose.Core.Models.Graph.UniverseEdge edge) => new(
+    internal static GraphEdgeDto ToDto(Prose.Core.Models.Graph.UniverseEdge edge) => new(
         edge.Source, edge.Target, edge.RelationType, edge.Weight, edge.Sentiment, edge.Description);
 
     private Task BroadcastGraphAsync(Guid universeId, GraphDeltaKind kind, GraphNodeDto? node = null, GraphEdgeDto? edge = null, string? removedNodeId = null)

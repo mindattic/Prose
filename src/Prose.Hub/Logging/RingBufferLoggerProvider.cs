@@ -18,8 +18,8 @@ public sealed class RingBufferLoggerProvider : ILoggerProvider
     private const int Capacity = 5000;
     private readonly ConcurrentQueue<LogLineDto> buffer = new();
 
-    /// <summary>Set once, after the app is built, by whatever wants to push new lines live
-    /// (the SignalR hub forward, Phase 4). Left unset here — Phase 3 only captures.</summary>
+    /// <summary>Called with each new line. ObservabilityBridge.Wire assigns it once the app is built (the SignalR
+    /// forward); ObservabilityEvents.Wire then adds the Bridge forward with +=.</summary>
     public Action<LogLineDto>? OnLine { get; set; }
 
     /// <summary>The most recent <paramref name="take"/> lines — used for initial page

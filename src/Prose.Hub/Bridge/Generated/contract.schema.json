@@ -6668,6 +6668,70 @@
         "additionalProperties": false
       }
     },
+    "observer.subscribeUniverse": {
+      "description": "Starts observer.graphDelta events for a universe, until this session unsubscribes or closes; subscribe again after a reconnect.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string",
+            "description": "The universe slug."
+          }
+        },
+        "required": [
+          "universe"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "universes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The slugs this session is subscribed to."
+          }
+        },
+        "required": [
+          "universes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "observer.unsubscribeUniverse": {
+      "description": "Ends this session's subscription to a universe; no error when there is none.",
+      "params": {
+        "type": "object",
+        "properties": {
+          "universe": {
+            "type": "string",
+            "description": "The universe slug."
+          }
+        },
+        "required": [
+          "universe"
+        ],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "universes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The slugs this session is subscribed to."
+          }
+        },
+        "required": [
+          "universes"
+        ],
+        "additionalProperties": false
+      }
+    },
     "observer.recentLogs": {
       "description": "The Hub's live log tail (IObserverQueries.GetRecentLogsAsync).",
       "params": {
@@ -8746,6 +8810,100 @@
       ],
       "additionalProperties": false,
       "description": "The hub slice: whether the Hub is starting, running or stopping, which process and build it is, and the last health check."
+    },
+    "observer": {
+      "type": "object",
+      "properties": {
+        "dcmRun": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "type": "string",
+                  "description": "Run id (GUID)."
+                },
+                "nodeId": {
+                  "type": "string",
+                  "description": "Node id (GUID)."
+                },
+                "nodeSlug": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "docContextEnabled": {
+                  "type": "boolean"
+                },
+                "startedAt": {
+                  "type": "string",
+                  "description": "ISO 8601 UTC time."
+                },
+                "endedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "ISO 8601 UTC time."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "baselineScore": {
+                  "type": "number"
+                },
+                "baselineFlow": {
+                  "type": "number"
+                },
+                "finalScore": {
+                  "type": "number"
+                },
+                "finalFlow": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "runId",
+                "nodeId",
+                "nodeSlug",
+                "label",
+                "docContextEnabled",
+                "startedAt",
+                "endedAt",
+                "baselineScore",
+                "baselineFlow",
+                "finalScore",
+                "finalFlow"
+              ],
+              "additionalProperties": false,
+              "description": "One Dynamic Context Memory run, without its beats (DcmRunDto)."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dcmBeatCount": {
+          "type": "integer",
+          "description": "Beats the current run has recorded; 0 when there is none."
+        },
+        "subscribedUniverses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The slugs any session is subscribed to."
+        }
+      },
+      "required": [
+        "dcmRun",
+        "dcmBeatCount",
+        "subscribedUniverses"
+      ],
+      "additionalProperties": false,
+      "description": "The observer slice: the Dynamic Context Memory run in progress (null when there is none) and the universes whose graph changes are being sent."
     }
   },
   "events": {
@@ -8766,6 +8924,418 @@
       ],
       "additionalProperties": false,
       "description": "A piece of a discussion answer as it is generated."
+    },
+    "observer.log": {
+      "type": "object",
+      "properties": {
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string",
+                "description": "ISO 8601 UTC time."
+              },
+              "level": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "exception": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "at",
+              "level",
+              "category",
+              "message",
+              "exception"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "additionalProperties": false,
+      "description": "New Hub log lines, oldest first, batched; in a burst the oldest are dropped (observer.recentLogs has them)."
+    },
+    "observer.dcmRunStarted": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "description": "Run id (GUID)."
+        },
+        "nodeId": {
+          "type": "string",
+          "description": "Node id (GUID)."
+        },
+        "nodeSlug": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "docContextEnabled": {
+          "type": "boolean"
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "ISO 8601 UTC time."
+        },
+        "endedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "ISO 8601 UTC time."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baselineScore": {
+          "type": "number"
+        },
+        "baselineFlow": {
+          "type": "number"
+        },
+        "finalScore": {
+          "type": "number"
+        },
+        "finalFlow": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "runId",
+        "nodeId",
+        "nodeSlug",
+        "label",
+        "docContextEnabled",
+        "startedAt",
+        "endedAt",
+        "baselineScore",
+        "baselineFlow",
+        "finalScore",
+        "finalFlow"
+      ],
+      "additionalProperties": false,
+      "description": "One Dynamic Context Memory run, without its beats (DcmRunDto)."
+    },
+    "observer.dcmBeat": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "description": "Run id (GUID)."
+        },
+        "beatIndex": {
+          "type": "integer"
+        },
+        "beatId": {
+          "type": "string"
+        },
+        "beatTitle": {
+          "type": "string"
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "ISO 8601 UTC time."
+        },
+        "durationMs": {
+          "type": "number"
+        },
+        "proseChars": {
+          "type": "integer"
+        },
+        "docs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "tier": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              },
+              "chars": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "tier",
+              "reason",
+              "score",
+              "chars"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "matchSource": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              },
+              "depth": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "type",
+              "matchSource",
+              "score",
+              "depth"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "runId",
+        "beatIndex",
+        "beatId",
+        "beatTitle",
+        "startedAt",
+        "durationMs",
+        "proseChars",
+        "docs",
+        "entities"
+      ],
+      "additionalProperties": false,
+      "description": "One beat's working set in a run (DcmBeatDto)."
+    },
+    "observer.dcmPayload": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "description": "Run id (GUID)."
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "The visualization payload of the whole run so far, as JSON."
+        }
+      },
+      "required": [
+        "runId",
+        "payloadJson"
+      ],
+      "additionalProperties": false,
+      "description": "Sent after each observer.dcmBeat."
+    },
+    "observer.dcmRunEnded": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "description": "Run id (GUID)."
+        },
+        "nodeId": {
+          "type": "string",
+          "description": "Node id (GUID)."
+        },
+        "nodeSlug": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "docContextEnabled": {
+          "type": "boolean"
+        },
+        "startedAt": {
+          "type": "string",
+          "description": "ISO 8601 UTC time."
+        },
+        "endedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "ISO 8601 UTC time."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "baselineScore": {
+          "type": "number"
+        },
+        "baselineFlow": {
+          "type": "number"
+        },
+        "finalScore": {
+          "type": "number"
+        },
+        "finalFlow": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "runId",
+        "nodeId",
+        "nodeSlug",
+        "label",
+        "docContextEnabled",
+        "startedAt",
+        "endedAt",
+        "baselineScore",
+        "baselineFlow",
+        "finalScore",
+        "finalFlow"
+      ],
+      "additionalProperties": false,
+      "description": "One Dynamic Context Memory run, without its beats (DcmRunDto)."
+    },
+    "observer.graphDelta": {
+      "type": "object",
+      "properties": {
+        "universe": {
+          "type": "string",
+          "description": "The universe slug. Every session receives every published delta, so filter by it."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "nodeAdded",
+            "nodeRemoved",
+            "edgeAdded",
+            "edgeInvalidated"
+          ]
+        },
+        "node": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nodeType": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "nodeType"
+              ],
+              "additionalProperties": false,
+              "description": "Set for nodeAdded."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "edge": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "relationType": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "number"
+                },
+                "sentiment": {
+                  "type": "string"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "source",
+                "target",
+                "relationType",
+                "weight",
+                "sentiment",
+                "description"
+              ],
+              "additionalProperties": false,
+              "description": "Set for edgeAdded and edgeInvalidated."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "removedNodeId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Set for nodeRemoved."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "universe",
+        "kind",
+        "node",
+        "edge",
+        "removedNodeId"
+      ],
+      "additionalProperties": false,
+      "description": "One change to the graph of a universe some session is subscribed to (GraphDeltaDto)."
     }
   }
 }

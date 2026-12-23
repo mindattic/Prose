@@ -277,6 +277,18 @@ const observerDcmBeat = t
   .describe("One beat's working set in a run (DcmBeatDto).")
   .named('ObserverDcmBeat');
 
+const observerLogLine = t.object({ at: iso(), level: t.string(), category: t.string(), message: t.string(), exception: t.nullable(t.string()) }).named('ObserverLogLine');
+
+const observerGraphNode = t.object({ id: t.string(), name: t.string(), nodeType: t.string() }).named('ObserverGraphNode');
+
+const observerGraphEdge = t
+  .object({ source: t.string(), target: t.string(), relationType: t.string(), weight: t.number(), sentiment: t.string(), description: t.nullable(t.string()) })
+  .named('ObserverGraphEdge');
+
+const observerSubscriptions = t
+  .object({ universes: t.array(t.string()).describe('The slugs this session is subscribed to.') })
+  .named('ObserverSubscriptions');
+
 const observerBeatArchive = t
   .object({
     beat: t.object({ id: id('Beat'), title: t.nullable(t.string()), kind: t.string(), text: t.string(), updatedAt: iso() }).named('ObserverArchiveBeat'),
@@ -1024,12 +1036,22 @@ export default defineContract({
       timeoutMs: 300000,
       description: 'Reads a passage aloud; nothing is stored (ReadAloudUiService.SpeakAsync).',
     },
+    'observer.subscribeUniverse': {
+      params: t.object({ universe: t.string().describe('The universe slug.') }),
+      result: observerSubscriptions,
+      description: "Starts observer.graphDelta events for a universe, until this session unsubscribes or closes; subscribe again after a reconnect.",
+    },
+    'observer.unsubscribeUniverse': {
+      params: t.object({ universe: t.string().describe('The universe slug.') }),
+      result: observerSubscriptions,
+      description: "Ends this session's subscription to a universe; no error when there is none.",
+    },
     'observer.recentLogs': {
       params: t.object({ take: observerTake(200) }),
       result: t
         .object({
           lines: t.array(
-            t.object({ at: iso(), level: t.string(), category: t.string(), message: t.string(), exception: t.nullable(t.string()) }).named('ObserverLogLine'),
+            observerLogLine,
           ),
         })
         .named('ObserverRecentLogs'),
@@ -1267,10 +1289,36 @@ export default defineContract({
       })
       .describe('The hub slice: whether the Hub is starting, running or stopping, which process and build it is, and the last health check.')
       .named('HubState'),
+    observer: t
+      .object({
+        dcmRun: t.nullable(observerDcmRun),
+        dcmBeatCount: t.integer().describe('Beats the current run has recorded; 0 when there is none.'),
+        subscribedUniverses: t.array(t.string()).describe('The slugs any session is subscribed to.'),
+      })
+      .describe('The observer slice: the Dynamic Context Memory run in progress (null when there is none) and the universes whose graph changes are being sent.')
+      .named('ObserverState'),
   },
   events: {
     'discuss.delta': t
       .object({ requestId: t.string().describe("The requestId the discuss.start or discuss.ask call sent."), text: t.string() })
       .describe('A piece of a discussion answer as it is generated.'),
+    'observer.log': t
+      .object({ lines: t.array(observerLogLine) })
+      .describe("New Hub log lines, oldest first, batched; in a burst the oldest are dropped (observer.recentLogs has them)."),
+    'observer.dcmRunStarted': observerDcmRun,
+    'observer.dcmBeat': observerDcmBeat,
+    'observer.dcmPayload': t
+      .object({ runId: id('Run'), payloadJson: t.string().describe('The visualization payload of the whole run so far, as JSON.') })
+      .describe('Sent after each observer.dcmBeat.'),
+    'observer.dcmRunEnded': observerDcmRun,
+    'observer.graphDelta': t
+      .object({
+        universe: t.string().describe('The universe slug. Every session receives every published delta, so filter by it.'),
+        kind: t.enum(['nodeAdded', 'nodeRemoved', 'edgeAdded', 'edgeInvalidated']).named('ObserverGraphDeltaKind'),
+        node: t.nullable(observerGraphNode.describe('Set for nodeAdded.')),
+        edge: t.nullable(observerGraphEdge.describe('Set for edgeAdded and edgeInvalidated.')),
+        removedNodeId: t.nullable(t.string().describe('Set for nodeRemoved.')),
+      })
+      .describe('One change to the graph of a universe some session is subscribed to (GraphDeltaDto).'),
   },
 });

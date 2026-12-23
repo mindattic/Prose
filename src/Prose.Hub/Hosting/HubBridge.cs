@@ -42,13 +42,14 @@ public static class HubBridge
             options.UseMindAtticLog = false;
         });
         builder.AddContract<IProseMethods, ProseBridgeMethods>();
+        builder.Services.AddSingleton<ObservabilityEvents>();
         return builder;
     }
 
     /// <summary>
     /// Maps the Bridge socket (which maps the generated <see cref="IProseMethods"/> contract, src/Prose.Electron.Contract,
     /// that <see cref="AddHubBridge"/> registered) and publishes the <c>hub</c> state slice, which turns to
-    /// <c>stopping</c> when the Hub begins to shut down.
+    /// <c>stopping</c> when the Hub begins to shut down, and the <c>observer</c> slice and events.
     /// </summary>
     public static WebApplication MapHubBridge(this WebApplication app)
     {
@@ -56,6 +57,8 @@ public static class HubBridge
 
         var state = app.Services.GetRequiredService<IElectronState>();
         state.Set(StatePath, HubStates.Starting());
+        // After ObservabilityBridge.Wire (Program.cs), which assigns the log callback this adds to.
+        app.Services.GetRequiredService<ObservabilityEvents>().Wire();
         app.Lifetime.ApplicationStarted.Register(() =>
             state.Update<HubState>(StatePath, current => (current ?? HubStates.Starting()) with { Status = HubStatus.Running }));
         app.Lifetime.ApplicationStopping.Register(() =>

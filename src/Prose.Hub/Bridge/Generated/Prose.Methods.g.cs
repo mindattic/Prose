@@ -283,6 +283,14 @@ public interface IProseMethods
     [HostMethod(ProseMethodNames.SpeechSpeak)]
     Task<SpeechSpoken> SpeechSpeakAsync(SpeechSpeakParams parameters, CancellationToken cancellationToken);
 
+    /// <summary>Starts observer.graphDelta events for a universe, until this session unsubscribes or closes; subscribe again after a reconnect.</summary>
+    [HostMethod(ProseMethodNames.ObserverSubscribeUniverse)]
+    Task<ObserverSubscriptions> ObserverSubscribeUniverseAsync(ObserverSubscribeUniverseParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Ends this session's subscription to a universe; no error when there is none.</summary>
+    [HostMethod(ProseMethodNames.ObserverUnsubscribeUniverse)]
+    Task<ObserverSubscriptions> ObserverUnsubscribeUniverseAsync(ObserverUnsubscribeUniverseParams parameters, CancellationToken cancellationToken);
+
     /// <summary>The Hub's live log tail (IObserverQueries.GetRecentLogsAsync).</summary>
     [HostMethod(ProseMethodNames.ObserverRecentLogs)]
     Task<ObserverRecentLogs> ObserverRecentLogsAsync(ObserverRecentLogsParams parameters, CancellationToken cancellationToken);
