@@ -13,7 +13,8 @@ namespace Prose.Hub;
 /// and flushes the log), once ALL of these have held for <see cref="IdleWindow"/>:</para>
 /// <list type="bullet">
 /// <item>no Prose client process is running: Prose.Mcp (one per Claude Code session, alive for
-/// the session's whole life), Prose.Cli, Writer, KdpPublish, Launcher;</item>
+/// the session's whole life), Prose.Cli, Writer, KdpPublish, Launcher, and no MindAttic CliLite chat is open on the
+/// Prose repo (its claude.exe is ended between answers, PRS-T1714);</item>
 /// <item>no HTTP request is in flight (a Writer page, the observer's SignalR stream or a long
 /// command keeps the Hub up) and none has started within the window, health probes excepted so
 /// a status poller cannot keep the Hub alive on its own;</item>
@@ -147,7 +148,65 @@ public sealed class HubIdleShutdown : BackgroundService
         catch (OperationCanceledException) { }
     }
 
-    private static bool AnyClientProcessAlive()
+    private static bool AnyClientProcessAlive() => AnyClientProcessRunning() || CliLiteOpenOnProse(OpenChatsFile(), ProcessStartedUtc);
+
+    /// <summary>The repo folder name a CliLite chat's working folder is under when it works on Prose (PRS-T1714).</summary>
+    public const string ProseRepoName = "Prose";
+
+    /// <summary>Where MindAttic ChatHost lists its open chats (M.ORCH-T5513): %LOCALAPPDATA%\MindAttic\Orchestrator\open-chats.json.</summary>
+    public static string OpenChatsFile() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MindAttic", "Orchestrator", "open-chats.json");
+
+    /// <summary>
+    /// Whether a CliLite chat is open on the Prose repo (PRS-T1714): ChatHost ends a CliLite's claude.exe (and so its Prose.Mcp)
+    /// seconds after each answer, so the process check alone would stop the Hub under a chat still in use. True when
+    /// <paramref name="file"/> was written by a ChatHost still running and lists a chat whose folder is the Prose repo or
+    /// inside it. <paramref name="startedUtc"/> gives the start time of a running pid, null when there is none; a process
+    /// started after the file's "at" stamp only reuses a dead ChatHost's pid.
+    /// </summary>
+    public static bool CliLiteOpenOnProse(string file, Func<int, DateTime?> startedUtc)
+    {
+        try
+        {
+            if (!File.Exists(file)) return false;
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+            var root = doc.RootElement;
+            if (!root.TryGetProperty("pid", out var pid) || !pid.TryGetInt32(out var hostPid)) return false;
+            if (!root.TryGetProperty("at", out var at) || !at.TryGetDateTimeOffset(out var writtenAt)) return false;
+            if (startedUtc(hostPid) is not { } started || started > writtenAt.UtcDateTime) return false;
+            if (!root.TryGetProperty("chats", out var chats) || chats.ValueKind != System.Text.Json.JsonValueKind.Array) return false;
+            foreach (var chat in chats.EnumerateArray())
+            {
+                if (chat.TryGetProperty("cwd", out var cwd) && cwd.GetString() is { } folder && IsProseFolder(folder)) return true;
+            }
+            return false;
+        }
+        catch (Exception)
+        {
+            // A half-read or odd file never keeps the Hub up nor takes it down; the next check reads it again.
+            return false;
+        }
+    }
+
+    /// <summary>Whether <paramref name="folder"/> is the Prose repo or inside it: one of its path segments is "Prose".</summary>
+    public static bool IsProseFolder(string folder) =>
+        folder.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries)
+            .Any(segment => string.Equals(segment, ProseRepoName, StringComparison.OrdinalIgnoreCase));
+
+    private static DateTime? ProcessStartedUtc(int pid)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(pid);
+            return process.HasExited ? null : process.StartTime.ToUniversalTime();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private static bool AnyClientProcessRunning()
     {
         foreach (var name in ClientProcessNames)
         {

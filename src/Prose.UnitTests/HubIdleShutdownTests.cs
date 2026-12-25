@@ -53,4 +53,55 @@ public class HubIdleShutdownTests
     [Test]
     public void ClientProcesses_IncludeTheMcpServerEveryClaudeSessionRuns() =>
         Assert.That(HubIdleShutdown.ClientProcessNames, Does.Contain("Prose.Mcp").And.Contain("Writer"));
+
+    // PRS-T1714: a MindAttic CliLite on Prose keeps the Hub up while its claude.exe (and Prose.Mcp) is parked between answers.
+    [TestCase(@"D:\Projects\MindAttic\Prose", true)]
+    [TestCase("D:/Projects/MindAttic/Prose/src/Prose.Hub", true)]
+    [TestCase(@"D:\Projects\MindAttic\prose", true)]
+    [TestCase(@"D:\Projects\MindAttic\Prose.Wiki", false)]
+    [TestCase(@"D:\Projects\MindAttic\IdiotProof", false)]
+    public void IsProseFolder_MatchesTheRepoAndAnythingInsideIt(string folder, bool expected) =>
+        Assert.That(HubIdleShutdown.IsProseFolder(folder), Is.EqualTo(expected));
+
+    [Test]
+    public void CliLiteOpenOnProse_TrueWhenALiveChatHostListsAProseChat()
+    {
+        var file = WriteOpenChats(4242, @"D:\Projects\MindAttic\IdiotProof", @"D:\Projects\MindAttic\Prose");
+        Assert.That(HubIdleShutdown.CliLiteOpenOnProse(file, pid => pid == 4242 ? HostStarted : null), Is.True);
+    }
+
+    [Test]
+    public void CliLiteOpenOnProse_FalseWhenTheChatHostThatWroteItIsGone()
+    {
+        var file = WriteOpenChats(4242, @"D:\Projects\MindAttic\Prose");
+        Assert.That(HubIdleShutdown.CliLiteOpenOnProse(file, _ => null), Is.False);
+    }
+
+    [Test]
+    public void CliLiteOpenOnProse_FalseWhenThePidWasReusedAfterTheFileWasWritten()
+    {
+        var file = WriteOpenChats(4242, @"D:\Projects\MindAttic\Prose");
+        Assert.That(HubIdleShutdown.CliLiteOpenOnProse(file, _ => ChatsWritten.AddHours(1)), Is.False);
+    }
+
+    [Test]
+    public void CliLiteOpenOnProse_FalseWithNoProseChatOrNoFileOrABadOne()
+    {
+        Assert.That(HubIdleShutdown.CliLiteOpenOnProse(WriteOpenChats(1, @"D:\Projects\MindAttic\IdiotProof"), _ => HostStarted), Is.False);
+        Assert.That(HubIdleShutdown.CliLiteOpenOnProse(Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json"), _ => HostStarted), Is.False);
+        var bad = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        File.WriteAllText(bad, "{ not json");
+        Assert.That(HubIdleShutdown.CliLiteOpenOnProse(bad, _ => HostStarted), Is.False);
+    }
+
+    private static readonly DateTime ChatsWritten = new(2026, 12, 20, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime HostStarted = ChatsWritten.AddHours(-1);
+
+    private static string WriteOpenChats(int pid, params string[] folders)
+    {
+        var file = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        var chats = folders.Select((f, i) => new { chatId = $"c{i}", cwd = f, provider = "Lite", login = "a@b" });
+        File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(new { pid, at = ChatsWritten, chats }));
+        return file;
+    }
 }
