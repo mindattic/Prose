@@ -136,8 +136,13 @@ public class KdpManifestService
 
         foreach (var n in nodes)
         {
-            var universeSlug = universeNames.TryGetValue(n.UniverseId, out var slug) ? slug : "glmz";
             var code = n.NodeCode ?? n.Slug;
+            var (universeSlug, universeProblem) = UniverseSlugs.ForBook(universeNames, n);
+            if (universeSlug == null)
+            {
+                entries.Add(UnresolvedEntry(n, code, universeProblem));
+                continue;
+            }
 
             // The KDP store (not the DB) is ground truth for whether a book is actually live —
             // confirmed live 2026-10-04: VATD showed "Unpublished" here because its DB PublishUrl/
@@ -411,7 +416,7 @@ public class KdpManifestService
                 Subtitle: n.Subtitle,
                 Author: string.IsNullOrWhiteSpace(n.Author) ? "MindAttic" : n.Author,
                 Kind: n.Kind,
-                Universe: universeSlug ?? "glmz",
+                Universe: universeSlug,
                 Version: version,
                 DocxPath: docxPath,
                 EpubPath: epubPath,
@@ -441,6 +446,41 @@ public class KdpManifestService
 
         return entries;
     }
+
+    /// <summary>A book whose universe does not exist: listed with the problem as its warning, with no
+    /// folder or files, so it can't be published until its universe is fixed.</summary>
+    private static KdpManifestEntry UnresolvedEntry(Prose.Core.Data.Entities.Node n, string code, string? problem) => new(
+        Code: code,
+        Slug: n.Slug,
+        Title: n.Title,
+        Subtitle: n.Subtitle,
+        Author: string.IsNullOrWhiteSpace(n.Author) ? "MindAttic" : n.Author,
+        Kind: n.Kind,
+        Universe: "",
+        Version: n.Version,
+        DocxPath: null,
+        EpubPath: null,
+        StagedPath: null,
+        FilePickerCommand: null,
+        FolderPath: "",
+        Description: (n.Description ?? "").Trim(),
+        Keywords: [],
+        PublicationStatus: "WorkInProgress",
+        NeedsRepublish: false,
+        KdpPublishedAt: n.KdpPublishedAt,
+        PublishUrl: n.PublishUrl,
+        Asin: n.Asin,
+        KdpTitleId: n.KdpTitleId,
+        KdpDirectEditUrl: null,
+        Warning: problem,
+        NewListingPlan: null,
+        ReadyToPublish: false,
+        LocalPublishMarker: null,
+        UpToDateViaLocalMarker: false,
+        HasCover: false,
+        HasDescriptionFile: false,
+        HasNewerVersionThanPublished: false,
+        MeetsHardPublishGate: false);
 
     private static string? ReadIfExists(string path) => File.Exists(path) ? File.ReadAllText(path) : null;
 

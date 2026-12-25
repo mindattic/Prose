@@ -156,8 +156,7 @@ public class ContinuityLongSweepService : BackgroundService
         try
         {
             // Single point of control: a book only becomes eligible for this unattended path once
-            // it's in Trinity's own universe scope — widening ScopeUniverseSlugs is the sole lever
-            // that admits a new universe here.
+            // it's in Trinity's own scope (NarrativeMode "original", narrowed by ScopeUniverseSlugs).
             inScope = await trinity!.ResolveScopeAsync(null, all: true, ct);
         }
         catch (Exception ex)
@@ -204,7 +203,7 @@ public class ContinuityLongSweepService : BackgroundService
     }
 
     /// <summary>Pure selection logic for one auto-reconcile tick: only books that are BOTH in
-    /// Trinity's own universe scope AND actually named by a candidate-slug in this sweep's
+    /// Trinity's own scope AND actually named by a candidate-slug in this sweep's
     /// contradiction groups, deterministically ordered (alphabetical by slug, so repeated ticks
     /// behave predictably rather than depending on query/collection order), capped at
     /// <paramref name="maxBooks"/> — the per-tick half of the circuit breaker (the other half,

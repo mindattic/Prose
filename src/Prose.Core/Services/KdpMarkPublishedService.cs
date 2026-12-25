@@ -6,7 +6,8 @@ namespace Prose.Core.Services;
 
 /// <summary>Result of <see cref="KdpMarkPublishedService.MarkPublishedAsync"/>. <see cref="Ok"/>
 /// false means <see cref="Error"/> explains why (node not found, etc.) — everything else is
-/// null in that case.</summary>
+/// null in that case. <see cref="Warning"/> is set when the book was marked published but its
+/// publish record could not be refreshed because its universe does not exist.</summary>
 public record KdpMarkPublishedResult(
     bool Ok,
     string? Error,
@@ -15,7 +16,8 @@ public record KdpMarkPublishedResult(
     DateTime? KdpPublishedAt,
     string? PublishUrl,
     string? RecordedTitleId,
-    string? Asin
+    string? Asin,
+    string? Warning = null
 );
 
 /// <summary>
@@ -76,14 +78,18 @@ public class KdpMarkPublishedService
         // confirmed publish, per its own tool description), so "before starting the next" is
         // satisfied by ordinary sequencing: the caller's foreach can't reach book N+1 until this
         // returns.
+        string? warning = null;
         try
         {
-            var universeSlug = await db.Set<Prose.Core.Data.Entities.Universe>().AsNoTracking()
-                .Where(u => u.Id == node.UniverseId).Select(u => u.Slug).FirstOrDefaultAsync(ct) ?? "glmz";
-            var baseDir = settings.GetExportDirectory(universeSlug);
-            string nodeDir; string fileBaseName;
-            try { (nodeDir, fileBaseName) = await ExportPathResolver.ResolveAsync(db, node, baseDir, ct); }
-            catch { nodeDir = Path.Combine(baseDir, node.NodeCode ?? node.Slug); fileBaseName = node.NodeCode ?? node.Slug; }
+            var (universeSlug, problem) = await UniverseSlugs.ForBookAsync(db.Universes.AsNoTracking(), node, ct);
+            string? nodeDir = null; var fileBaseName = node.NodeCode ?? node.Slug;
+            if (problem != null) warning = $"{problem} Its publish record was not refreshed.";
+            else
+            {
+                var baseDir = settings.GetExportDirectory(universeSlug);
+                try { (nodeDir, fileBaseName) = await ExportPathResolver.ResolveAsync(db, node, baseDir, ct); }
+                catch { nodeDir = Path.Combine(baseDir, fileBaseName); }
+            }
 
             string? epubFile = null;
             var version = node.Version;
@@ -131,7 +137,7 @@ public class KdpMarkPublishedService
             recordedTitleId = titleId;
         }
 
-        return new KdpMarkPublishedResult(true, null, node.NodeCode ?? node.Slug, node.Title, node.KdpPublishedAt, node.PublishUrl, recordedTitleId, node.Asin);
+        return new KdpMarkPublishedResult(true, null, node.NodeCode ?? node.Slug, node.Title, node.KdpPublishedAt, node.PublishUrl, recordedTitleId, node.Asin, warning);
     }
 
     /// <summary>

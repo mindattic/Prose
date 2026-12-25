@@ -1903,7 +1903,7 @@ RFC 0013 instruments. The free trial-balance rules forward plainly; --deep adds 
 
 ### `--reconcile-trinity`
 
-prose --reconcile-trinity --extract|--survey --slug <slug>|--all prose --reconcile-trinity --slug <slug>|--all --allow-votes --confirm-auto-edit [--dry-run] prose --reconcile-trinity --undo --decision-id <guid> Autonomous-but-reversible Bible/Book/Entity divergence resolution for GLMZ/SCRY/FICTION books — see ReconcileTrinityCli / TrinityReconciliationService.
+prose --reconcile-trinity --extract|--survey --slug <slug>|--all prose --reconcile-trinity --slug <slug>|--all --allow-votes --confirm-auto-edit [--dry-run] prose --reconcile-trinity --undo --decision-id <guid> Autonomous-but-reversible Bible/Book/Entity divergence resolution for NarrativeMode "original" books — see ReconcileTrinityCli / TrinityReconciliationService.
 
 <sub>handler `ReconcileTrinityCli`</sub>
 

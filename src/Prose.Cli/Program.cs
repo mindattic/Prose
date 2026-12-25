@@ -1198,7 +1198,7 @@ if (args.Contains("--set-node-layout"))
 // prose --reconcile-trinity --extract|--survey --slug <slug>|--all
 // prose --reconcile-trinity --slug <slug>|--all --allow-votes --confirm-auto-edit [--dry-run]
 // prose --reconcile-trinity --undo --decision-id <guid>
-// Autonomous-but-reversible Bible/Book/Entity divergence resolution for GLMZ/SCRY/FICTION books —
+// Autonomous-but-reversible Bible/Book/Entity divergence resolution for NarrativeMode "original" books —
 // see ReconcileTrinityCli / TrinityReconciliationService.
 if (args.Contains("--reconcile-trinity"))
 {

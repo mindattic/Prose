@@ -74,6 +74,17 @@ public static class UniverseSlugs
         return await universes.FirstOrDefaultAsync(u => u.Slug.ToLower() == current, ct);
     }
 
+    /// <summary>The slug of the universe <paramref name="book"/> belongs to, or, when no universe has its id, the
+    /// problem to report: which book, and which universe is missing. Never another universe's slug.</summary>
+    public static (string? Slug, string? Problem) ForBook(IReadOnlyDictionary<Guid, string> slugsById, Node book) =>
+        slugsById.TryGetValue(book.UniverseId, out var slug)
+            ? (slug, null)
+            : (null, $"{book.NodeCode ?? book.Slug} belongs to universe {book.UniverseId}, which does not exist, so its export folder is unknown.");
+
+    /// <summary><see cref="ForBook"/> for one book, read from the database.</summary>
+    public static async Task<(string? Slug, string? Problem)> ForBookAsync(IQueryable<Universe> universes, Node book, CancellationToken ct = default) =>
+        ForBook(await universes.Where(u => u.Id == book.UniverseId).ToDictionaryAsync(u => u.Id, u => u.Slug, ct), book);
+
     /// <summary><see cref="FindAsync"/> for callers that are not async.</summary>
     public static Universe? Find(IQueryable<Universe> universes, string? slug)
     {

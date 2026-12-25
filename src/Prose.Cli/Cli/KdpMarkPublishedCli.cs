@@ -38,6 +38,7 @@ public static class KdpMarkPublishedCli
         }
 
         Console.WriteLine($"[kdp-mark-published] {result.Code} \"{result.Title}\" marked Published at {result.KdpPublishedAt:yyyy-MM-dd HH:mm} UTC.");
+        if (result.Warning != null) Console.Error.WriteLine($"[kdp-mark-published] {result.Warning}");
         if (result.PublishUrl != null) Console.WriteLine($"[kdp-mark-published] PublishUrl: {result.PublishUrl}");
         if (result.RecordedTitleId != null) Console.WriteLine($"[kdp-mark-published] Recorded titleId '{result.RecordedTitleId}' for {result.Code} in the KDP store's title-id crosswalk");
 

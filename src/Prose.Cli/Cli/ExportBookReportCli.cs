@@ -46,8 +46,8 @@ public static class ExportBookReportCli
         if (nodeId is null) { Console.Error.WriteLine($"[export-book-report] node not found: {slug}"); return 1; }
         var node = await db.Nodes.IgnoreQueryFilters().AsNoTracking().FirstAsync(n => n.Id == nodeId);
 
-        var universeSlug = await db.Set<Prose.Core.Data.Entities.Universe>().AsNoTracking()
-            .Where(u => u.Id == node.UniverseId).Select(u => u.Slug).FirstOrDefaultAsync() ?? "glmz";
+        var (universeSlug, problem) = await UniverseSlugs.ForBookAsync(db.Universes.AsNoTracking(), node);
+        if (problem is not null) { Console.Error.WriteLine($"[export-book-report] {problem}"); return 1; }
         var (dir, fileBase) = await ExportPathResolver.ResolveAsync(db, node, settings.GetExportDirectory(universeSlug), CancellationToken.None);
 
         var report = await store.GetAsync(nodeId.Value);

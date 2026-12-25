@@ -13,8 +13,8 @@ namespace Prose.Core.Services;
 /// <summary>
 /// Trinity Reconciliation — "autonomous but reversible" resolution of divergences between the
 /// three Bible/Book/Entity sources the fact ledger (<see cref="ContinuityService"/>) already
-/// detects but only reports. For GLMZ/SCRY/FICTION books (never NONFICTION/GOSPEL — real
-/// historical/scriptural content has no "which is coolest" judgment to make), this orchestrator
+/// detects but only reports. For books whose NarrativeMode is "original" (never "historical" or
+/// "retelling" — real history and scripture have no "which is coolest" judgment to make), this orchestrator
 /// asks an LLM panel to pick which source is right for a given (entity, predicate) divergence,
 /// then edits every losing source to match — no per-edit human approval, but every edit is
 /// undoable via <see cref="RevertDecisionAsync"/>.
@@ -47,31 +47,21 @@ public class TrinityReconciliationService(
     private ContinuityCompatibilityService Compatibility => compatibility ??=
         new ContinuityCompatibilityService(continuityStore, llm, dbFactory, Microsoft.Extensions.Logging.Abstractions.NullLogger<ContinuityCompatibilityService>.Instance);
 
-    /// <summary>The default universes Trinity Reconciliation ever touches. NONFICTION/GOSPEL are
-    /// deliberately and PERMANENTLY excluded — not "not yet piloted": the panel vote's own framing
-    /// ("pick the value that makes the story MORE COMPELLING") is a category error for real
-    /// historical/scriptural content, where the goal is factual accuracy to actual events/scripture,
-    /// not narrative compellingness. Do not add these two by config override without first changing
-    /// the voting question itself for that scope. HORROR/EROTICA are fiction-shaped (the
-    /// "compelling" framing is sound) and are one-line, config-only additions once actually piloted
-    /// per book (see the New Story Workflow's narrow-pilot discipline) — not on by default because
-    /// neither has been proven live through this mechanism yet.</summary>
-    private static readonly string[] DefaultScopeUniverseSlugs = ["glmz", "scry", "fiction"];
-
-    /// <summary>Config override point: "Trinity:ScopeUniverseSlugs" as a JSON array, e.g.
-    /// <c>["glmz","scry","fiction","horror"]</c>. Falls back to <see cref="DefaultScopeUniverseSlugs"/>
-    /// when unset — widening scope is always an explicit config change, never a code deploy.</summary>
-    internal string[] ScopeUniverseSlugs =>
+    /// <summary>Optional narrowing: "Trinity:ScopeUniverseSlugs" as a JSON array, e.g.
+    /// <c>["glmz","scry"]</c>, keeps only those universes' books. Null when unset: every universe.
+    /// It never admits a book whose NarrativeMode is not "original".</summary>
+    internal string[]? ScopeUniverseSlugs =>
         configuration?.GetSection("Trinity:ScopeUniverseSlugs").Get<string[]>() is { Length: > 0 } configured
             ? configured
-            : DefaultScopeUniverseSlugs;
+            : null;
 
     public record BookScopeEntry(Guid NodeId, string Slug, string Title, Guid UniverseId);
 
-    /// <summary>Resolves the GLMZ/SCRY/FICTION + NarrativeMode=="original" scope. Pass
+    /// <summary>Resolves the NarrativeMode=="original" scope, in every universe unless
+    /// <see cref="ScopeUniverseSlugs"/> narrows it. Pass
     /// <paramref name="slug"/> to resolve one book (by Slug or NodeCode); pass <paramref name="all"/>
-    /// to resolve every in-scope book. Universe-slug filtering is the PRIMARY gate — NarrativeMode
-    /// alone cannot gate scope (95 NONFICTION + 113 GOSPEL nodes still default to "original").</summary>
+    /// to resolve every in-scope book. "original" is the column's default, so a history or a retelling
+    /// must be marked with <c>prose --set-narrative-mode</c> to stay out.</summary>
     public async Task<List<BookScopeEntry>> ResolveScopeAsync(string? slug, bool all, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(slug) && !all)
@@ -79,17 +69,21 @@ public class TrinityReconciliationService(
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
-        var universeIds = new List<Guid>();
-        foreach (var u in ScopeUniverseSlugs)
-        {
-            var id = await canonDocs.ResolveUniverseIdAsync(u, ct);
-            if (id != null) universeIds.Add(id.Value);
-            else log.LogWarning("[trinity] Universe slug '{Slug}' did not resolve — skipping from scope.", u);
-        }
-
-        // IgnoreQueryFilters(): scanning across THREE universes at once, not one ambient scope.
+        // IgnoreQueryFilters(): scanning across every universe at once, not one ambient scope.
         var query = db.Nodes.AsNoTracking().IgnoreQueryFilters().OfType<BookNode>()
-            .Where(n => universeIds.Contains(n.UniverseId) && n.NarrativeMode == "original");
+            .Where(n => n.NarrativeMode == "original");
+
+        if (ScopeUniverseSlugs is { } scopeSlugs)
+        {
+            var universeIds = new List<Guid>();
+            foreach (var u in scopeSlugs)
+            {
+                var id = await canonDocs.ResolveUniverseIdAsync(u, ct);
+                if (id != null) universeIds.Add(id.Value);
+                else log.LogWarning("[trinity] Universe slug '{Slug}' did not resolve — skipping from scope.", u);
+            }
+            query = query.Where(n => universeIds.Contains(n.UniverseId));
+        }
 
         if (!string.IsNullOrEmpty(slug))
         {

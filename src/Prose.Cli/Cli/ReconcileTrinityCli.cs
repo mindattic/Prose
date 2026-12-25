@@ -5,7 +5,7 @@ namespace Prose.Cli;
 
 /// <summary>
 /// CLI surface for Trinity Reconciliation — autonomous-but-reversible resolution of
-/// Bible/Book/Entity divergences for GLMZ/SCRY/FICTION books (never NONFICTION/GOSPEL).
+/// Bible/Book/Entity divergences for books whose NarrativeMode is "original" (never histories or retellings).
 ///
 ///   prose --reconcile-trinity --extract --slug &lt;slug&gt;|--all
 ///       Phase 1: extract prose+bible claims for any in-scope book that has never had any
@@ -52,7 +52,7 @@ public static class ReconcileTrinityCli
         if (string.IsNullOrEmpty(slug) && !all) return Fail("--extract requires --slug <slug> or --all");
 
         var books = await svc.ResolveScopeAsync(slug, all);
-        if (books.Count == 0) return Fail("no in-scope (GLMZ/SCRY/FICTION, NarrativeMode=original) book matched.");
+        if (books.Count == 0) return Fail("no in-scope (NarrativeMode=original, within Trinity:ScopeUniverseSlugs if set) book matched.");
 
         Console.WriteLine($"[trinity] Phase 1 — extraction sweep across {books.Count} book(s):");
         int extracted = 0, skipped = 0, failed = 0;
@@ -81,7 +81,7 @@ public static class ReconcileTrinityCli
         if (string.IsNullOrEmpty(slug) && !all) return Fail("--survey requires --slug <slug> or --all");
 
         var books = await svc.ResolveScopeAsync(slug, all);
-        if (books.Count == 0) return Fail("no in-scope (GLMZ/SCRY/FICTION, NarrativeMode=original) book matched.");
+        if (books.Count == 0) return Fail("no in-scope (NarrativeMode=original, within Trinity:ScopeUniverseSlugs if set) book matched.");
 
         Console.WriteLine($"[trinity] Phase 2 — survey across {books.Count} book(s) (read-only, zero DecideAsync calls):");
         int totalGroups = 0, totalDrift = 0, totalBeatRepair = 0;
@@ -128,7 +128,7 @@ public static class ReconcileTrinityCli
         }
 
         var books = await svc.ResolveScopeAsync(slug, all);
-        if (books.Count == 0) return Fail("no in-scope (GLMZ/SCRY/FICTION, NarrativeMode=original) book matched.");
+        if (books.Count == 0) return Fail("no in-scope (NarrativeMode=original, within Trinity:ScopeUniverseSlugs if set) book matched.");
 
         Console.WriteLine($"[trinity] {(dryRun ? "DRY RUN — " : "")}Reconciling {books.Count} book(s):");
         int totalDecisions = 0, failedBooks = 0;

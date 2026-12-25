@@ -245,10 +245,7 @@ public class TrinityReconciliationServiceTests
         Assert.ThrowsAsync<InvalidOperationException>(async () => await svc.RevertDecisionAsync(Guid.NewGuid()));
     }
 
-    // ── ScopeUniverseSlugs — config-overridable universe coverage ────────────
-    // NONFICTION/GOSPEL are deliberately, permanently excluded even via override (the panel
-    // vote's "more compelling" framing is a category error for real historical/scriptural
-    // content) — these tests only cover the override MECHANISM, not universe selection policy.
+    // ── Book scope: NarrativeMode "original", optionally narrowed by universe ────────────
 
     private TrinityReconciliationService BuildServiceWithConfig(IConfiguration? configuration)
     {
@@ -260,34 +257,45 @@ public class TrinityReconciliationServiceTests
             configuration: configuration);
     }
 
-    [Test]
-    public void ScopeUniverseSlugs_NoConfiguration_FallsBackToDefault()
+    private static IConfiguration ScopedTo(params string[] slugs) => new ConfigurationBuilder()
+        .AddInMemoryCollection(slugs.Select((s, i) => new KeyValuePair<string, string?>($"Trinity:ScopeUniverseSlugs:{i}", s)))
+        .Build();
+
+    private async Task SeedScopeBooksAsync()
     {
-        var svcNoConfig = BuildServiceWithConfig(configuration: null);
-        Assert.That(svcNoConfig.ScopeUniverseSlugs, Is.EqualTo(new[] { "glmz", "scry", "fiction" }));
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var horror = new Universe { Id = Guid.CreateVersion7(), Slug = "trinity-horror", Name = "Horror" };
+        var history = new Universe { Id = Guid.CreateVersion7(), Slug = "trinity-history", Name = "History" };
+        db.Universes.AddRange(horror, history);
+        db.Nodes.AddRange(
+            new BookNode { Id = Guid.CreateVersion7(), UniverseId = horror.Id, Slug = "horror-novel", Title = "Novel" },
+            new BookNode { Id = Guid.CreateVersion7(), UniverseId = horror.Id, Slug = "horror-retelling", Title = "Retelling", NarrativeMode = "retelling" },
+            new BookNode { Id = Guid.CreateVersion7(), UniverseId = history.Id, Slug = "history-novel", Title = "Novel" },
+            new BookNode { Id = Guid.CreateVersion7(), UniverseId = history.Id, Slug = "history-book", Title = "History", NarrativeMode = "historical" });
+        await db.SaveChangesAsync();
     }
 
     [Test]
-    public void ScopeUniverseSlugs_EmptyConfiguration_FallsBackToDefault()
+    public async Task ResolveScopeAsync_NoSetting_TakesOriginalBooksOfEveryUniverse()
     {
-        var configuration = new ConfigurationBuilder().Build();
-        var svcWithConfig = BuildServiceWithConfig(configuration);
-        Assert.That(svcWithConfig.ScopeUniverseSlugs, Is.EqualTo(new[] { "glmz", "scry", "fiction" }));
+        await SeedScopeBooksAsync();
+        var scope = await BuildServiceWithConfig(new ConfigurationBuilder().Build()).ResolveScopeAsync(null, all: true);
+        Assert.That(scope.Select(b => b.Slug), Is.EquivalentTo(new[] { "horror-novel", "history-novel" }));
     }
 
     [Test]
-    public void ScopeUniverseSlugs_ExplicitOverride_WidensScope()
+    public async Task ResolveScopeAsync_Setting_NarrowsButNeverAdmitsANonOriginalBook()
     {
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Trinity:ScopeUniverseSlugs:0"] = "glmz",
-                ["Trinity:ScopeUniverseSlugs:1"] = "scry",
-                ["Trinity:ScopeUniverseSlugs:2"] = "fiction",
-                ["Trinity:ScopeUniverseSlugs:3"] = "horror",
-            })
-            .Build();
-        var svcWithConfig = BuildServiceWithConfig(configuration);
-        Assert.That(svcWithConfig.ScopeUniverseSlugs, Is.EqualTo(new[] { "glmz", "scry", "fiction", "horror" }));
+        await SeedScopeBooksAsync();
+        var scope = await BuildServiceWithConfig(ScopedTo("trinity-history")).ResolveScopeAsync(null, all: true);
+        Assert.That(scope.Select(b => b.Slug), Is.EqualTo(new[] { "history-novel" }));
+    }
+
+    [Test]
+    public async Task ResolveScopeAsync_SettingNamesNoRealUniverse_TakesNoBooks()
+    {
+        await SeedScopeBooksAsync();
+        var scope = await BuildServiceWithConfig(ScopedTo("no-such-universe")).ResolveScopeAsync(null, all: true);
+        Assert.That(scope, Is.Empty);
     }
 }

@@ -42,7 +42,7 @@ public static class DcmVizCli
         var settings  = sp.GetService<SettingsService>();
 
         // Resolve node
-        Guid nodeId; string nodeCode; string nodeTitle; string universeSlug; string resolvedNodeDir;
+        Guid nodeId; string nodeCode; string nodeTitle; string dir;
         await using (var db = await dbFactory.CreateDbContextAsync())
         {
             // IgnoreQueryFilters(): explicit id/slug, not ambient scope (2026-08-17).
@@ -52,18 +52,20 @@ public static class DcmVizCli
             nodeCode  = node.NodeCode ?? slug.ToUpperInvariant();
             nodeTitle = node.Title ?? slug;
 
-            // Resolve universe slug for output directory
-            universeSlug = node.UniverseId == Guid.Empty ? "glmz"
-                : await db.Universes.AsNoTracking()
-                    .Where(u => u.Id == node.UniverseId)
-                    .Select(u => u.Slug)
-                    .FirstOrDefaultAsync() ?? "glmz";
+            // Output path: explicit --out wins; otherwise the book's own publish folder, beside
+            // its .docx/.epub exports.
+            if (!string.IsNullOrWhiteSpace(outDir)) dir = outDir;
+            else
+            {
+                var (universeSlug, problem) = await UniverseSlugs.ForBookAsync(db.Universes.AsNoTracking(), node);
+                if (problem != null) { Console.Error.WriteLine($"[dcm-viz] {problem} Pass --out <dir> to choose one."); return 1; }
 
-            // Same layout as ManuscriptExportService / DocxExportService: NodeCode-first flat
-            // folder when the node has a code, legacy ancestor-nested fallback otherwise.
-            var root = settings?.GetExportDirectory(universeSlug)
-                       ?? Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
-            (resolvedNodeDir, _) = await ExportPathResolver.ResolveAsync(db, node, root, default);
+                // Same layout as ManuscriptExportService / DocxExportService: NodeCode-first flat
+                // folder when the node has a code, legacy ancestor-nested fallback otherwise.
+                var root = settings?.GetExportDirectory(universeSlug)
+                           ?? Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                (dir, _) = await ExportPathResolver.ResolveAsync(db, node, root, default);
+            }
         }
 
         Console.WriteLine($"[dcm-viz] Book: \"{nodeTitle}\" ({slug})  code={nodeCode}");
@@ -111,9 +113,6 @@ public static class DcmVizCli
         }
         Console.WriteLine();
 
-        // Determine output path: explicit --out wins; otherwise the book's own publish
-        // folder, beside its .docx/.epub exports.
-        var dir = !string.IsNullOrWhiteSpace(outDir) ? outDir : resolvedNodeDir;
         Directory.CreateDirectory(dir);
 
         var outputPath = Path.Combine(dir, $"{nodeCode}-dcm-viz.htm");

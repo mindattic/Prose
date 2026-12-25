@@ -63,6 +63,23 @@ public class UniverseSlugsTests
         entities = new[] { new { id = "class-lich", type = "class", name = "Lich", summary = "A dead mage." } },
     });
 
+    // ── the universe of a book ─────────────────────────────────────────────
+
+    [Test]
+    public async Task A_book_gets_its_own_universes_slug_and_a_missing_universe_is_named()
+    {
+        var id = await SeedAsync("scry-test", "Scry");
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var missing = Guid.CreateVersion7();
+
+        var found = await UniverseSlugs.ForBookAsync(db.Universes, new BookNode { Slug = "a", Title = "A", UniverseId = id });
+        var lost = await UniverseSlugs.ForBookAsync(db.Universes, new BookNode { Slug = "b", NodeCode = "BBB", Title = "B", UniverseId = missing });
+
+        Assert.That(found, Is.EqualTo(((string?)"scry-test", (string?)null)));
+        Assert.That(lost.Slug, Is.Null);
+        Assert.That(lost.Problem, Does.Contain("BBB").And.Contain(missing.ToString()));
+    }
+
     // ── the resolver ───────────────────────────────────────────────────────
 
     [Test]
