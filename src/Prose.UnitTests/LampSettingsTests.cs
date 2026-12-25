@@ -455,6 +455,19 @@ public sealed class LampSettingsTests
         Assert.That(Vault.Load().MaxTokens, Is.EqualTo(2048));
     }
 
+    [Test]
+    public void LoadAndReset_NeverReplaceASharedVaultKey_EvenADisabledOne()
+    {
+        Keys.Add("claude", "vault", "vault-claude");
+        Keys.SetDisabled("claude", "vault", true);
+        WriteLegacy(new JsonObject { ["ApiKey"] = "stored-claude" });
+
+        using var svc = Open();
+        svc.ResetToDefaults();
+
+        Assert.That(Keys.GetKeys("claude").Select(k => k.Value), Does.Contain("vault-claude"));
+    }
+
     // ── Live apply (Vault.Desktop saves while Prose runs) ────────────────────
 
     [Test]

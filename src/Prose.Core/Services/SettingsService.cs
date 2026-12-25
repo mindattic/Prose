@@ -1154,13 +1154,10 @@ public class SettingsService : IDisposable
     }
 
     /// <summary>Reset all settings to the saved defaults snapshot (includes secrets).
-    /// Also overwrites the shared MindAttic credential store <em>and</em> this app's own
-    /// scoped tier (Prose's Vault key assignment) with the reset values, so the next read
-    /// doesn't pick up a stale "first-stop" key from either tier — <see cref="ResolveApiKey"/>
-    /// checks the own-scoped key before the shared store, so leaving it behind would make a
-    /// reset silently no-op for any provider with a Prose-scoped override on file. The shared
-    /// store write intentionally affects every MindAttic app — resetting one app's credentials
-    /// is a fresh slate.</summary>
+    /// A snapshot key becomes Prose's own key again (its Vault key assignment), so the next read
+    /// doesn't keep a later Prose-scoped override; a provider with no snapshot key drops that
+    /// assignment. The shared MindAttic key lists stay the source of truth: a snapshot key only
+    /// seeds a provider that has none and never replaces one.</summary>
     public void ResetToDefaults()
     {
         if (File.Exists(defaultsPath))
@@ -1175,7 +1172,8 @@ public class SettingsService : IDisposable
         vault = ImportFromLegacy(data);
         Interlocked.Increment(ref changeVersion);
         Flush();
-        SyncCredentialStoreFromData();
+        MigrateLegacyCredentialsToSharedStore();
+        ResetOwnKeys();
     }
 
     /// <summary>Reset's version of <see cref="SetOwnKey"/>: an empty value also drops Prose's Vault assignment.</summary>
@@ -1186,30 +1184,8 @@ public class SettingsService : IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
     }
 
-    private void SyncCredentialStoreFromData()
+    private void ResetOwnKeys()
     {
-        MindAtticCredentialStore.SetKey("claude",       data.ApiKey);
-        MindAtticCredentialStore.SetKey("openai",      data.OpenAiApiKey);
-        MindAtticCredentialStore.SetKey("gemini",      data.GeminiApiKey);
-        MindAtticCredentialStore.SetKey("ideogram",    data.IdeogramApiKey);
-        MindAtticCredentialStore.SetKey("fal",         data.FalApiKey);
-        MindAtticCredentialStore.SetKey("stability",   data.StabilityApiKey);
-        MindAtticCredentialStore.SetKey("kling",       data.KlingApiKey);
-        MindAtticCredentialStore.SetKey("runway",      data.RunwayApiKey);
-        MindAtticCredentialStore.SetKey("deepseek",    data.DeepSeekApiKey);
-        MindAtticCredentialStore.SetKey("mistral",     data.MistralApiKey);
-        MindAtticCredentialStore.SetKey("kimi",        data.KimiApiKey);
-        MindAtticCredentialStore.SetKey("perplexity",  data.PerplexityApiKey);
-        MindAtticCredentialStore.SetKey("xai",         data.GrokApiKey);
-        MindAtticCredentialStore.SetKey("groq",        data.GroqApiKey);
-        MindAtticCredentialStore.SetKey("together",    data.TogetherApiKey);
-        MindAtticCredentialStore.SetKey("openrouter",  data.OpenRouterApiKey);
-        MindAtticCredentialStore.SetKey("fireworks",   data.FireworksApiKey);
-        MindAtticCredentialStore.SetKey("cohere",      data.CohereApiKey);
-        MindAtticCredentialStore.SetKey("elevenlabs",  data.ElevenLabsApiKey);
-        MindAtticCredentialStore.SetKey("here-maps",   data.MapApiKey);
-        MindAtticCredentialStore.SetKey("google-maps", data.GoogleMapsApiKey);
-
         ResetOwnKey("claude",       data.ApiKey);
         ResetOwnKey("openai",       data.OpenAiApiKey);
         ResetOwnKey("gemini",       data.GeminiApiKey);
@@ -1245,18 +1221,24 @@ public class SettingsService : IDisposable
         baseline = JsonSerializer.SerializeToNode(data, JsonDefaults.Indented)?.AsObject() ?? new JsonObject();
     }
 
+    // Every stored key, not just the usable ones GetKey returns: SetKey replaces the provider's whole list.
+    private static bool SharedStoreHasKey(string providerId) =>
+        UsesKeyOverrideFolder
+            ? MindAtticCredentialStore.GetKeys(providerId).Count > 0
+            : NamedKeyStore.ForRoamingRoot().GetKeys(providerId).Count > 0;
+
     /// <summary>
     /// One-shot copy of any legacy credentials from Settings.json into the shared
     /// MindAttic credential store at %APPDATA%/MindAttic/LLM/. Idempotent: only writes
-    /// when the shared store has no key for that provider yet, so it never overwrites
-    /// a credential another MindAttic app may have rotated.
+    /// when the shared store has no key at all for that provider (disabled, failed and
+    /// cooling-down keys count), so it never overwrites a credential set in MindAttic Vault.
     /// </summary>
     private void MigrateLegacyCredentialsToSharedStore()
     {
         void MigrateIfMissing(string providerId, string legacyKey)
         {
             if (string.IsNullOrEmpty(legacyKey)) return;
-            if (!string.IsNullOrEmpty(MindAtticCredentialStore.GetKey(providerId))) return;
+            if (SharedStoreHasKey(providerId)) return;
             MindAtticCredentialStore.SetKey(providerId, legacyKey);
         }
 
