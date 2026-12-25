@@ -49,7 +49,7 @@ public static class MoveNodeUniverseCli
             return 1;
         }
 
-        var universe = await db.Universes.FirstOrDefaultAsync(u => u.Slug == toUniverse);
+        var universe = await UniverseSlugs.FindAsync(db.Universes, toUniverse);
         if (universe == null)
         {
             Console.Error.WriteLine($"[move-node-universe] Unknown universe slug '{toUniverse}'. Run 'prose --universe list' to see available universes.");

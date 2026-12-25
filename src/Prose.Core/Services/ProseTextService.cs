@@ -241,11 +241,11 @@ public class ProseTextService
         CancellationToken ct = default)
     {
         var result = new DraftResult { Id = input.Id ?? "" };
-        var slug = NormSlug(universeSlug);
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var universe = await db.Universes.FirstOrDefaultAsync(u => u.Slug == slug, ct);
+        var universe = await UniverseSlugs.FindAsync(db.Universes, universeSlug, ct);
         if (universe == null) { result.Errors.Add($"unknown universe '{universeSlug}'"); return result; }
+        var slug = universe.Slug; // the current slug, also when an old one was given (PRS-T1727)
 
         var about = (input.About ?? new()).Select(s => s.Trim()).Where(s => s.Length > 0).Distinct().ToList();
         var speakers = (input.Speakers ?? new()).Select(s => s.Trim()).Where(s => s.Length > 0).Distinct().ToList();
@@ -817,7 +817,7 @@ public class ProseTextService
         if (input.Schema != null && input.Schema != Schema) yield return $"schema must be '{Schema}'";
         if (string.IsNullOrWhiteSpace(input.Id) || !StableId.IsMatch(input.Id))
             yield return $"id '{input.Id}' is not a stable slug (^[a-z0-9]+(-[a-z0-9]+)*$)";
-        if (!string.IsNullOrWhiteSpace(input.Universe) && NormSlug(input.Universe) != slug)
+        if (!string.IsNullOrWhiteSpace(input.Universe) && !UniverseSlugs.Names(input.Universe, slug))
             yield return $"document is for universe '{input.Universe}', not '{slug}'";
         if (!Kinds.Contains(kind)) { yield return $"kind '{input.Kind}' is not one of {string.Join(", ", Kinds)}"; yield break; }
         if (!KeyPattern.IsMatch(key)) yield return $"key '{key}' is missing or not a valid key (^[A-Za-z0-9][A-Za-z0-9_.:/-]*$)";
@@ -1044,8 +1044,7 @@ public class ProseTextService
 
     private static async Task<Universe?> FindUniverseAsync(ProseDbContext db, string slug, List<string> errors, CancellationToken ct)
     {
-        var norm = NormSlug(slug);
-        var u = await db.Universes.FirstOrDefaultAsync(x => x.Slug == norm, ct);
+        var u = await UniverseSlugs.FindAsync(db.Universes, slug, ct);
         if (u == null) errors.Add($"unknown universe '{slug}'");
         return u;
     }

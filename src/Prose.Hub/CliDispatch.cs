@@ -293,7 +293,7 @@ public static class CliDispatch
     public static bool TryResolveUniverse(string slug, string handlerClass, string? method,
         IEnumerable<UniverseInfo> universes, out Guid? universeId)
     {
-        universeId = universes.FirstOrDefault(u => string.Equals(u.Slug, slug, StringComparison.OrdinalIgnoreCase))?.Id;
+        universeId = UniverseSlugs.Find(universes, slug)?.Id;
         return universeId != null || CreatesItsUniverse.Contains((handlerClass ?? "", method ?? ""));
     }
 

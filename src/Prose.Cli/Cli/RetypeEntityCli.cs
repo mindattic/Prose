@@ -33,7 +33,7 @@ public static class RetypeEntityCli
         Guid universeId;
         await using (var db = await dbFactory.CreateDbContextAsync())
         {
-            universeId = await db.Universes.AsNoTracking().Where(u => u.Slug == universeSlug).Select(u => u.Id).FirstOrDefaultAsync();
+            universeId = (await UniverseSlugs.FindAsync(db.Universes.AsNoTracking(), universeSlug))?.Id ?? Guid.Empty;
             if (universeId == Guid.Empty)
             {
                 Console.Error.WriteLine($"[retype-entity] Unknown universe '{universeSlug}'.");

@@ -34,7 +34,7 @@ public class ProseTextBulkApprovalTests
 
         var seed = await interchange.ImportAsync(JsonSerializer.Serialize(new
         {
-            universe = new { id = "gridgame", name = "GridGame" },
+            universe = new { id = "convergence", name = "GridGame" },
             entities = new object[]
             {
                 new { id = "class-ronin", type = "class", name = "Ronin", summary = "A masterless sword." },
@@ -53,10 +53,10 @@ public class ProseTextBulkApprovalTests
             Text("glossary-burning", "glossary", "glossary:burning", new { term = "Burning", definition = "On fire." }),
         })
         {
-            var r = await svc.DraftAsync("gridgame", json, "agent");
+            var r = await svc.DraftAsync("convergence", json, "agent");
             Assert.That(r.Success, Is.True, r.Id + ": " + string.Join("; ", r.Errors));
         }
-        await outbox.DrainAsync("gridgame"); // the import's own notice
+        await outbox.DrainAsync("convergence"); // the import's own notice
     }
 
     [TearDown]
@@ -70,34 +70,34 @@ public class ProseTextBulkApprovalTests
         JsonSerializer.Serialize(new { id, kind, key, about = about ?? Array.Empty<string>(), speakers = speakers ?? Array.Empty<string>(), payload });
 
     private async Task<string[]> Statuses(string kind) =>
-        (await svc.ListAsync("gridgame", kind: kind, status: "all")).OrderBy(d => d.Id).Select(d => $"{d.Id}:{d.Status}").ToArray();
+        (await svc.ListAsync("convergence", kind: kind, status: "all")).OrderBy(d => d.Id).Select(d => $"{d.Id}:{d.Status}").ToArray();
 
     [Test]
     public async Task Bulk_approve_takes_every_draft_of_one_kind_and_nothing_else()
     {
-        var r = await svc.BulkApproveAsync("gridgame", "description", "ryan");
+        var r = await svc.BulkApproveAsync("convergence", "description", "ryan");
         Assert.That(r.Success, Is.True, string.Join("; ", r.Errors.Concat(r.Refused.SelectMany(x => x.Errors))));
         Assert.That(r.Approved.Select(i => i.Id), Is.EquivalentTo(new[]
             { "description-class-ronin", "description-class-lich", "description-faction-ember" }));
         Assert.That(r.Published, Is.Empty, "approval alone publishes nothing");
 
-        var pulled = await svc.ListAsync("gridgame");
+        var pulled = await svc.ListAsync("convergence");
         Assert.That(pulled.Select(d => d.Kind).Distinct(), Is.EqualTo(new[] { "description" }), "the glossary draft is untouched");
         Assert.That(pulled.All(d => d.Status == "approved" && d.ApprovedBy == "ryan"), Is.True);
         Assert.That(await Statuses("glossary"), Is.EqualTo(new[] { "glossary-burning:draft" }));
-        Assert.That(await outbox.DrainAsync("gridgame"), Is.Empty, "approval sends no notice");
+        Assert.That(await outbox.DrainAsync("convergence"), Is.Empty, "approval sends no notice");
     }
 
     [Test]
     public async Task Key_prefix_and_about_narrow_the_batch()
     {
-        var byPrefix = await svc.BulkApproveAsync("gridgame", "description", "ryan", keyPrefix: "class:", dryRun: true);
+        var byPrefix = await svc.BulkApproveAsync("convergence", "description", "ryan", keyPrefix: "class:", dryRun: true);
         Assert.That(byPrefix.Approved.Select(i => i.Id), Is.EquivalentTo(new[] { "description-class-ronin", "description-class-lich" }));
 
-        var byAbout = await svc.BulkApproveAsync("gridgame", "description", "ryan", about: "faction-ember", dryRun: true);
+        var byAbout = await svc.BulkApproveAsync("convergence", "description", "ryan", about: "faction-ember", dryRun: true);
         Assert.That(byAbout.Approved.Select(i => i.Id), Is.EqualTo(new[] { "description-faction-ember" }));
 
-        var both = await svc.BulkApproveAsync("gridgame", "description", "ryan", keyPrefix: "class:", about: "class-lich");
+        var both = await svc.BulkApproveAsync("convergence", "description", "ryan", keyPrefix: "class:", about: "class-lich");
         Assert.That(both.Approved.Select(i => i.Id), Is.EqualTo(new[] { "description-class-lich" }));
         Assert.That(await Statuses("description"), Is.EqualTo(new[]
             { "description-class-lich:approved", "description-class-ronin:draft", "description-faction-ember:draft" }));
@@ -107,34 +107,34 @@ public class ProseTextBulkApprovalTests
     public async Task Dry_run_lists_the_batch_and_changes_nothing()
     {
         var before = await Statuses("description");
-        var dry = await svc.BulkApproveAsync("gridgame", "description", "ryan", dryRun: true, publish: true);
+        var dry = await svc.BulkApproveAsync("convergence", "description", "ryan", dryRun: true, publish: true);
         Assert.That(dry.DryRun, Is.True);
         Assert.That(dry.Approved, Has.Count.EqualTo(3));
         Assert.That(dry.Published, Has.Count.EqualTo(3), "the dry run shows what --publish would publish");
         Assert.That(await Statuses("description"), Is.EqualTo(before));
-        Assert.That(await outbox.DrainAsync("gridgame"), Is.Empty, "a dry run sends no notice");
+        Assert.That(await outbox.DrainAsync("convergence"), Is.Empty, "a dry run sends no notice");
 
-        await svc.BulkApproveAsync("gridgame", "description", "ryan");
-        var dryPublish = await svc.BulkPublishAsync("gridgame", "description", "ryan", dryRun: true);
+        await svc.BulkApproveAsync("convergence", "description", "ryan");
+        var dryPublish = await svc.BulkPublishAsync("convergence", "description", "ryan", dryRun: true);
         Assert.That(dryPublish.Published, Has.Count.EqualTo(3));
-        Assert.That((await svc.ListAsync("gridgame", status: "published")), Is.Empty);
-        Assert.That(await outbox.DrainAsync("gridgame"), Is.Empty);
+        Assert.That((await svc.ListAsync("convergence", status: "published")), Is.Empty);
+        Assert.That(await outbox.DrainAsync("convergence"), Is.Empty);
     }
 
     [Test]
     public async Task Bulk_calls_are_author_only_and_need_a_known_kind()
     {
-        var noBy = await svc.BulkApproveAsync("gridgame", "description", " ");
+        var noBy = await svc.BulkApproveAsync("convergence", "description", " ");
         Assert.That(noBy.Errors, Has.Some.Contains("approver's name"));
-        var noKind = await svc.BulkApproveAsync("gridgame", "", "ryan");
+        var noKind = await svc.BulkApproveAsync("convergence", "", "ryan");
         Assert.That(noKind.Errors, Has.Some.Contains("needs a kind"));
-        var badKind = await svc.BulkPublishAsync("gridgame", "poem", "ryan");
+        var badKind = await svc.BulkPublishAsync("convergence", "poem", "ryan");
         Assert.That(badKind.Errors, Has.Some.Contains("kind 'poem'"));
-        var noPublisher = await svc.BulkPublishAsync("gridgame", "description", "");
+        var noPublisher = await svc.BulkPublishAsync("convergence", "description", "");
         Assert.That(noPublisher.Errors, Has.Some.Contains("publisher's name"));
         var unknownUniverse = await svc.BulkApproveAsync("nowhere", "description", "ryan");
         Assert.That(unknownUniverse.Errors, Has.Some.Contains("unknown universe"));
-        Assert.That((await svc.ListAsync("gridgame", status: "draft")).Count, Is.EqualTo(4), "a refused request changes nothing");
+        Assert.That((await svc.ListAsync("convergence", status: "draft")).Count, Is.EqualTo(4), "a refused request changes nothing");
     }
 
     [Test]
@@ -148,7 +148,7 @@ public class ProseTextBulkApprovalTests
             await db.SaveChangesAsync();
         }
 
-        var r = await svc.BulkApproveAsync("gridgame", "description", "ryan", publish: true);
+        var r = await svc.BulkApproveAsync("convergence", "description", "ryan", publish: true);
         Assert.That(r.Errors, Is.Empty);
         Assert.That(r.Success, Is.False, "a refusal makes the call unsuccessful");
         Assert.That(r.Refused.Single().Id, Is.EqualTo("description-class-lich"));
@@ -161,35 +161,35 @@ public class ProseTextBulkApprovalTests
     [Test]
     public async Task Publish_batches_send_one_notice_each()
     {
-        var approveAndPublish = await svc.BulkApproveAsync("gridgame", "description", "ryan", keyPrefix: "class:", publish: true);
+        var approveAndPublish = await svc.BulkApproveAsync("convergence", "description", "ryan", keyPrefix: "class:", publish: true);
         Assert.That(approveAndPublish.Published, Has.Count.EqualTo(2));
-        var first = await outbox.DrainAsync("gridgame");
+        var first = await outbox.DrainAsync("convergence");
         Assert.That(first, Has.Count.EqualTo(1));
         Assert.That(first[0].Kind, Is.EqualTo("texts.published"));
         Assert.That(first[0].DataJson, Does.Contain("description-class-ronin").And.Contain("description-class-lich").And.Contain("sha256:"));
 
-        await svc.BulkApproveAsync("gridgame", "description", "ryan");
-        var publish = await svc.BulkPublishAsync("gridgame", "description", "ryan");
+        await svc.BulkApproveAsync("convergence", "description", "ryan");
+        var publish = await svc.BulkPublishAsync("convergence", "description", "ryan");
         Assert.That(publish.Published.Select(i => i.Id), Is.EqualTo(new[] { "description-faction-ember" }), "already published texts are left alone");
-        Assert.That(await outbox.DrainAsync("gridgame"), Has.Count.EqualTo(1));
+        Assert.That(await outbox.DrainAsync("convergence"), Has.Count.EqualTo(1));
 
-        var again = await svc.BulkPublishAsync("gridgame", "description", "ryan");
+        var again = await svc.BulkPublishAsync("convergence", "description", "ryan");
         Assert.That(again.Published, Is.Empty);
-        Assert.That(await outbox.DrainAsync("gridgame"), Is.Empty, "nothing new, no notice");
-        Assert.That((await svc.ListAsync("gridgame", status: "published")).Count, Is.EqualTo(3));
+        Assert.That(await outbox.DrainAsync("convergence"), Is.Empty, "nothing new, no notice");
+        Assert.That((await svc.ListAsync("convergence", status: "published")).Count, Is.EqualTo(3));
     }
 
     [Test]
     public async Task Retired_texts_are_left_out_of_bulk_calls()
     {
-        await svc.ApproveAsync("gridgame", ["description-class-ronin"], "ryan");
-        await svc.RetireAsync("gridgame", ["description-class-ronin"], "ryan");
-        await svc.DraftAsync("gridgame", Text("description-class-ronin", "description", "class:ronin",
+        await svc.ApproveAsync("convergence", ["description-class-ronin"], "ryan");
+        await svc.RetireAsync("convergence", ["description-class-ronin"], "ryan");
+        await svc.DraftAsync("convergence", Text("description-class-ronin", "description", "class:ronin",
             new { @short = "A masterless sword, again." }, about: ["class-ronin"]));
 
-        var r = await svc.BulkApproveAsync("gridgame", "description", "ryan", publish: true);
+        var r = await svc.BulkApproveAsync("convergence", "description", "ryan", publish: true);
         Assert.That(r.Approved.Select(i => i.Id), Does.Not.Contain("description-class-ronin"),
             "bringing a retired text back stays a single, explicit approval");
-        Assert.That((await svc.ListAsync("gridgame", status: "retired")).Single().Id, Is.EqualTo("description-class-ronin"));
+        Assert.That((await svc.ListAsync("convergence", status: "retired")).Single().Id, Is.EqualTo("description-class-ronin"));
     }
 }

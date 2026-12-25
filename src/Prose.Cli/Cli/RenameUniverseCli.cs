@@ -39,15 +39,22 @@ public static class RenameUniverseCli
         var dbFactory = services.GetRequiredService<IDbContextFactory<ProseDbContext>>();
         await using var db = await dbFactory.CreateDbContextAsync();
 
-        var universe = await db.Universes.FirstOrDefaultAsync(u => u.Slug == oldSlug);
+        var universe = await UniverseSlugs.FindAsync(db.Universes, oldSlug);
         if (universe == null)
         {
             Console.Error.WriteLine($"[rename-universe] No universe found with slug '{oldSlug}'. Run 'prose --universe list' to see available slugs.");
             return 1;
         }
 
-        if (!string.Equals(oldSlug, newSlug, StringComparison.OrdinalIgnoreCase))
+        // Compared with the universe's own slug, not the one typed: that may be a retired alias of it (PRS-T1727).
+        if (!string.Equals(universe.Slug, newSlug, StringComparison.OrdinalIgnoreCase))
         {
+            if (UniverseSlugs.RefusalFor(newSlug) is { } refusal)
+            {
+                Console.Error.WriteLine($"[rename-universe] {refusal}.");
+                return 1;
+            }
+
             var clash = await db.Universes.AnyAsync(u => u.Slug == newSlug && u.Id != universe.Id);
             if (clash)
             {

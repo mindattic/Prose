@@ -78,7 +78,7 @@ public class UniverseInterchangeTools
     public async Task<string> GetUniverseEntityImpl(string slug, string entitySlug)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        var universe = await db.Universes.FirstOrDefaultAsync(u => u.Slug == slug.Trim().ToLowerInvariant());
+        var universe = await UniverseSlugs.FindAsync(db.Universes, slug);
         if (universe == null)
             return JsonSerializer.Serialize(new { error = "unknown_universe", slug }, JsonOpts);
 
@@ -114,7 +114,7 @@ public class UniverseInterchangeTools
     public async Task<string> SearchUniverseImpl(string slug, string query)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        var universe = await db.Universes.FirstOrDefaultAsync(u => u.Slug == slug.Trim().ToLowerInvariant());
+        var universe = await UniverseSlugs.FindAsync(db.Universes, slug);
         if (universe == null)
             return JsonSerializer.Serialize(new { error = "unknown_universe", slug }, JsonOpts);
 

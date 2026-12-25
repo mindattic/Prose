@@ -71,7 +71,7 @@ public class SurveyTools(SurveyService surveyService, HubInvoker hub, Prose.Core
             Guid? universeId = null;
             if (!string.IsNullOrWhiteSpace(universeSlug))
             {
-                var match = universe.ListUniverses().FirstOrDefault(u => string.Equals(u.Slug, universeSlug.Trim(), StringComparison.OrdinalIgnoreCase));
+                var match = UniverseSlugs.Find(universe.ListUniverses(), universeSlug);
                 if (match == null) return JsonSerializer.Serialize(new { ok = false, error = $"unknown universe '{universeSlug}'" }, JsonOpts);
                 universeId = match.Id;
             }

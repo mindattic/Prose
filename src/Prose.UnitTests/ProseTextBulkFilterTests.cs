@@ -30,14 +30,14 @@ public class ProseTextBulkFilterTests
 
         var seed = await new UniverseInterchangeService(dbFactory).ImportAsync(JsonSerializer.Serialize(new
         {
-            universe = new { id = "gridgame", name = "GridGame" },
+            universe = new { id = "convergence", name = "GridGame" },
             entities = new object[] { new { id = "character-herald", type = "character", name = "Herald", summary = "A healer." } },
         }));
         Assert.That(seed.Success, Is.True, string.Join("; ", seed.Errors));
 
         // The seed pass: three v1 conversations drafted by the seeder, no batch.
         foreach (var id in new[] { "a", "b", "c" })
-            Assert.That((await svc.DraftAsync("gridgame", Talk(id, "Seed line."), "seeder")).Success, Is.True);
+            Assert.That((await svc.DraftAsync("convergence", Talk(id, "Seed line."), "seeder")).Success, Is.True);
     }
 
     [TearDown]
@@ -59,15 +59,15 @@ public class ProseTextBulkFilterTests
     [Test]
     public async Task A_draft_records_its_batch_and_drafter_and_the_pull_shows_them()
     {
-        var r = await svc.DraftAsync("gridgame", Talk("a", "The v4 line."), " claude ", " v4 ");
+        var r = await svc.DraftAsync("convergence", Talk("a", "The v4 line."), " claude ", " v4 ");
         Assert.That(r.Success, Is.True, string.Join("; ", r.Errors));
 
-        var record = (await svc.GetRecordAsync("gridgame", "conversation-a"))!;
+        var record = (await svc.GetRecordAsync("convergence", "conversation-a"))!;
         Assert.That(record.Head!.Batch, Is.EqualTo("v4"));
         Assert.That(record.Head.CreatedBy, Is.EqualTo("claude"));
         Assert.That(record.Versions.Single(v => v.Version == 1).Batch, Is.Null, "the seed version has no batch");
 
-        var doc = (await svc.GetAsync("gridgame", "conversation-a", 2))!;
+        var doc = (await svc.GetAsync("convergence", "conversation-a", 2))!;
         Assert.That(doc.Batch, Is.EqualTo("v4"));
         Assert.That(doc.DraftedBy, Is.EqualTo("claude"));
     }
@@ -75,11 +75,11 @@ public class ProseTextBulkFilterTests
     [Test]
     public async Task An_unchanged_draft_keeps_its_old_batch_so_a_pass_never_sweeps_in_what_it_did_not_touch()
     {
-        var again = await svc.DraftAsync("gridgame", Talk("b", "Seed line."), "claude", "v4");
+        var again = await svc.DraftAsync("convergence", Talk("b", "Seed line."), "claude", "v4");
         Assert.That(again.Unchanged, Is.True);
-        Assert.That((await svc.GetRecordAsync("gridgame", "conversation-b"))!.Head!.Batch, Is.Null);
+        Assert.That((await svc.GetRecordAsync("convergence", "conversation-b"))!.Head!.Batch, Is.Null);
 
-        var dry = await svc.BulkApproveAsync("gridgame", "conversation", "ryan", dryRun: true,
+        var dry = await svc.BulkApproveAsync("convergence", "conversation", "ryan", dryRun: true,
             filter: new ProseTextService.BulkFilter { Batch = "v4" });
         Assert.That(dry.Approved, Is.Empty);
     }
@@ -87,45 +87,45 @@ public class ProseTextBulkFilterTests
     [Test]
     public async Task A_bad_batch_tag_refuses_the_draft()
     {
-        var r = await svc.DraftAsync("gridgame", Talk("a", "New."), "claude", "v4 rewrite");
+        var r = await svc.DraftAsync("convergence", Talk("a", "New."), "claude", "v4 rewrite");
         Assert.That(r.Success, Is.False);
         Assert.That(r.Errors.Single(), Does.Contain("batch 'v4 rewrite'"));
 
-        var tooLong = await svc.DraftAsync("gridgame", Talk("a", "New."), "claude", new string('x', ProseTextService.MaxBatchLength + 1));
+        var tooLong = await svc.DraftAsync("convergence", Talk("a", "New."), "claude", new string('x', ProseTextService.MaxBatchLength + 1));
         Assert.That(tooLong.Success, Is.False);
     }
 
     [Test]
     public async Task Batch_drafter_and_min_version_each_narrow_bulk_approval_to_the_pass()
     {
-        await svc.DraftAsync("gridgame", Talk("a", "The v4 line for a."), "claude", "v4");
-        await svc.DraftAsync("gridgame", Talk("b", "The v4 line for b."), "claude", "v4");
-        await svc.DraftAsync("gridgame", Talk("c", "A side fix."), "codex");
+        await svc.DraftAsync("convergence", Talk("a", "The v4 line for a."), "claude", "v4");
+        await svc.DraftAsync("convergence", Talk("b", "The v4 line for b."), "claude", "v4");
+        await svc.DraftAsync("convergence", Talk("c", "A side fix."), "codex");
 
-        var all = await svc.BulkApproveAsync("gridgame", "conversation", "ryan", dryRun: true);
+        var all = await svc.BulkApproveAsync("convergence", "conversation", "ryan", dryRun: true);
         Assert.That(Ids(all), Is.EqualTo(new[] { "conversation-a", "conversation-b", "conversation-c" }));
 
-        var byBatch = await svc.BulkApproveAsync("gridgame", "conversation", "ryan", dryRun: true,
+        var byBatch = await svc.BulkApproveAsync("convergence", "conversation", "ryan", dryRun: true,
             filter: new ProseTextService.BulkFilter { Batch = "V4" });
         Assert.That(Ids(byBatch), Is.EqualTo(new[] { "conversation-a", "conversation-b" }), "batch matches case-insensitively");
         Assert.That(byBatch.Batch, Is.EqualTo("V4"), "the result echoes the filter");
 
-        var byDrafter = await svc.BulkApproveAsync("gridgame", "conversation", "ryan", dryRun: true,
+        var byDrafter = await svc.BulkApproveAsync("convergence", "conversation", "ryan", dryRun: true,
             filter: new ProseTextService.BulkFilter { DraftedBy = "codex" });
         Assert.That(Ids(byDrafter), Is.EqualTo(new[] { "conversation-c" }));
 
-        var both = await svc.BulkApproveAsync("gridgame", "conversation", "ryan", dryRun: true,
+        var both = await svc.BulkApproveAsync("convergence", "conversation", "ryan", dryRun: true,
             filter: new ProseTextService.BulkFilter { Batch = "v4", DraftedBy = "codex" });
         Assert.That(both.Approved, Is.Empty, "filters combine");
 
-        var v2Up = await svc.BulkApproveAsync("gridgame", "conversation", "ryan", dryRun: true,
+        var v2Up = await svc.BulkApproveAsync("convergence", "conversation", "ryan", dryRun: true,
             filter: new ProseTextService.BulkFilter { MinVersion = 2 });
         Assert.That(v2Up.Approved, Has.Count.EqualTo(3));
 
-        var approved = await svc.BulkApproveAsync("gridgame", "conversation", "ryan",
+        var approved = await svc.BulkApproveAsync("convergence", "conversation", "ryan",
             filter: new ProseTextService.BulkFilter { Batch = "v4", DraftedBy = "claude" });
         Assert.That(approved.Success, Is.True);
-        var statuses = (await svc.ListAsync("gridgame", kind: "conversation", status: "all"))
+        var statuses = (await svc.ListAsync("convergence", kind: "conversation", status: "all"))
             .OrderBy(d => d.Id).Select(d => $"{d.Id}:{d.Status}").ToArray();
         Assert.That(statuses, Is.EqualTo(new[] { "conversation-a:approved", "conversation-b:approved", "conversation-c:draft" }));
     }
@@ -133,9 +133,9 @@ public class ProseTextBulkFilterTests
     [Test]
     public async Task Min_version_leaves_out_the_untouched_seed_drafts()
     {
-        await svc.DraftAsync("gridgame", Talk("a", "Rewritten."), "claude");
+        await svc.DraftAsync("convergence", Talk("a", "Rewritten."), "claude");
 
-        var r = await svc.BulkApproveAsync("gridgame", "conversation", "ryan", dryRun: true,
+        var r = await svc.BulkApproveAsync("convergence", "conversation", "ryan", dryRun: true,
             filter: new ProseTextService.BulkFilter { MinVersion = 2 });
         Assert.That(Ids(r), Is.EqualTo(new[] { "conversation-a" }));
     }
@@ -143,12 +143,12 @@ public class ProseTextBulkFilterTests
     [Test]
     public async Task Since_keeps_only_versions_drafted_at_or_after_the_time()
     {
-        var future = await svc.BulkApproveAsync("gridgame", "conversation", "ryan", dryRun: true,
+        var future = await svc.BulkApproveAsync("convergence", "conversation", "ryan", dryRun: true,
             filter: new ProseTextService.BulkFilter { Since = DateTime.UtcNow.AddHours(1).ToString("O") });
         Assert.That(future.Approved, Is.Empty);
         Assert.That(future.DraftedSince, Is.Not.Null);
 
-        var past = await svc.BulkApproveAsync("gridgame", "conversation", "ryan", dryRun: true,
+        var past = await svc.BulkApproveAsync("convergence", "conversation", "ryan", dryRun: true,
             filter: new ProseTextService.BulkFilter { Since = "2020-01-01" });
         Assert.That(past.Approved, Has.Count.EqualTo(3));
     }
@@ -156,25 +156,25 @@ public class ProseTextBulkFilterTests
     [Test]
     public async Task A_malformed_filter_is_a_request_error_that_changes_nothing()
     {
-        var badSince = await svc.BulkApproveAsync("gridgame", "conversation", "ryan",
+        var badSince = await svc.BulkApproveAsync("convergence", "conversation", "ryan",
             filter: new ProseTextService.BulkFilter { Since = "last tuesday" });
         Assert.That(badSince.Errors.Single(), Does.Contain("since 'last tuesday'"));
         Assert.That(badSince.Approved, Is.Empty);
 
-        var badVersion = await svc.BulkApproveAsync("gridgame", "conversation", "ryan",
+        var badVersion = await svc.BulkApproveAsync("convergence", "conversation", "ryan",
             filter: new ProseTextService.BulkFilter { MinVersion = 0 });
         Assert.That(badVersion.Errors.Single(), Does.Contain("minVersion"));
 
-        Assert.That((await svc.ListAsync("gridgame", status: "approved")), Is.Empty);
+        Assert.That((await svc.ListAsync("convergence", status: "approved")), Is.Empty);
     }
 
     [Test]
     public async Task Bulk_publish_takes_the_same_filters()
     {
-        await svc.DraftAsync("gridgame", Talk("a", "The v4 line for a."), "claude", "v4");
-        await svc.BulkApproveAsync("gridgame", "conversation", "ryan");
+        await svc.DraftAsync("convergence", Talk("a", "The v4 line for a."), "claude", "v4");
+        await svc.BulkApproveAsync("convergence", "conversation", "ryan");
 
-        var r = await svc.BulkPublishAsync("gridgame", "conversation", "ryan", dryRun: true,
+        var r = await svc.BulkPublishAsync("convergence", "conversation", "ryan", dryRun: true,
             filter: new ProseTextService.BulkFilter { Batch = "v4" });
         Assert.That(r.Published.Select(i => i.Id), Is.EqualTo(new[] { "conversation-a" }));
     }

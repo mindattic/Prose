@@ -77,7 +77,7 @@ public static class CorobsBenchCli
 
         var dbFactory = services.GetRequiredService<IDbContextFactory<ProseDbContext>>();
         await using var db = await dbFactory.CreateDbContextAsync();
-        var u = await db.Universes.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(x => x.Slug == universe);
+        var u = await UniverseSlugs.FindAsync(db.Universes.IgnoreQueryFilters().AsNoTracking(), universe);
         if (u is null) { Console.Error.WriteLine($"[corobs] universe not found: {universe}"); return 1; }
 
         Node? anchor;

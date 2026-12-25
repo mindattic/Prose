@@ -59,7 +59,7 @@ public class UniverseTools
         // explicitly scoped forever). The MCP session remembers the choice itself (HubInvoker) and
         // sends it on each later call. Report the matched slug: CurrentSlug still reads this
         // call's forwarded (previous) scope.
-        var match = universe.ListUniverses().FirstOrDefault(u => string.Equals(u.Slug, slug, StringComparison.OrdinalIgnoreCase));
+        var match = UniverseSlugs.Find(universe.ListUniverses(), slug);
         if (match == null)
             return JsonSerializer.Serialize(new { error = "unknown_universe", slug, hint = "call list_universes for valid slugs" }, JsonOpts);
         return JsonSerializer.Serialize(new { ok = true, current = match.Slug }, JsonOpts);

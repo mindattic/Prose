@@ -47,6 +47,12 @@ public static class CreateUniverseCli
             return 1;
         }
 
+        if (UniverseSlugs.RefusalFor(slug) is { } refusal)
+        {
+            Console.Error.WriteLine($"[create-universe] {refusal}.");
+            return 1;
+        }
+
         var maxSortKey = await db.Universes.MaxAsync(u => (double?)u.SortKey) ?? 0;
 
         var universe = new Universe

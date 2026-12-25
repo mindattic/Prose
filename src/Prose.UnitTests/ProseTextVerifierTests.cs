@@ -35,7 +35,7 @@ public class ProseTextVerifierTests
 
         var seed = await new UniverseInterchangeService(dbFactory).ImportAsync(JsonSerializer.Serialize(new
         {
-            universe = new { id = "gridgame", name = "GridGame" },
+            universe = new { id = "convergence", name = "GridGame" },
             entities = new object[]
             {
                 new { id = "class-ronin", type = "class", name = "Ronin", summary = "A masterless sword." },
@@ -64,7 +64,7 @@ public class ProseTextVerifierTests
 
     private async Task<ProseTextService.DraftResult> Draft(string json)
     {
-        var r = await svc.DraftAsync("gridgame", json, "agent");
+        var r = await svc.DraftAsync("convergence", json, "agent");
         Assert.That(r.Success, Is.True, r.Id + ": " + string.Join("; ", r.Errors));
         return r;
     }
@@ -78,17 +78,17 @@ public class ProseTextVerifierTests
     public async Task Context_is_optional_round_trips_and_is_part_of_the_version()
     {
         var plain = await Draft(Text("crawl-prologue", "crawl", "crawl:prologue", new { title = "Prologue", paragraphs = new[] { "Once." } }));
-        Assert.That((await svc.GetAsync("gridgame", "crawl-prologue"))!.Context, Is.Null, "no context stays no context");
+        Assert.That((await svc.GetAsync("convergence", "crawl-prologue"))!.Context, Is.Null, "no context stays no context");
 
         var placed = await Draft(Text("crawl-prologue", "crawl", "crawl:prologue", new { title = "Prologue", paragraphs = new[] { "Once." } },
             context: new { place = "place-arkgrave", chapter = "act-1", order = 10, trigger = "stage:1/start" }));
         Assert.That(placed.Version, Is.EqualTo(plain.Version + 1), "a context change alone is a new version");
 
-        var doc = (await svc.GetAsync("gridgame", "crawl-prologue", placed.Version))!;
+        var doc = (await svc.GetAsync("convergence", "crawl-prologue", placed.Version))!;
         Assert.That(doc.Context!.Place, Is.EqualTo("place-arkgrave"));
         Assert.That(doc.Context.Order, Is.EqualTo(10));
         Assert.That(doc.Context.Chapter, Is.EqualTo("act-1"));
-        Assert.That(doc.Hash, Is.EqualTo((await svc.GetAsync("gridgame", "crawl-prologue", plain.Version))!.Hash),
+        Assert.That(doc.Hash, Is.EqualTo((await svc.GetAsync("convergence", "crawl-prologue", plain.Version))!.Hash),
             "the hash covers the payload only");
 
         var again = await Draft(Text("crawl-prologue", "crawl", "crawl:prologue", new { title = "Prologue", paragraphs = new[] { "Once." } },
@@ -99,12 +99,12 @@ public class ProseTextVerifierTests
     [Test]
     public async Task A_malformed_context_or_an_unknown_place_is_refused()
     {
-        var bad = await svc.DraftAsync("gridgame", Text("crawl-x", "crawl", "crawl:x", new { title = "X", paragraphs = new[] { "Y" } },
+        var bad = await svc.DraftAsync("convergence", Text("crawl-x", "crawl", "crawl:x", new { title = "X", paragraphs = new[] { "Y" } },
             context: new { place = "Arkgrave", order = "ten", when = "now" }));
         Assert.That(bad.Success, Is.False);
         Assert.That(string.Join("\n", bad.Errors), Does.Contain("context.place").And.Contain("context.order").And.Contain("context.when"));
 
-        var unknown = await svc.DraftAsync("gridgame", Text("crawl-x", "crawl", "crawl:x", new { title = "X", paragraphs = new[] { "Y" } },
+        var unknown = await svc.DraftAsync("convergence", Text("crawl-x", "crawl", "crawl:x", new { title = "X", paragraphs = new[] { "Y" } },
             context: new { place = "place-nowhere" }));
         Assert.That(string.Join("\n", unknown.Errors), Does.Contain("place-nowhere"));
     }
@@ -152,7 +152,7 @@ public class ProseTextVerifierTests
     public async Task A_live_text_that_canon_retired_under_it_is_found_on_reverification()
     {
         await Draft(Text("description-class-lich", "description", "class:lich", new { @short = "A dead mage." }, about: ["class-lich"]));
-        var approved = await svc.ApproveAsync("gridgame", ["description-class-lich"], "ryan");
+        var approved = await svc.ApproveAsync("convergence", ["description-class-lich"], "ryan");
         Assert.That(approved.Success, Is.True);
         Assert.That(approved.Findings.Where(f => f.Family == "CANON"), Is.Empty);
 
@@ -163,10 +163,10 @@ public class ProseTextVerifierTests
             await db.SaveChangesAsync();
         }
 
-        var r = await verifier.VerifyAsync("gridgame", ["description-class-lich"]);
+        var r = await verifier.VerifyAsync("convergence", ["description-class-lich"]);
         var retired = r.Findings.Single(f => f.Code == "retired-entity");
         Assert.That(retired.Severity, Is.EqualTo(FindingSeverity.High));
-        Assert.That((await svc.GetAsync("gridgame", "description-class-lich"))!.Status, Is.EqualTo("approved"),
+        Assert.That((await svc.GetAsync("convergence", "description-class-lich"))!.Status, Is.EqualTo("approved"),
             "a finding never demotes an approved text (RFC 0009)");
     }
 
@@ -189,7 +189,7 @@ public class ProseTextVerifierTests
         Assert.That(r.Findings.Where(f => f.Family == "OBLIGATION").All(f => f.Category == FindingCategory.NarrativeObligation), Is.True);
 
         await Draft(Text("description-faction-ember", "description", "faction:ember", new { @short = "The red rivers." }, about: ["faction-ember"]));
-        var again = await verifier.VerifyAsync("gridgame", ["quest-ember"]);
+        var again = await verifier.VerifyAsync("convergence", ["quest-ember"]);
         Assert.That(again.Findings.Where(f => f.Code == "undescribed"), Is.Empty, "a description pays the referent off");
     }
 
@@ -239,20 +239,20 @@ public class ProseTextVerifierTests
     public async Task Findings_are_filed_per_version_a_dismissal_sticks_and_a_fix_clears_them()
     {
         var v1 = await Draft(Text("quest-x", "quest", "quest:x", new { title = "X", brief = "Go." }));
-        var filed = verifier.ListFindingRows("gridgame", "quest-x");
+        var filed = verifier.ListFindingRows("convergence", "quest-x");
         var row = filed.Single(f => f.Summary.Contains("[quest-unresolved]"));
         Assert.That(row.Version, Is.EqualTo(v1.Version));
-        Assert.That(findings.List(filePathPrefix: ProseTextVerifier.PathFor("gridgame", "quest-x", v1.Version)).Single().SuggestedFix,
+        Assert.That(findings.List(filePathPrefix: ProseTextVerifier.PathFor("convergence", "quest-x", v1.Version)).Single().SuggestedFix,
             Is.Null, "a finding describes; it never instructs");
 
         findings.SetStatus(row.Id, FindingStatus.Dismissed);
-        await verifier.VerifyAsync("gridgame", ["quest-x"]);
-        Assert.That(verifier.ListFindingRows("gridgame", "quest-x").Single(f => f.Id == row.Id).Status, Is.EqualTo("Dismissed"),
+        await verifier.VerifyAsync("convergence", ["quest-x"]);
+        Assert.That(verifier.ListFindingRows("convergence", "quest-x").Single(f => f.Id == row.Id).Status, Is.EqualTo("Dismissed"),
             "the author's dismissal survives re-verification");
 
         var v2 = await Draft(Text("quest-x", "quest", "quest:x", new { title = "X", brief = "Go.", complete = "Gone." }));
         Assert.That(v2.Findings.Where(f => f.Code == "quest-unresolved"), Is.Empty);
-        Assert.That(verifier.ListFindingRows("gridgame", "quest-x", FindingStatus.New)
+        Assert.That(verifier.ListFindingRows("convergence", "quest-x", FindingStatus.New)
             .Where(f => f.Version == v2.Version && f.Summary.Contains("[quest-unresolved]")), Is.Empty);
     }
 
@@ -266,7 +266,7 @@ public class ProseTextVerifierTests
         }, speakers: ["$hero"]));
         Assert.That(r.Findings.Any(f => f.Severity == FindingSeverity.High), Is.True);
 
-        var bulk = await svc.BulkApproveAsync("gridgame", "conversation", "ryan");
+        var bulk = await svc.BulkApproveAsync("convergence", "conversation", "ryan");
         Assert.That(bulk.Approved.Select(a => a.Id), Is.EqualTo(new[] { "conversation-stuck" }));
         Assert.That(bulk.Findings.Any(f => f.Code == "no-ending"), Is.True, "approval reports what was found, and approves anyway");
     }
@@ -274,8 +274,8 @@ public class ProseTextVerifierTests
     [Test]
     public void Text_finding_paths_parse_back()
     {
-        Assert.That(ProseTextVerifier.ParsePath("text:gridgame/crawl-prologue#v3"), Is.EqualTo(("gridgame", "crawl-prologue", (int?)3)));
-        Assert.That(ProseTextVerifier.ParsePath("text:gridgame/crawl-prologue"), Is.EqualTo(("gridgame", "crawl-prologue", (int?)null)));
+        Assert.That(ProseTextVerifier.ParsePath("text:convergence/crawl-prologue#v3"), Is.EqualTo(("convergence", "crawl-prologue", (int?)3)));
+        Assert.That(ProseTextVerifier.ParsePath("text:convergence/crawl-prologue"), Is.EqualTo(("convergence", "crawl-prologue", (int?)null)));
         Assert.That(ProseTextVerifier.ParsePath("node:bcoda"), Is.Null);
     }
 }

@@ -91,8 +91,7 @@ public class NounConsistencyTools(
         await using var db = await dbFactory.CreateDbContextAsync();
 
         var targetSlug = (universeSlug ?? "glmz").ToLowerInvariant();
-        var universe = await db.Universes.AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Slug == targetSlug);
+        var universe = await UniverseSlugs.FindAsync(db.Universes.AsNoTracking(), targetSlug);
         if (universe == null)
             return JsonSerializer.Serialize(new { ok = false, error = $"Universe '{targetSlug}' not found." }, JsonOpts);
 
@@ -103,7 +102,7 @@ public class NounConsistencyTools(
             id             = rule.Id,
             deprecatedName = rule.DeprecatedName,
             canonicalName  = rule.CanonicalName,
-            universe       = targetSlug,
+            universe       = universe.Slug,
         }, JsonOpts);
     }
 
@@ -121,8 +120,7 @@ public class NounConsistencyTools(
         if (!string.IsNullOrWhiteSpace(universeSlug))
         {
             await using var db = await dbFactory.CreateDbContextAsync();
-            var u = await db.Universes.AsNoTracking()
-                .FirstOrDefaultAsync(x => x.Slug == universeSlug.ToLowerInvariant());
+            var u = await UniverseSlugs.FindAsync(db.Universes.AsNoTracking(), universeSlug);
             if (u == null)
                 return JsonSerializer.Serialize(new { ok = false, error = $"Universe '{universeSlug}' not found." }, JsonOpts);
             universeId = u.Id;

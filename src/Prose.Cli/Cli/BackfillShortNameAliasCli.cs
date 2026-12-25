@@ -43,8 +43,7 @@ public static class BackfillShortNameAliasCli
         Guid? universeId = null;
         if (universeSlug != null)
         {
-            universeId = await db.Set<Universe>().AsNoTracking()
-                .Where(u => u.Slug == universeSlug).Select(u => (Guid?)u.Id).FirstOrDefaultAsync();
+            universeId = (await Prose.Core.Services.UniverseSlugs.FindAsync(db.Set<Universe>().AsNoTracking(), universeSlug))?.Id;
             if (universeId == null)
             {
                 Console.Error.WriteLine($"[backfill-short-name-alias] Unknown universe slug '{universeSlug}'.");

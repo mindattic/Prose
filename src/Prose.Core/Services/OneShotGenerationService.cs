@@ -127,8 +127,7 @@ public class OneShotGenerationService(
         string universeSlug = universeContext.CurrentSlug;
         if (!string.IsNullOrWhiteSpace(req.Universe))
         {
-            var match = universeContext.ListUniverses()
-                .FirstOrDefault(u => string.Equals(u.Slug, req.Universe, StringComparison.OrdinalIgnoreCase));
+            var match = UniverseSlugs.Find(universeContext.ListUniverses(), req.Universe);
             if (match == null)
                 throw new InvalidOperationException($"Unknown universe '{req.Universe}'.");
             universeId = match.Id;

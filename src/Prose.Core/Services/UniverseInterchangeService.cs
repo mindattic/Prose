@@ -245,8 +245,16 @@ public class UniverseInterchangeService
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
         var universe = await FindOrCreateUniverseAsync(db, slug, file.Universe, ct);
+        if (universe.row == null)
+        {
+            result.Errors.Add(UniverseSlugs.RefusalFor(slug)!);
+            return result;
+        }
         result.UniverseCreated = universe.createdNow;
         var universeId = universe.row.Id;
+        // An old slug (PRS-T1727) found the renamed universe: everything from here on names it by its current slug.
+        result.UniverseSlug = slug = universe.row.Slug;
+        DropRetiredName(file.Universe, universe.row);
 
         await UpsertUniverseSourceAsync(db, universeId, file.Universe, ct);
         if (file.Source is { ValueKind: JsonValueKind.Object } source)
@@ -549,7 +557,7 @@ public class UniverseInterchangeService
     /// excluded — they are bookkeeping for dangling relations, not real file content.</summary>
     public async Task<string> ExportAsync(string universeSlug, CancellationToken ct = default)
     {
-        var (_, json) = await ExportCoreAsync(universeSlug, ct);
+        var (_, _, json) = await ExportCoreAsync(universeSlug, ct);
         return json;
     }
 
@@ -557,12 +565,11 @@ public class UniverseInterchangeService
     /// latter can log the entity count from the file it just built instead of re-deserializing
     /// the whole export JSON (each entity carries its full stored Record.Json verbatim, so that
     /// used to cost a full parse of the entire interchange file purely to print a count).</summary>
-    private async Task<(InterchangeFile File, string Json)> ExportCoreAsync(string universeSlug, CancellationToken ct)
+    private async Task<(string Slug, InterchangeFile File, string Json)> ExportCoreAsync(string universeSlug, CancellationToken ct)
     {
-        var slug = universeSlug.Trim().ToLowerInvariant();
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
-        var universe = await db.Universes.FirstOrDefaultAsync(u => u.Slug == slug, ct)
+        var universe = await UniverseSlugs.FindAsync(db.Universes, universeSlug, ct)
             ?? throw new InvalidOperationException($"Unknown universe slug '{universeSlug}'.");
 
         var entities = await db.Entities.IgnoreQueryFilters()
@@ -659,6 +666,7 @@ public class UniverseInterchangeService
             Logline = universe.Description,
             Rules = ParseWorldFactsAsRules(universe.WorldFacts),
         };
+        DropRetiredName(universeBlock, universe); // the stored block may predate the universe's rename
 
         var sourceJson = await db.Settings.IgnoreQueryFilters()
             .Where(s => s.Key == SourceSettingKey && s.UniverseId == universe.Id)
@@ -670,7 +678,7 @@ public class UniverseInterchangeService
 
         var file = new InterchangeFile { Universe = universeBlock, Source = sourceBlock, Entities = outEntities };
 
-        return (file, JsonSerializer.Serialize(file, JsonOpts));
+        return (universe.Slug, file, JsonSerializer.Serialize(file, JsonOpts));
     }
 
     /// <summary>Export <paramref name="universeSlug"/> and write it to <paramref name="path"/>,
@@ -682,7 +690,7 @@ public class UniverseInterchangeService
     /// should go through this method instead of ExportAsync + a manual File.WriteAllTextAsync.</summary>
     public async Task ExportToFileAsync(string universeSlug, string path, CancellationToken ct = default)
     {
-        var (file, json) = await ExportCoreAsync(universeSlug, ct);
+        var (slug, file, json) = await ExportCoreAsync(universeSlug, ct);
         await ProseArtifacts.WriteTextAsync(path, json, ProseArtifacts.Overwrite, ct);
 
         if (outbox != null)
@@ -690,7 +698,6 @@ public class UniverseInterchangeService
             try
             {
                 var count = file.Entities.Count;
-                var slug = universeSlug.Trim().ToLowerInvariant();
                 await outbox.EnqueueAsync(slug, "interchange-export",
                     $"Universe '{slug}' exported: {count} entities. Fresh snapshot available.",
                     ct: ct);
@@ -701,11 +708,23 @@ public class UniverseInterchangeService
 
     // ── Universe row ────────────────────────────────────────────────────────
 
-    private static async Task<(Universe row, bool createdNow)> FindOrCreateUniverseAsync(
+    /// <summary>A file exported before its universe was renamed still carries the old id and name. Both become the
+    /// universe's own, so the old name is neither stored nor exported again (PRS-T1727).</summary>
+    private static void DropRetiredName(InterchangeUniverse block, Universe row)
+    {
+        if (!UniverseSlugs.IsAliasOf(block.Id, row.Slug)) return;
+        block.Id = row.Slug;
+        block.Name = row.Name;
+    }
+
+    /// <summary>The universe the slug (or a retired alias of it) names, or a new one. A null row: no universe has the
+    /// slug and it is a retired alias, which is never created (<see cref="UniverseSlugs.RefusalFor"/>).</summary>
+    private static async Task<(Universe? row, bool createdNow)> FindOrCreateUniverseAsync(
         ProseDbContext db, string slug, InterchangeUniverse u, CancellationToken ct)
     {
-        var existing = await db.Universes.FirstOrDefaultAsync(x => x.Slug == slug, ct);
+        var existing = await UniverseSlugs.FindAsync(db.Universes, slug, ct);
         if (existing != null) return (existing, false);
+        if (UniverseSlugs.RefusalFor(slug) != null) return (null, false);
 
         var maxSort = await db.Universes.MaxAsync(x => (double?)x.SortKey, ct) ?? 0;
         var created = new Universe

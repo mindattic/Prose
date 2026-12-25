@@ -27,8 +27,7 @@ public class BarksExportService(
 
     public async Task<ExportResult> ExportAsync(string universeSlug, string? nodeRef = null, CancellationToken ct = default)
     {
-        var match = universeContext.ListUniverses()
-            .FirstOrDefault(u => string.Equals(u.Slug, universeSlug, StringComparison.OrdinalIgnoreCase));
+        var match = UniverseSlugs.Find(universeContext.ListUniverses(), universeSlug);
         if (match == null)
             throw new InvalidOperationException($"Unknown universe '{universeSlug}'.");
 

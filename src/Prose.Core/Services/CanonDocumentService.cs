@@ -58,11 +58,7 @@ public class CanonDocumentService
         if (wellKnown != null) return wellKnown;
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var slug = universeSlug.ToLowerInvariant();
-        return await db.Universes.IgnoreQueryFilters()
-            .Where(u => u.Slug.ToLower() == slug)
-            .Select(u => (Guid?)u.Id)
-            .FirstOrDefaultAsync(ct);
+        return (await UniverseSlugs.FindAsync(db.Universes.IgnoreQueryFilters().AsNoTracking(), universeSlug, ct))?.Id;
     }
 
     // ── Get a full assembled document from DB sections ───────────────────────

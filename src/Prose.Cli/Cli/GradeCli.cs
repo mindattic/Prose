@@ -63,7 +63,7 @@ public static class GradeCli
         }
         else
         {
-            var u = await db.Universes.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(x => x.Slug == universe);
+            var u = await UniverseSlugs.FindAsync(db.Universes.IgnoreQueryFilters().AsNoTracking(), universe);
             if (u is null) { Console.Error.WriteLine($"[grade] universe not found: {universe}"); return 1; }
             universeId = u.Id; code = u.Slug.ToUpperInvariant();
             books = await db.Nodes.IgnoreQueryFilters().AsNoTracking().OfType<BookNode>()

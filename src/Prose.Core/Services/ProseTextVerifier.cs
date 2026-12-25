@@ -115,6 +115,7 @@ public class ProseTextVerifier
         var result = new VerifyResult { Universe = (universeSlug ?? "").Trim().ToLowerInvariant() };
         var corpus = await LoadCorpusAsync(result.Universe, result.Errors, ct);
         if (corpus == null) return result;
+        result.Universe = corpus.Universe; // finding paths use the current slug, also when an old one was given (PRS-T1727)
 
         var wanted = ids is { Count: > 0 } ? ids.ToHashSet(StringComparer.Ordinal) : null;
         if (wanted != null)
@@ -153,7 +154,9 @@ public class ProseTextVerifier
     /// <summary>The findings filed on a universe's texts, or on one text (every version), newest first within severity.</summary>
     public IReadOnlyList<Finding> ListFindings(string universeSlug, string? id = null, FindingStatus? status = null, int limit = 500)
     {
-        var slug = (universeSlug ?? "").Trim().ToLowerInvariant();
+        string slug;
+        using (var db = dbFactory.CreateDbContext())
+            slug = UniverseSlugs.Find(db.Universes.AsNoTracking(), universeSlug)?.Slug ?? UniverseSlugs.Normalize(universeSlug);
         var prefix = string.IsNullOrWhiteSpace(id) ? PathForUniverse(slug) : PathFor(slug, id.Trim());
         return findings.List(status, limit, prefix);
     }
@@ -282,7 +285,7 @@ public class ProseTextVerifier
     private async Task<Corpus?> LoadCorpusAsync(string slug, List<string> errors, CancellationToken ct)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var universe = await db.Universes.FirstOrDefaultAsync(u => u.Slug == slug, ct);
+        var universe = await UniverseSlugs.FindAsync(db.Universes, slug, ct);
         if (universe == null) { errors.Add($"unknown universe '{slug}'"); return null; }
 
         var entities = await db.Entities.IgnoreQueryFilters().AsNoTracking()
@@ -331,9 +334,8 @@ public class ProseTextVerifier
     public async Task<List<string>> GetOutcomeNodesAsync(string universeSlug, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var slug = (universeSlug ?? "").Trim().ToLowerInvariant();
-        var universe = await db.Universes.FirstOrDefaultAsync(u => u.Slug == slug, ct)
-            ?? throw new InvalidOperationException($"unknown universe '{slug}'");
+        var universe = await UniverseSlugs.FindAsync(db.Universes, universeSlug, ct)
+            ?? throw new InvalidOperationException($"unknown universe '{UniverseSlugs.Normalize(universeSlug)}'");
         return (await ReadOutcomeNodesAsync(db, universe.Id, ct)).OrderBy(n => n, StringComparer.Ordinal).ToList();
     }
 
@@ -348,9 +350,8 @@ public class ProseTextVerifier
             throw new InvalidOperationException($"not a node name: {string.Join(", ", bad.Select(b => $"'{b}'"))}");
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var slug = (universeSlug ?? "").Trim().ToLowerInvariant();
-        var universe = await db.Universes.FirstOrDefaultAsync(u => u.Slug == slug, ct)
-            ?? throw new InvalidOperationException($"unknown universe '{slug}'");
+        var universe = await UniverseSlugs.FindAsync(db.Universes, universeSlug, ct)
+            ?? throw new InvalidOperationException($"unknown universe '{UniverseSlugs.Normalize(universeSlug)}'");
         var row = await db.Settings.IgnoreQueryFilters()
             .FirstOrDefaultAsync(s => s.Key == OutcomeNodesSettingKey && s.UniverseId == universe.Id, ct);
         if (clean.Count == 0)

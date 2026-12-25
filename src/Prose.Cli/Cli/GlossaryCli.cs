@@ -29,8 +29,7 @@ public static class GlossaryCli
         await using var db = await dbFactory.CreateDbContextAsync();
         var universes = string.IsNullOrWhiteSpace(universeSlug)
             ? await db.Universes.IgnoreQueryFilters().Where(u => u.Id != Universe.SharedId).ToListAsync()
-            : await db.Universes.IgnoreQueryFilters()
-                .Where(u => u.Slug == universeSlug.ToLowerInvariant()).ToListAsync();
+            : await UniverseSlugs.FindAsync(db.Universes.IgnoreQueryFilters(), universeSlug) is { } named ? [named] : [];
 
         if (universes.Count == 0)
         {

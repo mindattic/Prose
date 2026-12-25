@@ -3476,7 +3476,7 @@ static IServiceProvider Finalize(IServiceProvider sp)
     // "Unacceptable" per user directive 2026-08-01: fail loud, never fail quiet.
     var requested = UniverseBootstrap.RequestedSlug ?? Environment.GetEnvironmentVariable("PROSE_UNIVERSE");
     if (!string.IsNullOrWhiteSpace(requested)
-        && !string.Equals(universe.CurrentSlug, requested, StringComparison.OrdinalIgnoreCase))
+        && !UniverseSlugs.Names(requested, universe.CurrentSlug)) // a retired slug of the current universe is fine (PRS-T1727)
     {
         var known = string.Join(", ", universe.ListUniverses().Select(u => u.Slug));
         Console.Error.WriteLine(

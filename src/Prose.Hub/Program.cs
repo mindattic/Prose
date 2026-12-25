@@ -495,12 +495,7 @@ if (string.IsNullOrEmpty(hubApiKeySettings.HubApiKey))
     Console.WriteLine("[hub] Generated a new Hub API key (Settings.json) — Cli/Mcp on this machine pick it up automatically.");
 }
 
-Guid? ResolveUniverseId(string slug)
-{
-    foreach (var u in uc.ListUniverses())
-        if (string.Equals(u.Slug, slug, StringComparison.OrdinalIgnoreCase)) return u.Id;
-    return null;
-}
+Guid? ResolveUniverseId(string slug) => UniverseSlugs.Find(uc.ListUniverses(), slug)?.Id;
 
 static Guid DocSessionKey(string? s) =>
     new(System.Security.Cryptography.MD5.HashData(System.Text.Encoding.UTF8.GetBytes("hub-doc:" + (s ?? ""))));

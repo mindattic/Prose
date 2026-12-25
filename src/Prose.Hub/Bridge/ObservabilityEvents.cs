@@ -93,7 +93,7 @@ public sealed class ObservabilityEvents(
     /// </summary>
     internal IReadOnlyList<string>? Subscribe(HostSession session, string slug)
     {
-        var known = universeContext.ListUniverses().FirstOrDefault(u => string.Equals(u.Slug, slug, StringComparison.OrdinalIgnoreCase))?.Slug;
+        var known = UniverseSlugs.Find(universeContext.ListUniverses(), slug)?.Slug;
         if (known is null) return null;
 
         bool firstForSession;

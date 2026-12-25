@@ -58,8 +58,7 @@ public static class BackfillCharacterRelationshipsCli
         if (!string.IsNullOrWhiteSpace(universeArg))
         {
             var uc = services.GetRequiredService<IUniverseContext>();
-            var match = uc.ListUniverses()
-                .FirstOrDefault(u => string.Equals(u.Slug, universeArg, StringComparison.OrdinalIgnoreCase));
+            var match = UniverseSlugs.Find(uc.ListUniverses(), universeArg);
             if (match == null)
             {
                 Console.Error.WriteLine($"unknown universe: {universeArg}");

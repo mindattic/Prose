@@ -258,7 +258,7 @@ public sealed class UniverseContext : IUniverseContext
     {
         EnsureLoaded();
         UniverseInfo? match;
-        lock (gate) match = catalog.FirstOrDefault(u => string.Equals(u.Slug, slug, StringComparison.OrdinalIgnoreCase));
+        lock (gate) match = UniverseSlugs.Find(catalog, slug);
         if (match == null) return false;
         UseUniverse(match.Id);
         return true;
@@ -321,8 +321,7 @@ public sealed class UniverseContext : IUniverseContext
             // Default = the persisted current_universe slug if valid, else lowest active SortKey.
             string? slug = null;
             try { slug = kv.Get<string>(DefaultKey); } catch { /* KV optional */ }
-            var bySlug = slug == null ? null
-                : catalog.FirstOrDefault(u => string.Equals(u.Slug, slug, StringComparison.OrdinalIgnoreCase));
+            var bySlug = slug == null ? null : UniverseSlugs.Find(catalog, slug);
             defaultId = bySlug?.Id
                 ?? catalog.FirstOrDefault(u => u.IsActive)?.Id
                 ?? catalog[0].Id;
@@ -335,8 +334,7 @@ public sealed class UniverseContext : IUniverseContext
                     ?? Environment.GetEnvironmentVariable("PROSE_UNIVERSE");
                 if (!string.IsNullOrWhiteSpace(requested))
                 {
-                    var match = catalog.FirstOrDefault(u =>
-                        string.Equals(u.Slug, requested, StringComparison.OrdinalIgnoreCase));
+                    var match = UniverseSlugs.Find(catalog, requested);
                     if (match != null) processOverride = match.Id;
                 }
             }

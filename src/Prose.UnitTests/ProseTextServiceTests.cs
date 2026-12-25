@@ -34,7 +34,7 @@ public class ProseTextServiceTests
 
         var seed = await interchange.ImportAsync(JsonSerializer.Serialize(new
         {
-            universe = new { id = "gridgame", name = "GridGame" },
+            universe = new { id = "convergence", name = "GridGame" },
             entities = new object[]
             {
                 new { id = "class-ronin", type = "class", name = "Ronin", summary = "A masterless sword." },
@@ -43,7 +43,7 @@ public class ProseTextServiceTests
             },
         }));
         Assert.That(seed.Success, Is.True, string.Join("; ", seed.Errors));
-        await outbox.DrainAsync("gridgame"); // the import's own notice
+        await outbox.DrainAsync("convergence"); // the import's own notice
     }
 
     [TearDown]
@@ -89,15 +89,15 @@ public class ProseTextServiceTests
     [Test]
     public async Task Draft_stores_a_valid_conversation_as_version_one_draft()
     {
-        var r = await svc.DraftAsync("gridgame", Conversation(), "agent");
+        var r = await svc.DraftAsync("convergence", Conversation(), "agent");
         Assert.That(r.Success, Is.True, string.Join("; ", r.Errors));
         Assert.That(r.Created, Is.True);
         Assert.That(r.Version, Is.EqualTo(1));
 
-        var doc = await svc.GetAsync("gridgame", "conversation-recruit-ronin");
+        var doc = await svc.GetAsync("convergence", "conversation-recruit-ronin");
         Assert.That(doc!.Status, Is.EqualTo("draft"));
         Assert.That(doc.Schema, Is.EqualTo("prose-text/1"));
-        Assert.That(doc.Universe, Is.EqualTo("gridgame"));
+        Assert.That(doc.Universe, Is.EqualTo("convergence"));
         Assert.That(doc.Hash, Does.StartWith("sha256:"));
         Assert.That(doc.Payload.GetProperty("nodes").GetArrayLength(), Is.EqualTo(3));
     }
@@ -105,41 +105,41 @@ public class ProseTextServiceTests
     [Test]
     public async Task Draft_of_identical_content_changes_nothing_and_new_content_adds_a_version()
     {
-        await svc.DraftAsync("gridgame", Conversation());
-        var same = await svc.DraftAsync("gridgame", Conversation());
+        await svc.DraftAsync("convergence", Conversation());
+        var same = await svc.DraftAsync("convergence", Conversation());
         Assert.That(same.Unchanged, Is.True);
         Assert.That(same.Version, Is.EqualTo(1));
 
-        var revised = await svc.DraftAsync("gridgame", Conversation(line: "Keep driving, I said."));
+        var revised = await svc.DraftAsync("convergence", Conversation(line: "Keep driving, I said."));
         Assert.That(revised.Version, Is.EqualTo(2));
-        var record = await svc.GetRecordAsync("gridgame", "conversation-recruit-ronin");
+        var record = await svc.GetRecordAsync("convergence", "conversation-recruit-ronin");
         Assert.That(record!.Versions.Select(v => v.Status), Is.EqualTo(new[] { "superseded", "draft" }), "every version is kept");
     }
 
     [Test]
     public async Task Draft_refuses_unknown_entities_broken_graphs_and_bad_payloads()
     {
-        var unknownAbout = await svc.DraftAsync("gridgame", Text("description-class-ghost", "description", "class:ghost",
+        var unknownAbout = await svc.DraftAsync("convergence", Text("description-class-ghost", "description", "class:ghost",
             new { @short = "Boo." }, about: ["class-ghost"]));
         Assert.That(unknownAbout.Errors, Has.Some.Contains("'class-ghost' does not exist"));
 
-        var badNext = await svc.DraftAsync("gridgame", Conversation(next: "nowhere"));
+        var badNext = await svc.DraftAsync("convergence", Conversation(next: "nowhere"));
         Assert.That(badNext.Errors, Has.Some.Contains("'nowhere', which is not a node"));
 
-        var entityRef = await svc.DraftAsync("gridgame", Text("crawl-prologue", "crawl", "crawl:prologue",
+        var entityRef = await svc.DraftAsync("convergence", Text("crawl-prologue", "crawl", "crawl:prologue",
             new { title = "Tithe Day", paragraphs = new[] { "The {entity:class-wraith} came." } }));
         Assert.That(entityRef.Errors, Has.Some.Contains("'class-wraith' does not exist"));
 
-        var emptyLines = await svc.DraftAsync("gridgame", Text("book-letter", "book", "book:letter", new { title = "A letter", pages = new[] { " " } }));
+        var emptyLines = await svc.DraftAsync("convergence", Text("book-letter", "book", "book:letter", new { title = "A letter", pages = new[] { " " } }));
         Assert.That(emptyLines.Errors, Has.Some.Contains("pages[0]"));
 
-        var badKind = await svc.DraftAsync("gridgame", Text("poem-x", "poem", "poem:x", new { }));
+        var badKind = await svc.DraftAsync("convergence", Text("poem-x", "poem", "poem:x", new { }));
         Assert.That(badKind.Errors, Has.Some.Contains("kind 'poem'"));
 
-        var badId = await svc.DraftAsync("gridgame", Text("Bad_Id", "glossary", "glossary:x", new { term = "x", definition = "y" }));
+        var badId = await svc.DraftAsync("convergence", Text("Bad_Id", "glossary", "glossary:x", new { term = "x", definition = "y" }));
         Assert.That(badId.Errors, Has.Some.Contains("not a stable slug"));
 
-        var speakerNotListed = await svc.DraftAsync("gridgame", Text("bark-lich", "bark", "bark:lich",
+        var speakerNotListed = await svc.DraftAsync("convergence", Text("bark-lich", "bark", "bark:lich",
             new { speaker = "class-ronin", lines = new[] { "Hm." } }, speakers: ["class-lich"]));
         Assert.That(speakerNotListed.Errors, Has.Some.Contains("not one of the text's speakers"));
     }
@@ -158,17 +158,17 @@ public class ProseTextServiceTests
         };
         foreach (var json in ok)
         {
-            var r = await svc.DraftAsync("gridgame", json);
+            var r = await svc.DraftAsync("convergence", json);
             Assert.That(r.Success, Is.True, r.Id + ": " + string.Join("; ", r.Errors));
         }
-        Assert.That((await svc.ListAsync("gridgame", status: "draft")).Count, Is.EqualTo(ok.Length));
+        Assert.That((await svc.ListAsync("convergence", status: "draft")).Count, Is.EqualTo(ok.Length));
     }
 
     [Test]
     public async Task A_key_belongs_to_one_live_text()
     {
-        await svc.DraftAsync("gridgame", Conversation());
-        var clash = await svc.DraftAsync("gridgame", Conversation(id: "conversation-other"));
+        await svc.DraftAsync("convergence", Conversation());
+        var clash = await svc.DraftAsync("convergence", Conversation(id: "conversation-other"));
         Assert.That(clash.Errors, Has.Some.Contains("already used by text 'conversation-recruit-ronin'"));
     }
 
@@ -177,7 +177,7 @@ public class ProseTextServiceTests
     [Test]
     public async Task List_and_get_return_the_texts_guid_on_every_version()
     {
-        await svc.DraftAsync("gridgame", Conversation(), "agent");
+        await svc.DraftAsync("convergence", Conversation(), "agent");
         Guid entityId;
         await using (var db = await dbFactory.CreateDbContextAsync())
             entityId = await db.Entities.IgnoreQueryFilters()
@@ -185,15 +185,15 @@ public class ProseTextServiceTests
                 .Select(e => e.Id).SingleAsync();
         var guid = entityId.ToString("D");
 
-        Assert.That((await svc.GetAsync("gridgame", "conversation-recruit-ronin"))!.Guid, Is.EqualTo(guid));
-        Assert.That((await svc.ListAsync("gridgame", status: "draft")).Single().Guid, Is.EqualTo(guid));
-        await svc.ApproveAsync("gridgame", ["conversation-recruit-ronin"], "ryan");
-        await svc.DraftAsync("gridgame", Conversation(line: "Keep driving, I said."), "agent");
-        Assert.That((await svc.ListAsync("gridgame")).Single().Guid, Is.EqualTo(guid), "the live v1");
-        Assert.That((await svc.GetAsync("gridgame", "conversation-recruit-ronin", version: 2))!.Guid, Is.EqualTo(guid));
-        Assert.That((await svc.ListAsync("gridgame", status: "all")).Single().Guid, Is.EqualTo(guid));
+        Assert.That((await svc.GetAsync("convergence", "conversation-recruit-ronin"))!.Guid, Is.EqualTo(guid));
+        Assert.That((await svc.ListAsync("convergence", status: "draft")).Single().Guid, Is.EqualTo(guid));
+        await svc.ApproveAsync("convergence", ["conversation-recruit-ronin"], "ryan");
+        await svc.DraftAsync("convergence", Conversation(line: "Keep driving, I said."), "agent");
+        Assert.That((await svc.ListAsync("convergence")).Single().Guid, Is.EqualTo(guid), "the live v1");
+        Assert.That((await svc.GetAsync("convergence", "conversation-recruit-ronin", version: 2))!.Guid, Is.EqualTo(guid));
+        Assert.That((await svc.ListAsync("convergence", status: "all")).Single().Guid, Is.EqualTo(guid));
 
-        var json = JsonSerializer.Serialize(await svc.GetAsync("gridgame", "conversation-recruit-ronin"),
+        var json = JsonSerializer.Serialize(await svc.GetAsync("convergence", "conversation-recruit-ronin"),
             new JsonSerializerOptions(JsonSerializerDefaults.Web));
         Assert.That(json, Does.Contain($"\"guid\":\"{guid}\""), "serialized as prose-text/1's guid");
     }
@@ -201,66 +201,66 @@ public class ProseTextServiceTests
     [Test]
     public async Task Only_approved_versions_are_pullable_and_the_old_one_stays_live_until_the_new_is_approved()
     {
-        await svc.DraftAsync("gridgame", Conversation());
-        Assert.That(await svc.ListAsync("gridgame"), Is.Empty, "a draft never leaves Prose");
+        await svc.DraftAsync("convergence", Conversation());
+        Assert.That(await svc.ListAsync("convergence"), Is.Empty, "a draft never leaves Prose");
 
-        var refused = await svc.ApproveAsync("gridgame", ["conversation-recruit-ronin"], "");
+        var refused = await svc.ApproveAsync("convergence", ["conversation-recruit-ronin"], "");
         Assert.That(refused.Success, Is.False, "approval names the approver");
 
-        var approved = await svc.ApproveAsync("gridgame", ["conversation-recruit-ronin"], "ryan");
+        var approved = await svc.ApproveAsync("convergence", ["conversation-recruit-ronin"], "ryan");
         Assert.That(approved.Success, Is.True, string.Join("; ", approved.Errors));
-        var pulled = await svc.ListAsync("gridgame");
+        var pulled = await svc.ListAsync("convergence");
         Assert.That(pulled.Single().Version, Is.EqualTo(1));
         Assert.That(pulled.Single().Status, Is.EqualTo("approved"));
         Assert.That(pulled.Single().ApprovedBy, Is.EqualTo("ryan"));
 
-        await svc.DraftAsync("gridgame", Conversation(line: "Keep driving, I said."));
-        var stillLive = (await svc.ListAsync("gridgame")).Single();
+        await svc.DraftAsync("convergence", Conversation(line: "Keep driving, I said."));
+        var stillLive = (await svc.ListAsync("convergence")).Single();
         Assert.That(stillLive.Version, Is.EqualTo(1), "v1 stays live while v2 is a draft");
         Assert.That(stillLive.DraftVersion, Is.EqualTo(2));
 
-        await svc.ApproveAsync("gridgame", ["conversation-recruit-ronin"], "ryan");
-        Assert.That((await svc.ListAsync("gridgame")).Single().Version, Is.EqualTo(2));
-        Assert.That((await svc.ListAsync("gridgame", since: "1")).Single().Version, Is.EqualTo(2));
-        Assert.That(await svc.ListAsync("gridgame", since: "2"), Is.Empty);
-        var v1 = await svc.GetAsync("gridgame", "conversation-recruit-ronin", version: 1);
+        await svc.ApproveAsync("convergence", ["conversation-recruit-ronin"], "ryan");
+        Assert.That((await svc.ListAsync("convergence")).Single().Version, Is.EqualTo(2));
+        Assert.That((await svc.ListAsync("convergence", since: "1")).Single().Version, Is.EqualTo(2));
+        Assert.That(await svc.ListAsync("convergence", since: "2"), Is.Empty);
+        var v1 = await svc.GetAsync("convergence", "conversation-recruit-ronin", version: 1);
         Assert.That(v1!.Status, Is.EqualTo("superseded"));
     }
 
     [Test]
     public async Task Publish_marks_a_batch_and_sends_one_outbox_notice()
     {
-        await svc.DraftAsync("gridgame", Conversation());
-        await svc.DraftAsync("gridgame", Text("glossary-burning", "glossary", "glossary:burning", new { term = "Burning", definition = "On fire." }));
-        await svc.ApproveAsync("gridgame", ["conversation-recruit-ronin", "glossary-burning"], "ryan");
+        await svc.DraftAsync("convergence", Conversation());
+        await svc.DraftAsync("convergence", Text("glossary-burning", "glossary", "glossary:burning", new { term = "Burning", definition = "On fire." }));
+        await svc.ApproveAsync("convergence", ["conversation-recruit-ronin", "glossary-burning"], "ryan");
 
-        var r = await svc.PublishAsync("gridgame", "ryan");
+        var r = await svc.PublishAsync("convergence", "ryan");
         Assert.That(r.Ids, Has.Count.EqualTo(2));
-        Assert.That((await svc.ListAsync("gridgame", status: "published")).Count, Is.EqualTo(2));
+        Assert.That((await svc.ListAsync("convergence", status: "published")).Count, Is.EqualTo(2));
 
-        var events = await outbox.DrainAsync("gridgame");
+        var events = await outbox.DrainAsync("convergence");
         Assert.That(events, Has.Count.EqualTo(1));
         Assert.That(events[0].Kind, Is.EqualTo("texts.published"));
         Assert.That(events[0].DataJson, Does.Contain("glossary-burning"));
 
-        var again = await svc.PublishAsync("gridgame", "ryan");
+        var again = await svc.PublishAsync("convergence", "ryan");
         Assert.That(again.Ids, Is.Empty);
-        Assert.That(await outbox.DrainAsync("gridgame"), Is.Empty, "nothing new, no notice");
+        Assert.That(await outbox.DrainAsync("convergence"), Is.Empty, "nothing new, no notice");
     }
 
     [Test]
     public async Task Retire_takes_a_text_out_of_the_pull_and_lists_it_as_retired()
     {
-        await svc.DraftAsync("gridgame", Conversation());
-        await svc.ApproveAsync("gridgame", ["conversation-recruit-ronin"], "ryan");
-        await svc.RetireAsync("gridgame", ["conversation-recruit-ronin"], "ryan");
+        await svc.DraftAsync("convergence", Conversation());
+        await svc.ApproveAsync("convergence", ["conversation-recruit-ronin"], "ryan");
+        await svc.RetireAsync("convergence", ["conversation-recruit-ronin"], "ryan");
 
-        Assert.That(await svc.ListAsync("gridgame"), Is.Empty);
-        var retired = (await svc.ListAsync("gridgame", status: "retired")).Single();
+        Assert.That(await svc.ListAsync("convergence"), Is.Empty);
+        var retired = (await svc.ListAsync("convergence", status: "retired")).Single();
         Assert.That(retired.Status, Is.EqualTo("retired"));
         Assert.That(retired.Key, Is.EqualTo("dialogue:recruit_ronin"));
 
-        var reuse = await svc.DraftAsync("gridgame", Conversation(id: "conversation-other"));
+        var reuse = await svc.DraftAsync("convergence", Conversation(id: "conversation-other"));
         Assert.That(reuse.Success, Is.True, "a retired text's key is free again");
     }
 
@@ -269,13 +269,13 @@ public class ProseTextServiceTests
     {
         // PRS-T919: a published-then-retired text showed as published under status=all, so the kit's status
         // counted it as published.
-        await svc.DraftAsync("gridgame", Conversation());
-        await svc.ApproveAsync("gridgame", ["conversation-recruit-ronin"], "ryan");
-        await svc.PublishAsync("gridgame", "ryan");
-        await svc.RetireAsync("gridgame", ["conversation-recruit-ronin"], "ryan");
-        await svc.DraftAsync("gridgame", Conversation(id: "conversation-other"));
+        await svc.DraftAsync("convergence", Conversation());
+        await svc.ApproveAsync("convergence", ["conversation-recruit-ronin"], "ryan");
+        await svc.PublishAsync("convergence", "ryan");
+        await svc.RetireAsync("convergence", ["conversation-recruit-ronin"], "ryan");
+        await svc.DraftAsync("convergence", Conversation(id: "conversation-other"));
 
-        var all = await svc.ListAsync("gridgame", status: "all");
+        var all = await svc.ListAsync("convergence", status: "all");
         Assert.That(all.Select(d => (d.Id, d.Status)), Is.EquivalentTo(new[]
         {
             ("conversation-recruit-ronin", "retired"),
@@ -287,7 +287,7 @@ public class ProseTextServiceTests
     [Test]
     public async Task Texts_link_to_their_entities_and_stay_out_of_the_universe_export()
     {
-        await svc.DraftAsync("gridgame", Conversation());
+        await svc.DraftAsync("convergence", Conversation());
 
         await using (var db = await dbFactory.CreateDbContextAsync())
         {
@@ -296,7 +296,7 @@ public class ProseTextServiceTests
             Assert.That(edges, Is.EquivalentTo(new[] { "about", "spoken-by" }));
         }
 
-        var export = await interchange.ExportAsync("gridgame");
+        var export = await interchange.ExportAsync("convergence");
         Assert.That(export, Does.Not.Contain("conversation-recruit-ronin"));
         Assert.That(export, Does.Contain("class-ronin"));
     }
@@ -306,7 +306,7 @@ public class ProseTextServiceTests
     {
         var r = await interchange.ImportAsync(JsonSerializer.Serialize(new
         {
-            universe = new { id = "gridgame", name = "GridGame" },
+            universe = new { id = "convergence", name = "GridGame" },
             entities = new[] { new { id = "x", type = "prose-text", name = "X", summary = "" } },
         }));
         Assert.That(r.Success, Is.False);
@@ -324,7 +324,7 @@ public class ProseTextServiceTests
     [Test]
     public async Task Texts_are_segregated_by_universe()
     {
-        await svc.DraftAsync("gridgame", Conversation());
+        await svc.DraftAsync("convergence", Conversation());
         await interchange.ImportAsync(JsonSerializer.Serialize(new
         {
             universe = new { id = "spacegod", name = "SpaceGod" },

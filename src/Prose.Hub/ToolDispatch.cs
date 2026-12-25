@@ -119,8 +119,7 @@ public static class ToolDispatch
         Guid? flowUniverse = null;
         if (!string.IsNullOrWhiteSpace(req.Universe))
         {
-            var match = universe.ListUniverses()
-                .FirstOrDefault(u => string.Equals(u.Slug, req.Universe, StringComparison.OrdinalIgnoreCase));
+            var match = Prose.Core.Services.UniverseSlugs.Find(universe.ListUniverses(), req.Universe);
             if (match == null)
                 return (Results.Json(new { error = "unknown_universe", universe = req.Universe }, statusCode: 400), false, null, "unknown_universe");
             flowUniverse = match.Id;

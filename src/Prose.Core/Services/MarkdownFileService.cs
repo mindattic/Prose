@@ -224,7 +224,7 @@ public class MarkdownFileService
                 && nodeUniverseLookup.TryGetValue(c.Scope.Trim(), out var nodeUid))
                 return nodeUid;
             if (!string.IsNullOrWhiteSpace(c.UniverseSlug)
-                && universeBySlug.TryGetValue(c.UniverseSlug.Trim(), out var slugUid))
+                && UniverseSlugs.TryGet(universeBySlug, c.UniverseSlug, out var slugUid))
                 return slugUid;
             return Universe.SharedId;
         }
