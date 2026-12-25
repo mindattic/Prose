@@ -147,7 +147,7 @@ if ($running -and $key -eq 'hub') {
 # ── Staleness: never open an old build without saying so ───────────────────
 $deployed = (Get-Item $target.Exe).LastWriteTime
 $newestSource = Get-ChildItem $v3 -Recurse -File -Include *.cs, *.razor, *.csproj, *.css, *.js -ErrorAction SilentlyContinue |
-                Where-Object { $_.FullName -notmatch '\\(bin|obj|artifacts)\\' } |
+                Where-Object { $_.FullName -notmatch '\\(bin|obj|artifacts|node_modules|Prose\.Electron)\\' } |
                 Sort-Object LastWriteTime -Descending |
                 Select-Object -First 1
 

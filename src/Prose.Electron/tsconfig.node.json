@@ -1,0 +1,8 @@
+{
+  "extends": "@mindattic/electron-build/tsconfig/node",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": { "@mindattic/electron-bridge/contract": ["./node_modules/@mindattic/electron-bridge/dist/contract.d.ts"] }
+  },
+  "include": ["src/main", "src/preload", "contract.ts"]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "prose-electron",
+  "productName": "Prose.Electron",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "dev": "mindattic-electron dev",
+    "build": "npm run typecheck && mindattic-electron build",
+    "release": "mindattic-electron release",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@mindattic/electron-bridge": "file:kit/mindattic-electron-bridge-1.0.0-gafdd5b1.tgz",
+    "@mindattic/electron-build": "file:kit/mindattic-electron-build-1.0.0-gafdd5b1.tgz",
+    "@mindattic/electron-main": "file:kit/mindattic-electron-main-1.0.0-gafdd5b1.tgz",
+    "@mindattic/electron-react": "file:kit/mindattic-electron-react-1.0.0-gafdd5b1.tgz",
+    "@mindattic/electron-shell": "file:kit/mindattic-electron-shell-1.0.0-gafdd5b1.tgz",
+    "@mindattic/electron-tokens": "file:kit/mindattic-electron-tokens-1.0.0-gafdd5b1.tgz",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.4.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2"
+  }
+}
