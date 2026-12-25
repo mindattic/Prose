@@ -11,6 +11,10 @@
     <AssemblyName>Launcher</AssemblyName>
     <!-- Embedded into Launcher.exe as its Win32 resource icon; WPF windows inherit it. -->
     <ApplicationIcon>..\..\assets\prose-hub.ico</ApplicationIcon>
+    <!-- Framework-dependent, as the Hub is: the workspace /release otherwise publishes a ~140 MB
+         self-contained single-file exe, which takes over a minute to show its window from the
+         Release drive (a spinning disk). -->
+    <SelfContained>false</SelfContained>
   </PropertyGroup>
 
   <ItemGroup>
