@@ -1276,10 +1276,11 @@ public class NodeWorkbenchService
     /// rejected if already in use by another node in this universe.</param>
     /// <param name="previousNodeId">Optional prior node this one continues (sequel commandments).</param>
     /// <param name="parentNodeId">Optional parent (makes this a sub-node under a book/saga).</param>
+    /// <param name="narrativeMode">One of <see cref="NarrativeModes"/>.</param>
     public async Task<(Guid Id, string Slug)> CreateNodeAsync(
         string title, string kind = "book", string? description = null, string? seed = null,
         string? nodeCode = null, Guid? previousNodeId = null, Guid? parentNodeId = null,
-        CancellationToken ct = default)
+        string narrativeMode = NarrativeModes.Original, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("Node title is required.", nameof(title));
@@ -1332,6 +1333,7 @@ public class NodeWorkbenchService
         node.Seed           = seed;
         node.ParentNodeId   = parentNodeId;
         node.PreviousNodeId = previousNodeId;
+        node.NarrativeMode  = narrativeMode;
         if (parentUniverse is { } pu) node.UniverseId = pu;
         node.SortKey        = siblingMaxSort + 100.0;
         node.CreatedAt      = now;

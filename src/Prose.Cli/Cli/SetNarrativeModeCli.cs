@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Prose.Core.Data;
+using Prose.Core.Data.Entities;
 
 namespace Prose.Cli;
 
@@ -7,7 +8,8 @@ namespace Prose.Cli;
 /// <c>prose --set-narrative-mode --slug &lt;slug-or-code&gt; --mode original|retelling|historical</c>
 ///
 /// Sets <see cref="Prose.Core.Data.Entities.Node.NarrativeMode"/> on a book node. This gates
-/// whether personality/goal-drift checks apply (today: <c>TrinityReconciliationService</c>'s scope):
+/// whether personality/goal-drift checks apply (today: <c>TrinityReconciliationService</c>'s scope)
+/// and, for "historical", whether factory station F6 checks the numbered notes:
 /// "original" fiction has author-invented
 /// psychology that must stay internally consistent; "retelling" (a close/1:1 adaptation of a
 /// pre-existing fixed narrative — e.g. Paradise Lost, the Gospels) and "historical" (nonfiction —
@@ -16,8 +18,6 @@ namespace Prose.Cli;
 /// </summary>
 public static class SetNarrativeModeCli
 {
-    private static readonly string[] ValidModes = ["original", "retelling", "historical"];
-
     public static async Task<int> RunAsync(string[] args, IServiceProvider services)
     {
         string? slug = null, mode = null;
@@ -34,9 +34,9 @@ public static class SetNarrativeModeCli
         }
 
         mode = mode.Trim().ToLowerInvariant();
-        if (!ValidModes.Contains(mode))
+        if (!NarrativeModes.Valid.Contains(mode))
         {
-            Console.Error.WriteLine($"[set-narrative-mode] Invalid mode '{mode}'. Valid: {string.Join(", ", ValidModes)}");
+            Console.Error.WriteLine($"[set-narrative-mode] Invalid mode '{mode}'. Valid: {string.Join(", ", NarrativeModes.Valid)}");
             return 2;
         }
 

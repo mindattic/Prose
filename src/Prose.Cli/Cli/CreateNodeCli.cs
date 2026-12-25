@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Prose.Core.Data;
+using Prose.Core.Data.Entities;
 using Prose.Core.Services;
 
 namespace Prose.Cli;
@@ -17,6 +18,7 @@ namespace Prose.Cli;
 ///                          (Named --logline, not --seed, to avoid the global DB seed-runner flag.)
 ///   --previous &lt;slug|id&gt;   Optional prior node this one continues (sequel commandments).
 ///   --parent &lt;slug|id&gt;     Optional parent node (makes this a sub-node).
+///   --narrative-mode &lt;m&gt; original (default), retelling or historical (nonfiction).
 ///
 /// Exit codes: 0 = success, 1 = error (clash / parent or previous not found), 2 = bad args.
 /// </summary>
@@ -25,7 +27,7 @@ public static class CreateNodeCli
     public static async Task<int> RunAsync(string[] args, IServiceProvider services)
     {
         string? title = null, code = null, description = null, seed = null, previous = null, parent = null;
-        string kind = "book";
+        string kind = "book", narrativeMode = NarrativeModes.Original;
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -38,13 +40,19 @@ public static class CreateNodeCli
                 case "--logline":  if (i + 1 < args.Length) seed     = args[++i]; break;
                 case "--previous": if (i + 1 < args.Length) previous = args[++i]; break;
                 case "--parent":   if (i + 1 < args.Length) parent   = args[++i]; break;
+                case "--narrative-mode": if (i + 1 < args.Length) narrativeMode = args[++i].Trim().ToLowerInvariant(); break;
             }
         }
 
         if (string.IsNullOrWhiteSpace(title))
         {
             Console.Error.WriteLine("[create-book] --title is required.");
-            Console.Error.WriteLine("Usage: prose --create-book --title \"...\" [--code SRZR] [--kind book] [--description \"...\"] [--logline \"...\"] [--previous <slug|id>] [--parent <slug|id>]");
+            Console.Error.WriteLine("Usage: prose --create-book --title \"...\" [--code SRZR] [--kind book] [--description \"...\"] [--logline \"...\"] [--previous <slug|id>] [--parent <slug|id>] [--narrative-mode original|retelling|historical]");
+            return 2;
+        }
+        if (!NarrativeModes.Valid.Contains(narrativeMode))
+        {
+            Console.Error.WriteLine($"[create-book] Invalid --narrative-mode '{narrativeMode}'. Valid: {string.Join(", ", NarrativeModes.Valid)}");
             return 2;
         }
 
@@ -67,7 +75,7 @@ public static class CreateNodeCli
         try
         {
             var (id, slug) = await workbench.CreateNodeAsync(
-                title!, kind, description, seed, code, previousId, parentId);
+                title!, kind, description, seed, code, previousId, parentId, narrativeMode);
 
             Console.WriteLine($"[create-book] Created node:");
             Console.WriteLine($"   Id:    {id}");
@@ -75,6 +83,7 @@ public static class CreateNodeCli
             Console.WriteLine($"   Title: {title}");
             Console.WriteLine($"   Code:  {(string.IsNullOrWhiteSpace(code) ? "-" : code!.Trim().ToUpperInvariant())}");
             Console.WriteLine($"   Kind:  {kind}");
+            Console.WriteLine($"   Mode:  {narrativeMode}");
             Console.WriteLine($"   URL:   https://localhost:7103/node/{slug}");
             // (--write-story, which this used to suggest, no longer exists.)
             Console.WriteLine($"   Next:  plan beats with prose --beat insert --node {slug} --title \"...\" (or the UI), then prose --expand-beat --slug {slug}.");

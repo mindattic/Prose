@@ -126,8 +126,10 @@ public abstract class Node
     ///              nudge does not apply — fidelity to the source is the standard, not invention.
     /// "historical" — nonfiction; real people and events that already happened. No invented
     ///              psychology exists to enforce or drift from.
-    /// Set via <c>prose --set-narrative-mode --slug &lt;slug&gt; --mode &lt;mode&gt;</c>.</summary>
-    public string NarrativeMode { get; set; } = "original";
+    ///              Factory station F6 checks its numbered notes against their entries.
+    /// One of <see cref="NarrativeModes"/>. Set via create_book / update_book, <c>prose --create-book --narrative-mode</c>
+    /// or <c>prose --set-narrative-mode --slug &lt;slug&gt; --mode &lt;mode&gt;</c>.</summary>
+    public string NarrativeMode { get; set; } = NarrativeModes.Original;
 
     /// <summary>How the book's beats print in every export format: "prose" (default),
     /// "lyrics" (stanzas, section labels dropped) or "screenplay" (Fountain elements, US Letter

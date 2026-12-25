@@ -301,6 +301,11 @@ public sealed class FactoryService(IDbContextFactory<ProseDbContext> dbFactory, 
         // F7 / A: the book's fingerprint now, and the latest press of each format.
         public string Fingerprint = "";
         public Dictionary<string, ExportRecord> Exports = [];
+        // F6 on a historical book: the note numbers a beat cites that have no entry, and the entry
+        // number a Notes beat holds that nothing cites (docs/NONFICTION.md §1a). Empty for any other book.
+        public bool Historical;
+        public Dictionary<Guid, List<int>> CitedWithoutEntry = [];
+        public Dictionary<Guid, int> UncitedEntries = [];
         // The plan-first gate (a `gate` ruling on the book, a series above it, or the universe):
         // strict F3, and the plan edges checked in F7 (an unbound end).
         public bool PlanFirst;
@@ -320,6 +325,7 @@ public sealed class FactoryService(IDbContextFactory<ProseDbContext> dbFactory, 
             ctx.Slug = node.Slug;
             ctx.Code = node.NodeCode;
             ctx.Title = node.Title;
+            ctx.Historical = node.NarrativeMode == NarrativeModes.Historical;
         }
 
         var sp = await spine.GetAsync(bookId, ct);
@@ -346,6 +352,8 @@ public sealed class FactoryService(IDbContextFactory<ProseDbContext> dbFactory, 
             ctx.Units.Add(new FactoryUnit(ch.Ordinal, ch.NodeId, ch.Heading, ch.Beats.Select(b => b.BeatId).ToList(),
                 ch.Beats.Min(b => b.Ordinal), ch.Beats.Max(b => b.Ordinal), ch.WordCount));
         }
+
+        if (ctx.Historical) MatchNotes(sp, ctx);
 
         var read = await gate.GetStatusAsync(bookId, ct);
         ctx.Unread = read.Unread.ToDictionary(u => u.BeatId);
@@ -387,6 +395,27 @@ public sealed class FactoryService(IDbContextFactory<ProseDbContext> dbFactory, 
                 .GroupBy(e => e.Format).ToDictionary(g => g.Key, g => g.OrderByDescending(e => e.At).First());
         }
         return ctx;
+    }
+
+    private static void MatchNotes(BookSpineService.BookSpine sp, BookContext ctx)
+    {
+        var entries = new Dictionary<Guid, int>();
+        var citations = new Dictionary<Guid, HashSet<int>>();
+        foreach (var ch in sp.Chapters)
+        {
+            var notes = NumberedNotes.IsNotesChapter(ch.Title) || NumberedNotes.IsNotesChapter(ch.Heading);
+            foreach (var id in ch.Beats.Select(b => b.BeatId))
+            {
+                if (!ctx.Beats.TryGetValue(id, out var beat)) continue;
+                if (notes && NumberedNotes.EntryNumber(beat.Text) is { } n) entries[id] = n;
+                citations[id] = NumberedNotes.Citations(beat.Text, notes);
+            }
+        }
+        var held = entries.Values.ToHashSet();
+        var cited = citations.Values.SelectMany(c => c).ToHashSet();
+        ctx.CitedWithoutEntry = citations.Select(c => (c.Key, Missing: c.Value.Where(n => !held.Contains(n)).Order().ToList()))
+            .Where(x => x.Missing.Count > 0).ToDictionary(x => x.Key, x => x.Missing);
+        ctx.UncitedEntries = entries.Where(e => !cited.Contains(e.Value)).ToDictionary(e => e.Key, e => e.Value);
     }
 
     /// <summary>The plan edges this book holds: every plant/payoff registered on the book or under
@@ -489,10 +518,18 @@ public sealed class FactoryService(IDbContextFactory<ProseDbContext> dbFactory, 
             {
                 var defects = u.BeatIds.Sum(id => ctx.OpenDefects.GetValueOrDefault(id));
                 var hits = u.BeatIds.SelectMany(id => ctx.LawHits[id]).ToList();
-                if (defects == 0 && hits.Count == 0) return new(code, "pass", "no open defects and no law violations.");
+                var noEntry = u.BeatIds.SelectMany(id => (ctx.CitedWithoutEntry.GetValueOrDefault(id) ?? []).Select(n => (Note: n, BeatId: id))).ToList();
+                var uncited = u.BeatIds.Where(ctx.UncitedEntries.ContainsKey).Select(id => ctx.UncitedEntries[id]).ToList();
+                if (defects == 0 && hits.Count == 0 && noEntry.Count == 0 && uncited.Count == 0)
+                    return new(code, "pass", ctx.Historical
+                        ? "no open defects, no law violations, and every numbered note matches its entry."
+                        : "no open defects and no law violations.");
                 var parts = new List<string>();
                 if (defects > 0) parts.Add($"{defects} open defect note(s)");
                 if (hits.Count > 0) parts.Add($"{hits.Count} law hit(s), first #{hits[0].Number} \"{hits[0].Match}\" ({Short(hits[0].RulingText)})");
+                if (noEntry.Count > 0)
+                    parts.Add($"{noEntry.Count} note citation(s) with no entry in the Notes chapter, first [{noEntry[0].Note}] in #{ctx.Beats[noEntry[0].BeatId].Number}");
+                if (uncited.Count > 0) parts.Add($"{uncited.Count} note entry(ies) that nothing cites, first [{uncited[0]}]");
                 return new(code, "fail", string.Join("; ", parts) + ".");
             }
             case "F1":

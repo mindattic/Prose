@@ -129,6 +129,16 @@ unless the brackets differ.
   of a source can be found, cite it as a real, physical, traceable work anyway — a Library of
   Congress catalog record/control number or a WorldCat entry — rather than dropping the source or
   inventing a page range.
+- **Declare the book as nonfiction, and the factory checks its notes.** Give the book the narrative
+  mode `historical`: `create_book` or `update_book` with `narrativeMode: "historical"`, or
+  `prose --create-book ... --narrative-mode historical`, or, on an existing book,
+  `prose --set-narrative-mode --slug <slug> --mode historical`. `get_book` returns it as
+  `narrative_mode`. Station F6 (Clean) then fails the chapter that cites a number with no entry in
+  the Notes chapter, and fails the Notes chapter when it holds an entry nothing cites. The check is
+  plain matching, with no LLM: a citation is `[12]` (or `[12, 13]`, `[12-14]`) in any beat, and an
+  entry is a beat of the chapter titled `Notes` that opens with its number (`12 — ...`, `12 ...` or
+  `[12] ...`). An entry's own number does not cite it; a citation in the Glossary or in another note
+  does. Books in the other modes, `original` and `retelling`, are not checked for notes.
 
 ### 1b. The Glossary Tier (entities as reader-facing lookups)
 

@@ -94,16 +94,18 @@ public class NodeTools
         [Description("Optional back-of-book description.")] string description = "",
         [Description("Optional parent SeriesNode Guid id (or slug). Empty = standalone.")] string parentNodeIdOrSlug = "",
         [Description("Optional short author-assigned reference code (e.g. 'ATTE'). Uppercased, unique lookup key.")] string code = "",
-        [Description("Optional prior book this one continues (slug or GUID) — sequel commandments apply.")] string previous = "")
-        => hub.InvokeAsync(nameof(NodeTools), nameof(CreateBookImpl), new { title, description, parentNodeIdOrSlug, code, previous });
+        [Description("Optional prior book this one continues (slug or GUID) — sequel commandments apply.")] string previous = "",
+        [Description("Narrative mode: original (default: invented fiction) | retelling (a close adaptation of a fixed source) | historical (nonfiction: factory station F6 checks its numbered notes against the Notes chapter).")] string narrativeMode = NarrativeModes.Original)
+        => hub.InvokeAsync(nameof(NodeTools), nameof(CreateBookImpl), new { title, description, parentNodeIdOrSlug, code, previous, narrativeMode });
 
     public Task<string> CreateBookImpl(
         string title,
         string description = "",
         string parentNodeIdOrSlug = "",
         string code = "",
-        string previous = "")
-        => CreateNodeCoreAsync(title, "book", description, parentNodeIdOrSlug, code, previous);
+        string previous = "",
+        string narrativeMode = NarrativeModes.Original)
+        => CreateNodeCoreAsync(title, "book", description, parentNodeIdOrSlug, code, previous, narrativeMode);
 
     [McpServerTool, Description("Create a ChapterNode under a book. Chapters hold beats and never carry a reference code. parentNodeIdOrSlug is REQUIRED. Returns the new id, slug, and url.")]
     public Task<string> CreateChapter(
@@ -280,7 +282,7 @@ public class NodeTools
         return JsonSerializer.Serialize(result, CanonTools.JsonOpts);
     }
 
-    [McpServerTool, Description("Get a single node with its beats in reading order. Accepts a Guid id OR a slug. Returns node metadata + ordered beats (id, text, stale, has_audio, title, description).")]
+    [McpServerTool, Description("Get a single node with its beats in reading order. Accepts a Guid id OR a slug. Returns node metadata (narrative_mode included) + ordered beats (id, text, stale, has_audio, title, description).")]
     public Task<string> GetBook(
         [Description("Node Guid id or slug.")] string idOrSlug) =>
         hub.InvokeAsync(nameof(NodeTools), nameof(GetBookImpl), new { idOrSlug });
@@ -295,7 +297,7 @@ public class NodeTools
             id = node.Id, slug = node.Slug, title = node.Title, kind = node.Kind,
             is_archived = node.IsArchived, timeline = node.Timeline,
             description = node.Description, seed = node.Seed,
-            voice_id = node.VoiceId, layout = node.Layout,
+            voice_id = node.VoiceId, layout = node.Layout, narrative_mode = node.NarrativeMode,
             parent_node_id = node.ParentNodeId, chars_narrated = node.CharsNarrated,
             beats = beats.Select((b, i) => new
             {
@@ -315,10 +317,13 @@ public class NodeTools
     /// <summary>Shared implementation behind CreateSeries / CreateBook / CreateChapter.</summary>
     private async Task<string> CreateNodeCoreAsync(
         string title, string kind, string description,
-        string parentNodeIdOrSlug, string code, string previous)
+        string parentNodeIdOrSlug, string code, string previous, string narrativeMode = NarrativeModes.Original)
     {
         if (string.IsNullOrWhiteSpace(title))
             return JsonSerializer.Serialize(new { error = "title_required" }, CanonTools.JsonOpts);
+        var mode = narrativeMode.Trim().ToLowerInvariant();
+        if (!NarrativeModes.Valid.Contains(mode))
+            return JsonSerializer.Serialize(new { error = "invalid_narrative_mode", narrativeMode, valid = NarrativeModes.Valid }, CanonTools.JsonOpts);
         var resolvedKind = string.IsNullOrEmpty(kind) ? "book" : kind;
 
         Guid? previousId = await ResolveNodeIdAsync(previous);
@@ -365,6 +370,7 @@ public class NodeTools
         node.ParentNodeId = parentId;
         node.PreviousNodeId = previousId;
         node.SortKey = maxSort + 100.0;
+        node.NarrativeMode = mode;
         node.NodeCode = resolvedKind == "chapter" || string.IsNullOrWhiteSpace(code) ? null : code.Trim().ToUpperInvariant();
         db.Nodes.Add(node);
         await db.SaveChangesAsync();
@@ -970,7 +976,7 @@ public class NodeTools
         return JsonSerializer.Serialize(new { count = rows.Count, nodes = rows }, CanonTools.JsonOpts);
     }
 
-    [McpServerTool, Description("Update a node's metadata fields. Pass only the fields you want to change — omit the rest to leave them unchanged. Editable fields: title, description, kind, status, seed, code (NodeCode), voice_id, kdp_page_count, layout. Status valid values: draft | ready | canon | archived. Code is uppercased and must be unique across non-null values — pass empty string to clear it. Does NOT touch beats or audio. Does NOT rename slugs — use the CLI `prose --set-node-slug --slug <current> --to <new> --apply` (SlugRepairService), which pins the slug and moves every slug-carrying reference (beat audio paths, publication paths, on-disk directories) with it.")]
+    [McpServerTool, Description("Update a node's metadata fields. Pass only the fields you want to change — omit the rest to leave them unchanged. Editable fields: title, description, kind, status, seed, code (NodeCode), voice_id, kdp_page_count, layout, narrative_mode. Status valid values: draft | ready | canon | archived. Code is uppercased and must be unique across non-null values — pass empty string to clear it. Does NOT touch beats or audio. Does NOT rename slugs — use the CLI `prose --set-node-slug --slug <current> --to <new> --apply` (SlugRepairService), which pins the slug and moves every slug-carrying reference (beat audio paths, publication paths, on-disk directories) with it.")]
     public Task<string> UpdateBook(
         [Description("Node id (GUID) or slug.")] string idOrSlug,
         [Description("New title. Omit to leave unchanged.")] string? title = null,
@@ -984,8 +990,9 @@ public class NodeTools
         [Description("Short author reference code (e.g. 'ATTE'). Uppercased; pass empty string to clear. Omit to leave unchanged.")] string? code = null,
         [Description("ElevenLabs or local TTS voice id. Omit to leave unchanged; pass empty string to clear.")] string? voiceId = null,
         [Description("KDP print-page count from Word (File → Info → Properties → Pages). Used to calculate the correct inside margin on the next export. Pass 0 to clear.")] int? kdpPageCount = null,
-        [Description("Export layout: prose | lyrics | screenplay. lyrics prints blank-line-separated stanzas with bracketed section labels ([Verse 1], [Chorus]) dropped; screenplay parses Fountain-style elements (INT./EXT. headings, upper-case cues over dialogue, (parentheticals), TO: transitions) onto US Letter Courier 12. Beats are never changed. Omit to leave unchanged.")] string? layout = null) =>
-        hub.InvokeAsync(nameof(NodeTools), nameof(UpdateBookImpl), new { idOrSlug, title, subtitle, description, kind, isArchived, isAtEnd, timeline, seed, code, voiceId, kdpPageCount, layout });
+        [Description("Export layout: prose | lyrics | screenplay. lyrics prints blank-line-separated stanzas with bracketed section labels ([Verse 1], [Chorus]) dropped; screenplay parses Fountain-style elements (INT./EXT. headings, upper-case cues over dialogue, (parentheticals), TO: transitions) onto US Letter Courier 12. Beats are never changed. Omit to leave unchanged.")] string? layout = null,
+        [Description("Narrative mode: original (default: invented fiction) | retelling (a close adaptation of a fixed source) | historical (nonfiction: factory station F6 checks its numbered notes against the Notes chapter). Omit to leave unchanged.")] string? narrativeMode = null) =>
+        hub.InvokeAsync(nameof(NodeTools), nameof(UpdateBookImpl), new { idOrSlug, title, subtitle, description, kind, isArchived, isAtEnd, timeline, seed, code, voiceId, kdpPageCount, layout, narrativeMode });
 
     public async Task<string> UpdateBookImpl(
         string idOrSlug,
@@ -1000,12 +1007,15 @@ public class NodeTools
         string? code = null,
         string? voiceId = null,
         int? kdpPageCount = null,
-        string? layout = null)
+        string? layout = null,
+        string? narrativeMode = null)
     {
         try
         {
             if (layout != null && !BeatLayout.Valid.Contains(layout.Trim().ToLowerInvariant()))
                 return JsonSerializer.Serialize(new { error = "invalid_layout", layout, valid = BeatLayout.Valid }, CanonTools.JsonOpts);
+            if (narrativeMode != null && !NarrativeModes.Valid.Contains(narrativeMode.Trim().ToLowerInvariant()))
+                return JsonSerializer.Serialize(new { error = "invalid_narrative_mode", narrativeMode, valid = NarrativeModes.Valid }, CanonTools.JsonOpts);
             var node = await ResolveNodeAsync(idOrSlug);
             if (node == null) return JsonSerializer.Serialize(new { error = "node_not_found", idOrSlug }, CanonTools.JsonOpts);
 
@@ -1027,6 +1037,7 @@ public class NodeTools
             if (voiceId      != null) row.VoiceId      = string.IsNullOrEmpty(voiceId) ? null : voiceId;
             if (kdpPageCount != null) row.KdpPageCount = kdpPageCount == 0 ? null : kdpPageCount;
             if (layout       != null) row.Layout       = layout.Trim().ToLowerInvariant();
+            if (narrativeMode != null) row.NarrativeMode = narrativeMode.Trim().ToLowerInvariant();
             row.UpdatedAt = DateTime.UtcNow;
 
             await db.SaveChangesAsync();
@@ -1042,6 +1053,7 @@ public class NodeTools
                 timeline = row.Timeline,
                 code   = row.NodeCode,
                 layout = row.Layout,
+                narrative_mode = row.NarrativeMode,
             }, CanonTools.JsonOpts);
         }
         catch (Exception ex)

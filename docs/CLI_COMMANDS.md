@@ -625,7 +625,7 @@ prose --create-archetype --name "<name>" [--category …] [--description …] [-
 ### `--create-book`
 
 ```
-prose --create-book --title "..." [--code SRZR] [--kind book] [--description "..."] [--logline "..."] [--previous <slug|id>] [--parent <slug|id>]
+prose --create-book --title "..." [--code SRZR] [--kind book] [--description "..."] [--logline "..."] [--previous <slug|id>] [--parent <slug|id>] [--narrative-mode original|retelling|historical]
 ```
 
 create a new, EMPTY book — no outline, no beats. Plan it with planned beats (a title and a description, no text: prose --beat insert / MCP insert_beat), then write them.
@@ -2273,7 +2273,7 @@ explicit, by-id correction of Entities.Status — the one lifecycle column neith
 
 ### `--set-narrative-mode`
 
-prose --set-narrative-mode --slug <slug> --mode original|retelling|historical Gates TrinityReconciliationService's book scope — see SetNarrativeModeCli.
+prose --set-narrative-mode --slug <slug> --mode original|retelling|historical Gates TrinityReconciliationService's book scope, and F6's check of numbered notes (historical) — see SetNarrativeModeCli.
 
 <sub>handler `SetNarrativeModeCli`</sub>
 

@@ -276,7 +276,7 @@ The usage check reads tools marked `[FactoryTool(Since = "yyyy-MM-dd")]`: any wi
 | F3 Written | unit | every beat has non-whitespace text and a LastWriteReason. **Under the `plan-first` gate:** every prose beat also has a Description whose `DescriptionState` is `current` (its plan, confirmed against its prose as it stands) | `update_beat_text` / `splice_beats`, then `update_beat_metadata(description)` |
 | F4 Captured | unit | CaptureScanner (a) and (b) both = 0 | `create_*` / `add_entity_tags` / `record_ruling(incidental)` |
 | F5 Read | unit | `ReadGateService` shows every beat read as it stands | `read_beats(markRead, readBy)` |
-| F6 Clean | unit | 0 open `defect` notes and 0 `law`-pattern hits in the unit's prose | `splice_beats` → re-read → `resolve_read_note` |
+| F6 Clean | unit | 0 open `defect` notes and 0 `law`-pattern hits in the unit's prose; in a `historical` book, every note number cited has an entry and every entry is cited (docs/NONFICTION.md §1a) | `splice_beats` → re-read → `resolve_read_note` |
 | F1 Verified | unit | every tagged entity is verified at its current ModifiedAt | `verify_entity_begin` → `verify_entity_commit` |
 | F7 Pressed | book | all units F2–F6 and F1; **MetricsReport** passes (when author metrics exist); docx, epub and pdf `Exports` rows at the current BookFingerprint. **Under the `plan-first` gate:** no plant/payoff the book holds (registered on it, or on a series above it with an end in it) has an unbound end — checked first, before the units are through | `--export-node`; `link_plant_beat` / `link_payoff_beat` |
 | (A) Audio | book | an mp3 `Exports` row at the current fingerprint | `export_audiobook` (only if I0 passes) |

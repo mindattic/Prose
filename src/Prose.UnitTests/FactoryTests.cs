@@ -427,6 +427,55 @@ public class FactoryTests
         Assert.That(s.Units[0].Stations["F5"].Pass, Is.True);
     }
 
+    // ── numbered notes (docs/NONFICTION.md §1a) ───────────────────────────────
+
+    /// <summary>One chapter and a Notes chapter holding one beat per entry.</summary>
+    private async Task<Guid> BookWithNotesAsync(string narrativeMode, string prose, params string[] entries)
+    {
+        Guid bookId;
+        await using (var db = await dbFactory.CreateDbContextAsync())
+        {
+            var book = new BookNode { Id = Guid.CreateVersion7(), Slug = "nf-" + Guid.NewGuid().ToString("N")[..8], Title = "NF", Kind = "book", SortKey = 100, NarrativeMode = narrativeMode };
+            db.Nodes.Add(book);
+            await db.SaveChangesAsync();
+            bookId = book.Id;
+        }
+        await workbench.InsertBeatAsync(await AddChapterAsync(bookId, "Chapter 1 — One", 1), null, prose);
+        var notes = await AddChapterAsync(bookId, "Notes", 2);
+        Guid? after = null;
+        foreach (var entry in entries) after = (await workbench.InsertBeatAsync(notes, after, entry)).Id;
+        return bookId;
+    }
+
+    [Test]
+    public async Task F6_passes_a_historical_book_whose_notes_all_match()
+    {
+        var book = await BookWithNotesAsync("historical", "He was a prefect [1], not a procurator (1:2) [2, 3]. It held [4-5].",
+            "1 — The inscription.", "[2] The title.", "3 - The later title.", "4 The first siege.", "5 — The second siege.");
+        var s = await factory.StatusAsync(book);
+        Assert.That(s.Units.Select(u => u.Stations["F6"].State), Is.All.EqualTo("pass"));
+    }
+
+    [Test]
+    public async Task F6_fails_a_historical_book_on_a_citation_without_an_entry_and_on_an_entry_nothing_cites()
+    {
+        var book = await BookWithNotesAsync("historical", "He was a prefect [1], they say [7].", "1 — The inscription.", "[2] An orphan.");
+        var s = await factory.StatusAsync(book);
+        Assert.That(s.Units[0].Stations["F6"].State, Is.EqualTo("fail"));
+        Assert.That(s.Units[0].Stations["F6"].Detail, Does.Contain("[7]").And.Not.Contain("[1]"));
+        Assert.That(s.Units[1].Stations["F6"].State, Is.EqualTo("fail"), "an entry's own [2] does not cite it");
+        Assert.That(s.Units[1].Stations["F6"].Detail, Does.Contain("[2]"));
+    }
+
+    [TestCase("original")]
+    [TestCase("retelling")]
+    public async Task F6_does_not_match_notes_in_any_other_book(string narrativeMode)
+    {
+        var book = await BookWithNotesAsync(narrativeMode, "The door read [7].", "2 — An orphan.");
+        var s = await factory.StatusAsync(book);
+        Assert.That(s.Units.Select(u => u.Stations["F6"].Detail), Is.All.EqualTo("no open defects and no law violations."));
+    }
+
     // ── the plan-first gate ───────────────────────────────────────────────────
 
     private async Task SetDescriptionAsync(Guid beatId, string? description, bool stamp)
