@@ -5,6 +5,8 @@ import { defineContract, t } from '@mindattic/electron-bridge/contract';
 // findings and ledger over WikiService, TextsUiService, DiscussionUiService, FindingsUiService and LedgerUiService
 // (PRS-T1682); speech over SpeechUiService and ReadAloudUiService, observer over IObserverQueries, codex over
 // EntityLookupService and kdp over KdpStore (PRS-T1683). Ids are GUID strings and times ISO 8601 UTC strings.
+// launch is the exception: the desktop app's main process answers it on its own "desktop" backend
+// (src/Prose.Electron/src/main/launch.ts, PRS-T1561), and the Hub refuses it.
 // `npm run build` writes the C# into src/Prose.Hub/Bridge/Generated (Prose.Contract.g.cs records and constants,
 // Prose.Methods.g.cs IProseMethods), which the Hub implements in Hosting/ProseBridgeMethods.cs.
 // Framing, hello, tokens, snapshot/patch and resume are the kit's, not declared here.
@@ -412,6 +414,21 @@ export default defineContract({
       params: none(),
       result: t.object({ stopping: t.boolean() }).named('HubStopResult'),
       description: 'Stops the Hub, as the tray does: the answer goes out first, then every session is closed.',
+    },
+    'launch.kdpPublish': {
+      params: none(),
+      result: done,
+      description: "Desktop app only: starts KdpPublish from the machine's Release folder; notFound when it is not deployed there.",
+    },
+    'launch.cli': {
+      params: none(),
+      result: done,
+      description: 'Desktop app only: opens Claude Code in the Prose repo, in Windows Terminal or else a PowerShell window.',
+    },
+    'launch.browser': {
+      params: none(),
+      result: done,
+      description: "Desktop app only: opens the Hub's dashboard (/app) in the default browser.",
     },
     'writer.books': {
       params: none(),

@@ -27,6 +27,18 @@ public interface IProseMethods
     [HostMethod(ProseMethodNames.HubStop)]
     Task<HubStopResult> HubStopAsync(HubStopParams parameters, CancellationToken cancellationToken);
 
+    /// <summary>Desktop app only: starts KdpPublish from the machine's Release folder; notFound when it is not deployed there.</summary>
+    [HostMethod(ProseMethodNames.LaunchKdpPublish)]
+    Task<ProseDone> LaunchKdpPublishAsync(LaunchKdpPublishParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Desktop app only: opens Claude Code in the Prose repo, in Windows Terminal or else a PowerShell window.</summary>
+    [HostMethod(ProseMethodNames.LaunchCli)]
+    Task<ProseDone> LaunchCliAsync(LaunchCliParams parameters, CancellationToken cancellationToken);
+
+    /// <summary>Desktop app only: opens the Hub's dashboard (/app) in the default browser.</summary>
+    [HostMethod(ProseMethodNames.LaunchBrowser)]
+    Task<ProseDone> LaunchBrowserAsync(LaunchBrowserParams parameters, CancellationToken cancellationToken);
+
     /// <summary>The books the Writer can open (WriterService.ListBooksAsync).</summary>
     [HostMethod(ProseMethodNames.WriterBooks)]
     Task<WriterBooks> WriterBooksAsync(WriterBooksParams parameters, CancellationToken cancellationToken);

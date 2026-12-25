@@ -44,6 +44,16 @@ public sealed record HubStopParams();
 public sealed record HubStopResult(
     [property: JsonPropertyName("stopping")] bool Stopping);
 
+public sealed record LaunchKdpPublishParams();
+
+/// <summary>A call that returns nothing: ok is true once it is done.</summary>
+public sealed record ProseDone(
+    [property: JsonPropertyName("ok")] bool Ok);
+
+public sealed record LaunchCliParams();
+
+public sealed record LaunchBrowserParams();
+
 public sealed record WriterBooksParams();
 
 /// <param name="Id">Book node id (GUID).</param>
@@ -124,10 +134,6 @@ public sealed record WriterSetIntentParams(
     [property: JsonPropertyName("bookNodeId")] string BookNodeId,
     [property: JsonPropertyName("beatId")] string BeatId,
     [property: JsonPropertyName("intent")] string Intent);
-
-/// <summary>A call that returns nothing: ok is true once it is done.</summary>
-public sealed record ProseDone(
-    [property: JsonPropertyName("ok")] bool Ok);
 
 /// <param name="BookNodeId">Book node id (GUID).</param>
 /// <param name="BeatId">Beat id (GUID).</param>
@@ -1634,6 +1640,9 @@ public static class ProseMethodNames
     public const string HubHealth = "hub.health";
     public const string HubInfo = "hub.info";
     public const string HubStop = "hub.stop";
+    public const string LaunchKdpPublish = "launch.kdpPublish";
+    public const string LaunchCli = "launch.cli";
+    public const string LaunchBrowser = "launch.browser";
     public const string WriterBooks = "writer.books";
     public const string WriterSpine = "writer.spine";
     public const string WriterBeat = "writer.beat";

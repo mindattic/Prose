@@ -131,6 +131,72 @@
         "additionalProperties": false
       }
     },
+    "launch.kdpPublish": {
+      "description": "Desktop app only: starts KdpPublish from the machine's Release folder; notFound when it is not deployed there.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "launch.cli": {
+      "description": "Desktop app only: opens Claude Code in the Prose repo, in Windows Terminal or else a PowerShell window.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
+    "launch.browser": {
+      "description": "Desktop app only: opens the Hub's dashboard (/app) in the default browser.",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false,
+        "description": "A call that returns nothing: ok is true once it is done."
+      }
+    },
     "writer.books": {
       "description": "The books the Writer can open (WriterService.ListBooksAsync).",
       "params": {
