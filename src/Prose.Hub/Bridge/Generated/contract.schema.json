@@ -4148,7 +4148,7 @@
                   "properties": {
                     "outcome": {
                       "type": "string",
-                      "description": "How the anchor was found again (AnchorOutcome), e.g. exact or detached."
+                      "description": "How the anchor was found again (AnchorOutcome): exact, reanchored, ambiguous or detached."
                     },
                     "start": {
                       "type": "integer"
@@ -4518,7 +4518,7 @@
       }
     },
     "discuss.start": {
-      "description": "Opens a thread on a selected passage and answers its first question; thread is null when the selection is no longer in the beat. Fails when no API key is configured (DiscussionUiService.StartAsync).",
+      "description": "Opens a thread on a selected passage and answers its first question; thread is null when the selection is no longer in the beat. Error 2002 when no API key is configured (nothing is stored), 2003 when the model could not answer and -32800 when cancelled (the thread and question stay) (DiscussionUiService.StartAsync).",
       "timeoutMs": 300000,
       "params": {
         "type": "object",
@@ -4556,7 +4556,8 @@
             "type": "string"
           },
           "intent": {
-            "type": "string"
+            "type": "string",
+            "description": "clarify, edit or auto."
           },
           "inputMode": {
             "anyOf": [
@@ -4583,7 +4584,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "When set, the answer streams as discuss.delta events carrying this id."
+                "description": "When set, the answer streams to the calling session as discuss.delta events carrying this id."
               },
               {
                 "type": "null"
@@ -4705,7 +4706,7 @@
       }
     },
     "discuss.ask": {
-      "description": "Asks a follow-up on a thread. Fails when no API key is configured (DiscussionUiService.AskAsync).",
+      "description": "Asks a follow-up on a thread; discuss.turns then has the answer. Error 2002 when no API key is configured (nothing is stored), 2003 when the model could not answer and -32800 when cancelled (the question stays) (DiscussionUiService.AskAsync).",
       "timeoutMs": 300000,
       "params": {
         "type": "object",
@@ -4726,7 +4727,8 @@
             "type": "string"
           },
           "intent": {
-            "type": "string"
+            "type": "string",
+            "description": "clarify, edit or auto."
           },
           "inputMode": {
             "anyOf": [
@@ -4753,7 +4755,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "When set, the answer streams as discuss.delta events carrying this id."
+                "description": "When set, the answer streams to the calling session as discuss.delta events carrying this id."
               },
               {
                 "type": "null"
@@ -4815,7 +4817,8 @@
                     "type": "string"
                   },
                   "status": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "proposed, applied, rejected or refused."
                   },
                   "applied": {
                     "type": "boolean"
@@ -4853,7 +4856,8 @@
       }
     },
     "discuss.approve": {
-      "description": "Writes an approved proposal and reviews what it left disagreeing (DiscussionUiService.ApproveAsync).",
+      "description": "Writes an approved proposal and adds a turn for what it left disagreeing. A beat that changed under it, or a proposal already handled, is a refusal (applied false), not an error; once started it is not cancelled (DiscussionUiService.ApproveAsync).",
+      "timeoutMs": 120000,
       "params": {
         "type": "object",
         "properties": {
@@ -4896,13 +4900,16 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "The whole beat as written; null when refused."
           },
           "reason": {
-            "type": "string"
+            "type": "string",
+            "description": "A sentence for the author, set on success too."
           },
           "refusal": {
-            "type": "string"
+            "type": "string",
+            "description": "none, passageGone, ambiguous, splitsMarkup, malformedReplacement, swallowsContext, noChange or outsideSpanChanged (SpanWriteRefusal)."
           },
           "removedText": {
             "anyOf": [
@@ -4926,7 +4933,7 @@
       }
     },
     "discuss.reject": {
-      "description": "Rejects a proposal (DiscussionUiService.RejectProposalAsync).",
+      "description": "Rejects a proposal; one already handled is left as it is (DiscussionUiService.RejectProposalAsync).",
       "params": {
         "type": "object",
         "properties": {
@@ -8923,7 +8930,7 @@
         "text"
       ],
       "additionalProperties": false,
-      "description": "A piece of a discussion answer as it is generated."
+      "description": "A piece of a discussion answer as it is generated, in order, sent only to the session that asked and before its result."
     },
     "observer.log": {
       "type": "object",

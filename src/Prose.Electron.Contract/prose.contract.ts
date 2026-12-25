@@ -209,10 +209,10 @@ const discussThread = t
 
 const discussAskParams = () => ({
   question: t.string(),
-  intent: t.string(),
+  intent: t.string().describe('clarify, edit or auto.'),
   inputMode: opt(t.string().describe('typed (default) or voice.')),
   audioPath: opt(t.string()),
-  requestId: opt(t.string().describe('When set, the answer streams as discuss.delta events carrying this id.')),
+  requestId: opt(t.string().describe('When set, the answer streams to the calling session as discuss.delta events carrying this id.')),
 });
 
 // ── ledger (LedgerUiService) ──
@@ -846,7 +846,7 @@ export default defineContract({
               .object({
                 thread: discussThread,
                 anchor: t
-                  .object({ outcome: t.string().describe('How the anchor was found again (AnchorOutcome), e.g. exact or detached.'), start: t.integer(), end: t.integer(), found: t.boolean() })
+                  .object({ outcome: t.string().describe('How the anchor was found again (AnchorOutcome): exact, reanchored, ambiguous or detached.'), start: t.integer(), end: t.integer(), found: t.boolean() })
                   .named('DiscussAnchor'),
                 turnCount: t.integer(),
                 lastLine: t.nullable(t.string()),
@@ -878,20 +878,21 @@ export default defineContract({
       result: t.object({ thread: t.nullable(discussThread) }).named('DiscussStartResult'),
       timeoutMs: 300000,
       description:
-        'Opens a thread on a selected passage and answers its first question; thread is null when the selection is no longer in the beat. Fails when no API key is configured (DiscussionUiService.StartAsync).',
+        'Opens a thread on a selected passage and answers its first question; thread is null when the selection is no longer in the beat. Error 2002 when no API key is configured (nothing is stored), 2003 when the model could not answer and -32800 when cancelled (the thread and question stay) (DiscussionUiService.StartAsync).',
     },
     'discuss.ask': {
       params: t.object({ bookNodeId: id('Book node'), beatId: id('Beat'), threadId: id('Thread'), ...discussAskParams() }),
       result: done,
       timeoutMs: 300000,
-      description: 'Asks a follow-up on a thread. Fails when no API key is configured (DiscussionUiService.AskAsync).',
+      description:
+        'Asks a follow-up on a thread; discuss.turns then has the answer. Error 2002 when no API key is configured (nothing is stored), 2003 when the model could not answer and -32800 when cancelled (the question stays) (DiscussionUiService.AskAsync).',
     },
     'discuss.proposal': {
       params: t.object({ proposalId: id('Proposal') }),
       result: t
         .object({
           proposal: t.nullable(
-            t.object({ id: id('Proposal'), replacement: t.string(), status: t.string(), applied: t.boolean(), blocker: t.nullable(t.string()) }).named('DiscussProposal'),
+            t.object({ id: id('Proposal'), replacement: t.string(), status: t.string().describe('proposed, applied, rejected or refused.'), applied: t.boolean(), blocker: t.nullable(t.string()) }).named('DiscussProposal'),
           ),
         })
         .named('DiscussProposalResult'),
@@ -900,14 +901,24 @@ export default defineContract({
     'discuss.approve': {
       params: t.object({ bookNodeId: id('Book node'), beatId: id('Beat'), threadId: id('Thread'), proposalId: id('Proposal') }),
       result: t
-        .object({ applied: t.boolean(), newText: t.nullable(t.string()), reason: t.string(), refusal: t.string(), removedText: t.nullable(t.string()) })
+        .object({
+          applied: t.boolean(),
+          newText: t.nullable(t.string()).describe('The whole beat as written; null when refused.'),
+          reason: t.string().describe('A sentence for the author, set on success too.'),
+          refusal: t
+            .string()
+            .describe('none, passageGone, ambiguous, splitsMarkup, malformedReplacement, swallowsContext, noChange or outsideSpanChanged (SpanWriteRefusal).'),
+          removedText: t.nullable(t.string()),
+        })
         .named('DiscussSpanWriteOutcome'),
-      description: 'Writes an approved proposal and reviews what it left disagreeing (DiscussionUiService.ApproveAsync).',
+      timeoutMs: 120000,
+      description:
+        'Writes an approved proposal and adds a turn for what it left disagreeing. A beat that changed under it, or a proposal already handled, is a refusal (applied false), not an error; once started it is not cancelled (DiscussionUiService.ApproveAsync).',
     },
     'discuss.reject': {
       params: t.object({ bookNodeId: id('Book node'), proposalId: id('Proposal') }),
       result: done,
-      description: 'Rejects a proposal (DiscussionUiService.RejectProposalAsync).',
+      description: 'Rejects a proposal; one already handled is left as it is (DiscussionUiService.RejectProposalAsync).',
     },
     'discuss.export': {
       params: t.object({ bookNodeId: id('Book node'), threadId: id('Thread') }),
@@ -1301,7 +1312,7 @@ export default defineContract({
   events: {
     'discuss.delta': t
       .object({ requestId: t.string().describe("The requestId the discuss.start or discuss.ask call sent."), text: t.string() })
-      .describe('A piece of a discussion answer as it is generated.'),
+      .describe('A piece of a discussion answer as it is generated, in order, sent only to the session that asked and before its result.'),
     'observer.log': t
       .object({ lines: t.array(observerLogLine) })
       .describe("New Hub log lines, oldest first, batched; in a burst the oldest are dropped (observer.recentLogs has them)."),

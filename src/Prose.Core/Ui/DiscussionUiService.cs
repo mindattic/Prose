@@ -178,6 +178,10 @@ public sealed class DiscussionUiService(
         // would read, later, as the assistant having had nothing to say.
         if (reply.CredentialsMissing) throw new NoCredentialsException();
 
+        // The answer is complete and paid for: a cancel (or a closed window) from here on must not
+        // lose it, or leave a proposal stored without the turn that offers it.
+        ct = CancellationToken.None;
+
         var blocks = reply.Blocks;
 
         // An agreed change becomes a ticket, not a write. The proposal is raised here so the

@@ -219,11 +219,11 @@ public interface IProseMethods
     [HostMethod(ProseMethodNames.DiscussTurns)]
     Task<DiscussTurns> DiscussTurnsAsync(DiscussTurnsParams parameters, CancellationToken cancellationToken);
 
-    /// <summary>Opens a thread on a selected passage and answers its first question; thread is null when the selection is no longer in the beat. Fails when no API key is configured (DiscussionUiService.StartAsync).</summary>
+    /// <summary>Opens a thread on a selected passage and answers its first question; thread is null when the selection is no longer in the beat. Error 2002 when no API key is configured (nothing is stored), 2003 when the model could not answer and -32800 when cancelled (the thread and question stay) (DiscussionUiService.StartAsync).</summary>
     [HostMethod(ProseMethodNames.DiscussStart)]
     Task<DiscussStartResult> DiscussStartAsync(DiscussStartParams parameters, CancellationToken cancellationToken);
 
-    /// <summary>Asks a follow-up on a thread. Fails when no API key is configured (DiscussionUiService.AskAsync).</summary>
+    /// <summary>Asks a follow-up on a thread; discuss.turns then has the answer. Error 2002 when no API key is configured (nothing is stored), 2003 when the model could not answer and -32800 when cancelled (the question stays) (DiscussionUiService.AskAsync).</summary>
     [HostMethod(ProseMethodNames.DiscussAsk)]
     Task<ProseDone> DiscussAskAsync(DiscussAskParams parameters, CancellationToken cancellationToken);
 
@@ -231,11 +231,11 @@ public interface IProseMethods
     [HostMethod(ProseMethodNames.DiscussProposal)]
     Task<DiscussProposalResult> DiscussProposalAsync(DiscussProposalParams parameters, CancellationToken cancellationToken);
 
-    /// <summary>Writes an approved proposal and reviews what it left disagreeing (DiscussionUiService.ApproveAsync).</summary>
+    /// <summary>Writes an approved proposal and adds a turn for what it left disagreeing. A beat that changed under it, or a proposal already handled, is a refusal (applied false), not an error; once started it is not cancelled (DiscussionUiService.ApproveAsync).</summary>
     [HostMethod(ProseMethodNames.DiscussApprove)]
     Task<DiscussSpanWriteOutcome> DiscussApproveAsync(DiscussApproveParams parameters, CancellationToken cancellationToken);
 
-    /// <summary>Rejects a proposal (DiscussionUiService.RejectProposalAsync).</summary>
+    /// <summary>Rejects a proposal; one already handled is left as it is (DiscussionUiService.RejectProposalAsync).</summary>
     [HostMethod(ProseMethodNames.DiscussReject)]
     Task<ProseDone> DiscussRejectAsync(DiscussRejectParams parameters, CancellationToken cancellationToken);
 

@@ -803,7 +803,7 @@ public sealed record DiscussThread(
     [property: JsonPropertyName("state")] string State,
     [property: JsonPropertyName("title")] string? Title);
 
-/// <param name="Outcome">How the anchor was found again (AnchorOutcome), e.g. exact or detached.</param>
+/// <param name="Outcome">How the anchor was found again (AnchorOutcome): exact, reanchored, ambiguous or detached.</param>
 public sealed record DiscussAnchor(
     [property: JsonPropertyName("outcome")] string Outcome,
     [property: JsonPropertyName("start")] long Start,
@@ -902,6 +902,7 @@ public sealed record DiscussSpan(
 /// <param name="BookNodeId">Book node id (GUID).</param>
 /// <param name="BeatId">Beat id (GUID).</param>
 /// <param name="Span">The selection, in beat markup.</param>
+/// <param name="Intent">clarify, edit or auto.</param>
 public sealed record DiscussStartParams(
     [property: JsonPropertyName("bookNodeId")] string BookNodeId,
     [property: JsonPropertyName("beatId")] string BeatId,
@@ -918,6 +919,7 @@ public sealed record DiscussStartResult(
 /// <param name="BookNodeId">Book node id (GUID).</param>
 /// <param name="BeatId">Beat id (GUID).</param>
 /// <param name="ThreadId">Thread id (GUID).</param>
+/// <param name="Intent">clarify, edit or auto.</param>
 public sealed record DiscussAskParams(
     [property: JsonPropertyName("bookNodeId")] string BookNodeId,
     [property: JsonPropertyName("beatId")] string BeatId,
@@ -933,6 +935,7 @@ public sealed record DiscussProposalParams(
     [property: JsonPropertyName("proposalId")] string ProposalId);
 
 /// <param name="Id">Proposal id (GUID).</param>
+/// <param name="Status">proposed, applied, rejected or refused.</param>
 public sealed record DiscussProposal(
     [property: JsonPropertyName("id")] string Id,
     [property: JsonPropertyName("replacement")] string Replacement,
@@ -953,6 +956,9 @@ public sealed record DiscussApproveParams(
     [property: JsonPropertyName("threadId")] string ThreadId,
     [property: JsonPropertyName("proposalId")] string ProposalId);
 
+/// <param name="NewText">The whole beat as written; null when refused.</param>
+/// <param name="Reason">A sentence for the author, set on success too.</param>
+/// <param name="Refusal">none, passageGone, ambiguous, splitsMarkup, malformedReplacement, swallowsContext, noChange or outsideSpanChanged (SpanWriteRefusal).</param>
 public sealed record DiscussSpanWriteOutcome(
     [property: JsonPropertyName("applied")] bool Applied,
     [property: JsonPropertyName("newText")] string? NewText,
@@ -1572,7 +1578,7 @@ public sealed record ObserverState(
     [property: JsonPropertyName("dcmBeatCount")] long DcmBeatCount,
     [property: JsonPropertyName("subscribedUniverses")] IReadOnlyList<string> SubscribedUniverses);
 
-/// <summary>A piece of a discussion answer as it is generated.</summary>
+/// <summary>A piece of a discussion answer as it is generated, in order, sent only to the session that asked and before its result.</summary>
 /// <param name="RequestId">The requestId the discuss.start or discuss.ask call sent.</param>
 public sealed record DiscussDeltaEvent(
     [property: JsonPropertyName("requestId")] string RequestId,

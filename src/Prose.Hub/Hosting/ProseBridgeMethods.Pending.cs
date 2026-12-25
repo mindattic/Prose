@@ -6,7 +6,7 @@ namespace Prose.Hub.Hosting;
 /// <summary>
 /// The writer and read methods of the generated <see cref="IProseMethods"/> contract, declared by PRS-T1681 ahead of
 /// their implementations (writer: PRS-T1565 and the Writer window stories; read: PRS-T1584), and the wiki,
-/// discuss, findings and ledger methods declared by PRS-T1682. Until each lands it
+/// findings and ledger methods declared by PRS-T1682. Until each lands it
 /// answers a typed <see cref="ProseBridgeErrors.NotImplemented"/> error naming the method, so a client sees a clear
 /// failure instead of an unknown method. Each implementing ticket deletes its stub here and adds the real method in
 /// its namespace's own partial file.
@@ -46,36 +46,6 @@ public sealed partial class ProseBridgeMethods
     public Task<WikiPreviewResult> WikiPreviewAsync(WikiPreviewParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<WikiPreviewResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.WikiPreview));
 
-    public Task<DiscussThreads> DiscussForBeatAsync(DiscussForBeatParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<DiscussThreads>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussForBeat));
-
-    public Task<DiscussTurns> DiscussTurnsAsync(DiscussTurnsParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<DiscussTurns>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussTurns));
-
-    public Task<DiscussStartResult> DiscussStartAsync(DiscussStartParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<DiscussStartResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussStart));
-
-    public Task<ProseDone> DiscussAskAsync(DiscussAskParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussAsk));
-
-    public Task<DiscussProposalResult> DiscussProposalAsync(DiscussProposalParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<DiscussProposalResult>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussProposal));
-
-    public Task<DiscussSpanWriteOutcome> DiscussApproveAsync(DiscussApproveParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<DiscussSpanWriteOutcome>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussApprove));
-
-    public Task<ProseDone> DiscussRejectAsync(DiscussRejectParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussReject));
-
-    public Task<DiscussExport> DiscussExportAsync(DiscussExportParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<DiscussExport>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussExport));
-
-    public Task<ProseDone> DiscussResolveAsync(DiscussResolveParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussResolve));
-
-    public Task<ProseDone> DiscussReopenAsync(DiscussReopenParams parameters, CancellationToken cancellationToken) =>
-        Task.FromException<ProseDone>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.DiscussReopen));
-
     public Task<FindingsList> FindingsForBookAsync(FindingsForBookParams parameters, CancellationToken cancellationToken) =>
         Task.FromException<FindingsList>(ProseBridgeErrors.NotYetImplemented(ProseMethodNames.FindingsForBook));
 
@@ -94,6 +64,12 @@ public static class ProseBridgeErrors
 {
     /// <summary>The method is declared in the contract but its implementing ticket has not landed yet.</summary>
     public const int NotImplemented = 2001;
+
+    /// <summary>No model provider has an API key, so nothing was asked or spent; the client links to Settings.</summary>
+    public const int NoCredentials = 2002;
+
+    /// <summary>The model provider could not answer; its data carries the HTTP status when there was one, never the provider's own text.</summary>
+    public const int AnswerFailed = 2003;
 
     /// <summary>The <see cref="NotImplemented"/> error for <paramref name="method"/>; its data carries the method name.</summary>
     public static HostMethodException NotYetImplemented(string method) =>

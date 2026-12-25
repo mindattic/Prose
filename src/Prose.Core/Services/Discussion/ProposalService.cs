@@ -148,9 +148,17 @@ public sealed class ProposalService(
         {
             // Recorded rather than left pending. A proposal that can no longer be applied should
             // stop being offered, and WHY it stopped is part of the record of the conversation.
-            proposal.Status = StatusRefused;
-            proposal.VerificationPlan += $"\nRefused {DateTime.UtcNow:u}: {outcome.Reason}";
-            await db.SaveChangesAsync(ct);
+            // Only while still proposed: a second Approve that raced the first dry-runs against the
+            // beat the first one wrote, and must not mark an applied proposal refused.
+            var note = $"\nRefused {DateTime.UtcNow:u}: {outcome.Reason}";
+            var refused = await db.ChangeProposals
+                .Where(p => p.Id == proposalId && p.Status == StatusProposed)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.Status, StatusRefused)
+                    .SetProperty(p => p.VerificationPlan, p => p.VerificationPlan + note), ct);
+            if (refused == 0)
+                return SpanWriteOutcome.Refuse(SpanWriteRefusal.NoChange,
+                    "This proposal has already been handled. Nothing was written.");
             log.LogWarning("Span write refused for proposal {Id}: {Reason}", proposalId, outcome.Reason);
             return outcome;
         }
@@ -192,12 +200,13 @@ public sealed class ProposalService(
     public async Task RejectAsync(Guid proposalId, string? why = null, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var proposal = await db.ChangeProposals.FirstOrDefaultAsync(p => p.Id == proposalId, ct);
-        if (proposal is null || proposal.Status != StatusProposed) return;
-
-        proposal.Status = StatusRejected;
-        if (!string.IsNullOrWhiteSpace(why)) proposal.Rationale += $"\nRejected: {why}";
-        await db.SaveChangesAsync(ct);
+        // One conditional update, so a reject that races an approve cannot mark a written proposal rejected.
+        var note = string.IsNullOrWhiteSpace(why) ? "" : $"\nRejected: {why}";
+        await db.ChangeProposals
+            .Where(p => p.Id == proposalId && p.Status == StatusProposed)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.Status, StatusRejected)
+                .SetProperty(p => p.Rationale, p => p.Rationale + note), ct);
     }
 
     /// <summary>
