@@ -33,15 +33,15 @@ public static class ProseSqlResilience
     /// Connection string priority: env var <c>ConnectionStrings__Prose</c>, then configuration
     /// <c>ConnectionStrings:Prose</c> (which carries the Vault Databases entry named <c>Prose</c> when the
     /// host loaded Vault with AddMindAtticVaultFiles). A blank value counts as not set.
-    /// There is no built-in default and no local SQL Server (PRS-T1537): the database is the SQL Server on
-    /// mindattic-01, its login and password held in MindAttic Vault, never in a file in this repo. With none
-    /// of the three set this throws, naming the entry the owner must add.
+    /// There is no built-in default (PRS-T1537): the server, database and login are whatever the Vault entry
+    /// names, never written in a file in this repo. With none of the three set this throws one line naming
+    /// the missing entry.
     /// </summary>
     public static string ResolveConnectionString(IConfiguration? configuration = null) =>
         ConfiguredConnectionString(configuration)
         ?? throw new InvalidOperationException(
-            "No Prose database connection string. Add a Prose entry to MindAttic Vault's Databases bucket "
-            + "(host mindattic-01, database Prose, the app login), or set ConnectionStrings__Prose.");
+            "Missing Vault ConnectionStrings:Prose: add the Prose entry to MindAttic Vault's Databases bucket "
+            + @"(%APPDATA%\MindAttic\Databases\providers.json), or set ConnectionStrings__Prose.");
 
     /// <summary>
     /// The connection string the environment or configuration names, or null when neither does. Hosted mode refuses to start on null:
@@ -54,7 +54,7 @@ public static class ProseSqlResilience
         var fromConfiguration = configuration?.GetConnectionString("Prose");
         if (!string.IsNullOrWhiteSpace(fromConfiguration)) return fromConfiguration;
         // The Vault Databases entry read directly (PRS-T1540): callers that have no configuration (the design-time
-        // factory, ProseAuthDbContext) or that resolve before loading Vault still reach mindattic-01.
+        // factory, ProseAuthDbContext) or that resolve before loading Vault still get it.
         var fromVault = MindAttic.Vault.Databases.DatabaseRegistry.Default.Resolve("Prose", "Prose");
         return string.IsNullOrWhiteSpace(fromVault) ? null : fromVault;
     }

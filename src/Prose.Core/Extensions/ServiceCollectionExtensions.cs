@@ -73,8 +73,8 @@ public static class ServiceCollectionExtensions
     {
         // ── EF Core: SQL Server Prose database ──────────────────────────
         // Connection string priority: env var ConnectionStrings__Prose →
-        // appsettings ConnectionStrings:Prose → the Vault Databases entry "Prose" (the SQL
-        // Server on mindattic-01; PRS-T1537). No default, no local SQL Server.
+        // appsettings ConnectionStrings:Prose → the Vault Databases entry "Prose" (whichever
+        // server it names; PRS-T1537, PRS-T1539). No built-in default.
         //
         // We register only AddDbContextFactory (singleton). Code that needs a
         // scoped DbContext takes IDbContextFactory and calls CreateDbContext()

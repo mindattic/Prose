@@ -1,7 +1,7 @@
 # Shared DB helpers for GSPL scripts. Dot-source it:
 #
 #     . "$PSScriptRoot\gspl_db.ps1"
-#     $conn = Open-SS            # an OPEN connection to the local Prose database
+#     $conn = Open-SS            # an OPEN connection to the Prose database
 #     New-SSRow $conn 'PlaceAliases' @{ PlaceId = $id; Position = 0; Value = 'Banias' }
 #
 # WHY THIS EXISTS
@@ -35,16 +35,66 @@ $script:SSIdentityCache = @{}
 
 # WHERE THE DATABASE IS
 #
-# Prose's data is local LocalDB only (Azure is decommissioned, MAT-T297). Open-SS is the ONE way a
-# script opens a connection, and it returns an OPEN connection to that database. Never build a
-# connection string in a script.
+# The Vault Databases entry 'Prose' (%APPDATA%\MindAttic\Databases\providers.json) names the server,
+# database and login; it is what Vault's ConnectionStrings:Prose carries to the app. Open-SS is the ONE
+# way a script opens a connection, and it returns an OPEN connection. Never build a connection string
+# in a script.
 #
 # The env var ConnectionStrings__Prose wins when it is set and the caller named no server or
-# database; otherwise the LocalDB string below.
+# database, as it does in the app. -Server means that server with Windows sign-in; -Database alone
+# means that database through the entry.
+
+# The entry's connection string, built the way MindAttic.Vault's DatabaseRegistry.Resolve builds it
+# (the script can't load that .NET assembly in Windows PowerShell), with the entry's passwordFile
+# unsealed by DPAPI for the current user.
+function Resolve-SSVaultProse {
+    $bucket = Join-Path $env:APPDATA 'MindAttic\Databases'
+    $providers = Join-Path $bucket 'providers.json'
+    $e = $null
+    if (Test-Path -LiteralPath $providers) { $e = (Get-Content -LiteralPath $providers -Raw | ConvertFrom-Json).Prose }
+    if ($null -eq $e -or -not $e.host -or -not $e.database) {
+        throw "Missing Vault ConnectionStrings:Prose: add the Prose entry (host, database) to $providers, or set ConnectionStrings__Prose."
+    }
+    $password = $e.password
+    if (-not $password -and $e.passwordFile -and $e.user) {
+        $path = [Environment]::ExpandEnvironmentVariables($e.passwordFile)
+        if (-not [IO.Path]::IsPathRooted($path)) { $path = Join-Path $bucket $path }
+        $sealed = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+        if ($sealed.Login -ne $e.user) { throw "Vault Databases entry 'Prose': its passwordFile is for another login." }
+        Add-Type -AssemblyName System.Security
+        $hex = [string]$sealed.Protected
+        $bytes = New-Object byte[] ($hex.Length / 2)
+        for ($i = 0; $i -lt $bytes.Length; $i++) { $bytes[$i] = [Convert]::ToByte($hex.Substring($i * 2, 2), 16) }
+        $password = [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect($bytes, $null, 'CurrentUser'))
+    }
+    $b = New-Object System.Data.SqlClient.SqlConnectionStringBuilder
+    $b['Data Source'] = if ($e.port) { "$($e.host),$($e.port)" } else { $e.host }
+    $b['Initial Catalog'] = $e.database
+    $integrated = if ($null -ne $e.integratedSecurity) { [bool]$e.integratedSecurity } else { -not $e.user }
+    if ($integrated) { $b['Integrated Security'] = $true }
+    else { $b['User ID'] = $e.user; $b['Password'] = [string]$password }
+    $b['Encrypt'] = $true
+    $b['TrustServerCertificate'] = [string]$e.trustServerCertificate -eq 'True'
+    if ($e.connectTimeout -gt 0) { $b['Connect Timeout'] = [int]$e.connectTimeout }
+    $b['MultipleActiveResultSets'] = $true
+    return $b.ConnectionString
+}
+
 function Open-SS {
-    param([string]$Server = '(localdb)\MSSQLLocalDB', [string]$Database = 'Prose')
-    $cs = "Server=$Server;Database=$Database;Trusted_Connection=True;TrustServerCertificate=True;"
-    if ($env:ConnectionStrings__Prose -and $PSBoundParameters.Count -eq 0) { $cs = $env:ConnectionStrings__Prose }
+    param([string]$Server, [string]$Database)
+    if ($Server) {
+        if (-not $Database) { $Database = 'Prose' }
+        $cs = "Server=$Server;Database=$Database;Trusted_Connection=True;TrustServerCertificate=True;"
+    }
+    elseif ($env:ConnectionStrings__Prose -and -not $Database) { $cs = $env:ConnectionStrings__Prose }
+    else {
+        $cs = Resolve-SSVaultProse
+        if ($Database) {
+            $b = New-Object System.Data.SqlClient.SqlConnectionStringBuilder($cs)
+            $b['Initial Catalog'] = $Database
+            $cs = $b.ConnectionString
+        }
+    }
     $c = New-Object System.Data.SqlClient.SqlConnection($cs)
     $c.Open()
     return $c

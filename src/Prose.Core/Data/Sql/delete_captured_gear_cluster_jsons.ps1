@@ -14,19 +14,30 @@
 # Idempotent: re-running on a directory that's already drained skips
 # missing source files.
 #
-# After running, re-run `prose --repair --prune-json-report` to confirm zero
-# remaining files in the scanned folders.
+# Deletes nothing unless run with -Apply: without it the script only names the
+# database it would check against and lists what it would delete.
+#
+# After running with -Apply, re-run `prose --repair --prune-json-report` to confirm
+# zero remaining files in the scanned folders.
+
+param([switch]$Apply)
 
 $ErrorActionPreference = 'Stop'
 
 $ManifestPath = 'D:\Projects\MindAttic\Prose\engine\data\archives\json-prune-2026-05-08\manifest.tsv'
-# Open-SS: the one way a script reaches the Prose database (local LocalDB, (localdb)\MSSQLLocalDB).
+# Open-SS: the one way a script reaches the Prose database (the Vault Databases entry 'Prose').
 . "$PSScriptRoot\..\..\..\..\scripts\gspl_db.ps1"
 
 if (-not (Test-Path $ManifestPath)) { Write-Error "Manifest not found: $ManifestPath"; exit 1 }
 
 $rows = Import-Csv -Path $ManifestPath -Delimiter "`t"
 Write-Host "Loaded $($rows.Count) manifest rows."
+
+$probe = Open-SS
+try { Write-Host "Checking against server '$($probe.DataSource)', database '$($probe.Database)'." }
+finally { $probe.Close() }
+if ($Apply) { Write-Host 'About to DELETE the JSON files that database (and the manifest) says are captured.' }
+else { Write-Host 'Dry run: nothing will be deleted. Pass -Apply to delete.' }
 
 # For NoId rows we need a name-lookup against the DB. Pre-fetch the
 # (folder, name) → bool map so we don't open one connection per row.
@@ -100,6 +111,7 @@ foreach ($row in $rows) {
     }
 
     if ($shouldDelete) {
+        if (-not $Apply) { Write-Host "  [would delete] $src"; $deleted++; continue }
         try {
             Remove-Item -LiteralPath $src -Force
             $deleted++
@@ -111,7 +123,7 @@ foreach ($row in $rows) {
 }
 
 Write-Host ''
-Write-Host "deleted     : $deleted"
+Write-Host "$(if ($Apply) { 'deleted     ' } else { 'would delete' }): $deleted"
 Write-Host "noid kept   : $noidKept"
 Write-Host "skipped     : $skipped (Missing / NoRepo)"
 Write-Host "already gone: $missingFile"

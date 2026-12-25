@@ -189,7 +189,7 @@ builder.Logging.AddSerilog(hubSerilogLogger, dispose: true);
 // roaming root, not the SAME "Prose" database ProseDbContext/LogIssue use — Phase 1 wrote
 // MindAttic_Log into that database; that's superseded. Nothing about the existing file pipeline,
 // LoggingService's search, or LogIssue triage changes. mindAtticLogConnectionString is still
-// resolved (env var → appsettings config → the Azure developer default) because the startup block
+// resolved (env var → appsettings config → the Vault Prose entry) because the startup block
 // below still needs it to migrate Phase 1's historical rows out of that database.
 var mindAtticLogConnectionString = ProseSqlResilience.ResolveConnectionString(builder.Configuration);
 var mindAtticLogDbPath = MindAttic.Vault.Paths.VaultPaths.LoggingDbPath("Prose.Hub");
