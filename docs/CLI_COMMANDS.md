@@ -19,7 +19,7 @@
 > deliberate: RFC 0014 §2.4 is about a gate documented as seven checks, coded as six
 > and advertised as five, and this reference is not going to repeat that.
 
-**310 commands.** 30 deactivated. 10 cost-gated. 18 have no description in their dispatch comment (12 have neither a description nor a usage line); they are listed anyway with whatever could be recovered, because a reference that silently omits what it could not parse is worse than one that admits the hole.
+**311 commands.** 30 deactivated. 10 cost-gated. 19 have no description in their dispatch comment (13 have neither a description nor a usage line); they are listed anyway with whatever could be recovered, because a reference that silently omits what it could not parse is worse than one that admits the hole.
 
 ### `--add-alias`
 
@@ -1708,6 +1708,12 @@ _(no description in the dispatch comment — add one above the guard in `Program
 
 <sub>handler `NarrativeHealthCli` · **deactivated 2026-09-22 (RFC 0014)** — handler intact; remove its line from `DeactivatedInstruments.cs` to restore</sub>
 
+### `--normalize-edges`
+
+_(no description in the dispatch comment — add one above the guard in `Program.cs`)_
+
+<sub>handler `NormalizeEdgesCli`</sub>
+
 ### `--obligations`
 
 ```
@@ -2324,6 +2330,16 @@ Unblocks deleting/renaming a book another book's PreviousNodeId points at (FK_No
 
 <sub>handler `SetPreviousNodeCli`</sub>
 
+### `--set-store-url`
+
+```
+prose --set-store-url --slug <slug|code> --url <https://www.amazon.com/dp/ASIN> --universe <slug>
+```
+
+Corrects where a published book is on sale (PublishUrl and Asin), nothing else (PRS-T1060).
+
+<sub>handler `StoreUrlCli`</sub>
+
 ### `--set-timeline`
 
 Book chronology within its universe (Node.Timeline, PRS-T320). No mode flag = print it. prose --set-timeline --slug <slug> [--value <decimal> | --before <ref-slug> | --after <ref-slug> | --same-as <ref-slug> | --clear]
@@ -2399,16 +2415,6 @@ prose --strip-beat-artifacts --slug <slug> [--dry-run]
 one-off cleanup of a generation-artifact heading/marker leaking into Beats.Text — see StripBeatArtifactsCli class doc.
 
 <sub>handler `StripBeatArtifactsCli`</sub>
-
-### `--sync-audio`
-
-```
-prose --sync-audio   (no flags: one bidirectional newest-wins pass; --dry-run/--push/--pull/--node are refused)
-```
-
-reconcile audio bytes between local disk and Azure Blob storage. Companion to DualWriteAudioStore — repairs drift from offline recordings and failed background uploads: one full bidirectional newest-wins pass. See SyncAudioCli class doc.
-
-<sub>handler `SyncAudioCli`</sub>
 
 ### `--sync-markdown`
 

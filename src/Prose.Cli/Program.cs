@@ -2054,6 +2054,14 @@ if (args.Contains("--kdp-mark-published"))
     return;
 }
 
+//   prose --set-store-url --slug <slug|code> --url <https://www.amazon.com/dp/ASIN> --universe <slug>
+//   Corrects where a published book is on sale (PublishUrl and Asin), nothing else (PRS-T1060).
+if (args.Contains("--set-store-url"))
+{
+    Environment.ExitCode = await HubCliClient.ForwardAsync("StoreUrlCli", args);
+    return;
+}
+
 //   prose --kdp-import [--from <dir>] [--legacy-markers]
 //   Loads the KDP store from JSON (title-ids.json, category-tree-*.json, logs/, publish-markers/)
 //   in --from (default tools/kdp). --legacy-markers also reads each book folder's .publish marker.
