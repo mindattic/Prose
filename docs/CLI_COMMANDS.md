@@ -1959,10 +1959,10 @@ prose --rename-node --node <id|slug|code> --title "…" [--slug <new-slug>] Set 
 ### `--rename-universe`
 
 ```
-prose --rename-universe --slug <oldSlug> --new-slug <newSlug> --new-name <newName> [--new-theme <newTheme>]
+prose --rename-universe --universe <oldSlug> --slug <oldSlug> --new-slug <newSlug> --new-name <newName> [--new-theme <newTheme>] [--dry-run] [--time-limit <seconds>]
 ```
 
-rename a Universe row in place (Slug/Name/Theme only) — a seamless cutover, every Node/Entity/Book already scoped to its Id keeps working unmodified. See RenameUniverseCli.
+rename a universe in place (Slug/Name/Theme, same Id) in one checked transaction. Its text findings move from text:<old>/ to text:<new>/ and the id/name in its interchange.source and interchange.universe_source settings follow; canon, text payloads and OutboxEvents are left alone. Counts and id sets of its entities, records, edges, texts, versions and history rows are compared before the commit and printed; any mismatch rolls everything back. --dry-run does all of it and always rolls back. TAKE A FULL DATABASE BACKUP BEFORE THE LIVE RUN: to go back, restore it with the Hub stopped. Renaming back works only while the old slug isn't in UniverseSlugs.Retired (a retired slug is refused as a new one). Exit codes: 0 done, dry run passed or nothing to do; 1 refused, nothing changed (unknown slug, slug taken or retired, someone writing, over the time limit of 60 seconds); 2 bad arguments; 3 mismatch, rolled back; 4 error (the message says whether it was rolled back).
 
 <sub>handler `RenameUniverseCli`</sub>
 

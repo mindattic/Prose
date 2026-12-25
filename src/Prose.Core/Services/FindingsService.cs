@@ -284,15 +284,10 @@ public class FindingsService
         return stale.Count;
     }
 
-    public long Upsert(
-        string filePath,
-        string? chapterId,
-        FindingCategory category,
-        FindingSeverity severity,
-        string summary,
-        string? snippet,
-        string? suggestedFix,
-        string? sourceRuleVersion = null)
+    /// <summary>The unique key a finding is re-found by. It starts with the path, so whoever moves a finding's
+    /// <c>FilePath</c> must store the new key too, or the next check files the finding again as New and the author's
+    /// ruling on the old row is lost (PRS-T1728).</summary>
+    public static string DedupKeyFor(string filePath, string category, string summary)
     {
         var dedup = $"{filePath}|{category}|{summary}".ToLowerInvariant();
         // 450 NVARCHAR cap on the column. A bare truncation made two different long findings
@@ -304,6 +299,20 @@ public class FindingsService
                 System.Text.Encoding.UTF8.GetBytes(dedup)))[..16];
             dedup = dedup[..(450 - 17)] + "#" + hash;
         }
+        return dedup;
+    }
+
+    public long Upsert(
+        string filePath,
+        string? chapterId,
+        FindingCategory category,
+        FindingSeverity severity,
+        string summary,
+        string? snippet,
+        string? suggestedFix,
+        string? sourceRuleVersion = null)
+    {
+        var dedup = DedupKeyFor(filePath, category.ToString(), summary);
 
         using var db = dbFactory.CreateDbContext();
 
