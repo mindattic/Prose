@@ -35,6 +35,20 @@ HIDDEN_FIELDS = {"id", "rating", "vote_count", "image_prompt", "dalle3_prompt", 
                  "file_name", "line_count", "headings", "number", "story_id"}
 SHORT = 140
 INVALID_TITLE = re.compile(r"[#<>\[\]|{}_\x00-\x1f]")
+LINK_RE = re.compile(r"\[\[:?([^\]|#\n]+)")
+
+
+def link_key(title: str) -> str:
+    """A title as MediaWiki compares it: underscores are spaces, and the first letter's case doesn't count."""
+    t = title.replace("_", " ").strip()
+    return t[:1].upper() + t[1:]
+
+
+def linking_to(pages: dict[str, str], titles: set[str]) -> list[str]:
+    """The pages whose text links to one of these titles."""
+    want = {link_key(t) for t in titles}
+    return [t for t, text in pages.items() if not t.startswith(("Template:", "MediaWiki:"))
+            and any(link_key(m) in want for m in LINK_RE.findall(text))]
 
 
 def norm(guid: str) -> str:
@@ -781,8 +795,8 @@ def main():
     p.add_argument("--delay", type=float, default=0.3, help="seconds between edits")
     p.add_argument("--limit", type=int, help="push at most N pages (a trial run)")
     p.add_argument("--workers", type=int, default=1, help="concurrent page edits (templates always go first, alone)")
-    p.add_argument("--purge", action="store_true", help="after pushing (or alone), re-render every article so links "
-                   "to pages created later stop showing red")
+    p.add_argument("--purge", action="store_true", help="after pushing, re-render the articles that link to a page "
+                   "this push made, so those links stop showing red; without --push, re-render every article")
     args = p.parse_args()
     pages = build(args)
     if args.push or args.purge:
@@ -793,14 +807,30 @@ def main():
         if args.limit:
             keep = [t for t in pages if not t.startswith(("Template:", "MediaWiki:", "Category:", "Main Page"))][:args.limit]
             pages = {t: v for t, v in pages.items() if t in keep or t.startswith(("Template:", "MediaWiki:"))}
-        wiki.push(pages, f"prose2wiki: {args.universe} phase {args.phase}",
-                                   Path(args.out) / "pushed.json", args.delay, args.workers)
+        # The pages this push makes, kept in made.json until the pages linking to them are re-rendered (--purge below),
+        # so a run that dies in between leaves them for the next one.
+        state, made_file = Path(args.out) / "pushed.json", Path(args.out) / "made.json"
+        before = json.loads(state.read_text(encoding="utf-8")) if state.exists() else {}
+        made = set(pages) - set(before) | (set(json.loads(made_file.read_text(encoding="utf-8"))) if made_file.exists() else set())
+        made_file.write_text(json.dumps(sorted(made), ensure_ascii=False), encoding="utf-8")
+        wiki.push(pages, f"prose2wiki: {args.universe} phase {args.phase}", state, args.delay, args.workers)
     if args.push:
         stale = json.loads((Path(args.out) / "stale.json").read_text(encoding="utf-8"))
         if stale:
             wiki.delete(stale, f"prose2wiki: {args.universe} entity no longer exists (merged or deleted)")
+            pushed = json.loads(state.read_text(encoding="utf-8"))
+            for t in stale:
+                pushed.pop(t, None)  # a page that comes back later is a new one
+            state.write_text(json.dumps(pushed), encoding="utf-8")
     if args.purge:
-        wiki.purge([t for t in pages if not t.startswith(("Template:", "MediaWiki:"))], workers=args.workers)
+        # Only what a new page changes. Re-rendering all 16,800 articles after every sync kept the shared host busy for
+        # hours, slowed every reader down and ended in HTTP 503, so the sync failed and started over.
+        todo = (linking_to(pages, made) if args.push
+                else [t for t in pages if not t.startswith(("Template:", "MediaWiki:"))])
+        print(f"re-rendering {len(todo)} page(s)" + (f" that link to the {len(made)} new one(s)" if args.push else ""), flush=True)
+        wiki.purge(todo, workers=args.workers)
+        if args.push:
+            made_file.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
