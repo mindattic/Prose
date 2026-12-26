@@ -1173,7 +1173,7 @@ if (args.Contains("--set-canon-section"))
 }
 
 // prose --set-narrative-mode --slug <slug> --mode original|retelling|historical
-// Gates TrinityReconciliationService's book scope — see SetNarrativeModeCli.
+// Gates TrinityReconciliationService's book scope, and F6's check of numbered notes (historical) — see SetNarrativeModeCli.
 if (args.Contains("--set-narrative-mode"))
 {
     Environment.ExitCode = await HubCliClient.ForwardAsync("SetNarrativeModeCli", args);
@@ -1363,7 +1363,7 @@ if (args.Contains("--set-beat-enabled"))
 
 // CLI mode: create a new, EMPTY book — no outline, no beats. Plan it with planned beats (a title and
 // a description, no text: prose --beat insert / MCP insert_beat), then write them.
-//   prose --create-book --title "..." [--code SRZR] [--kind book] [--description "..."] [--logline "..."] [--previous <slug|id>] [--parent <slug|id>]
+//   prose --create-book --title "..." [--code SRZR] [--kind book] [--description "..."] [--logline "..."] [--previous <slug|id>] [--parent <slug|id>] [--narrative-mode original|retelling|historical]
 if (args.Contains("--create-book"))
 {
     Environment.ExitCode = await HubCliClient.ForwardAsync("CreateNodeCli", args);
